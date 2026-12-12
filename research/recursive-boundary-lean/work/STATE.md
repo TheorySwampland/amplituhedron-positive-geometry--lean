@@ -18,3 +18,19 @@
 ### 续接
 
 [主入口](../output/lean/Boundary/Main.lean) 在目标链全部编过以前只代表拟检验的陈述。依赖顺序是 `Flag → Orthant → FourStep`、`PivotTest → RowFamily → PhysicalChart`、`CoreLimit → ReachLimit → CenterChart`、`Extension → LeafRow` 和 `Reflection → Opposite`。最后由 `Defect` 合并，再用 `Necessary`、`AtlasChart` 回到原始矩阵量词。检查每项的实际构建与传递公理，勿根据草稿宣称已证。A.2 正规性仅作独立路线，P2 有理形式和完整定向尚未写成 Lean 定义。
+
+## 2026-12-12 04:02 UTC
+
+初步构建扩至 37 份本地模块（4,398 行，含 56 行 OpenAI 节选），另 1,768 行 GDM 依赖。新增 `RowPositive`（2.3 秒）和 `Reflection`（5.0 秒）。[证明对应](Correspondence.md) 和 [英文说明](../output/lean/CORRESPONDENCE.md) 已保存。后续主链源码已写，包括必要条件、显式四步消失理想、两侧极限及回到原始量词。下表是此刻的**未验**范围，后续以新记录为准。
+
+| 路段 | 初稿或修订稿 |
+| --- | --- |
+| 实开族 | OpenData、ClosedData |
+| 四步递归 | Flag、Orthant、FourStep |
+| 行空间与双向约束 | PivotTest、GraphMap、FamilyChart、RowFamily、Factor、RowOrthant、PhysicalChart |
+| 实秩与内点 | RowEquation、Separation、ChartData、Extension、LeafRow |
+| 可达极限和排除侧 | CoreLimit、ReachLimit、CenterChart、Opposite |
+| 汇合 | Necessary、AtlasChart、Defect、Main |
+| 可选十二维开片 | SlicePatch、TwelvePatch |
+
+Owner 在 03:50 UTC 将资源优先级调整至 Ising 全律唯一性。各子代理均结束，旧队列最后一条命令已自然释放。现在按[验收约定](Verification.md)只保留直接影响交付的短核验，不启动大型重建和整套重放。04:02 UTC 时首批独立类型与公理审计在单队列等待。共享 codex1 周余额于约 03:56 UTC 查询为 45%，不据此计算本项消耗。
