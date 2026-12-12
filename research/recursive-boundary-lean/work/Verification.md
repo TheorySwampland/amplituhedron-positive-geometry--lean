@@ -112,3 +112,11 @@
 ## 顶层内点、稠密性和实图册
 
 06:24 UTC，`../../work/check lake env lean audit/Interior.lean` 返回 0。[原始输出](../output/lean/audit/Interior.txt) 101 行、18 条类型与公理查询均通过，仅三个标准公理。GDM 指数核行列式正性、Gaussian 平滑和极限都由本机在当前锁定版本编过。随后证明严格正源映入顶层内点、任意非负源都可由严格源逼近、全部实点有十六维图册。此报告只给出实像包含于内点闭包的方向。闭性还要单独核验。
+
+## 初始区域
+
+06:29 到 06:34 UTC，补充工程分别执行 [Ordered](../output/projection/audit/Ordered.lean)、[Continuous](../output/projection/audit/Continuous.lean) 和 [Region](../output/projection/audit/Region.lean)，命令与上面的补充工程单项验收一致。三条命令均返回 0，无诊断。查询分别为 17、25、8 项，输出分别 181、92、122 行。每一项只出现三个标准公理。参见[顶层区域](Region.md)。
+
+本机从[官方版本索引](https://cache.taucetiproject.org/revisions/TauCetiProject/TauCeti/tc/leanprover--lean4---v4.37.0-rc1/e0e414ce57522ba17560057ad0d7f2edab91bf0c.jsonl)读取匹配提交的输入到归档映射。该索引 SHA-256 为 `cbedbedc11535d053541dc2aadebf832f68e3d676f8163fbe451d88ec6ce6e74`。本单元隔离的 Lake 缓存以 `cache add` 登记映射，全部恢复命令以 `--no-build` 运行。低优先级队列每次只取一或两个所需依赖。日志有 176 次 Tau Ceti `Fetched`，没有 `Built`。未对上游工程发起编译。原始依赖源由[固定提交](https://github.com/TauCetiProject/TauCeti/tree/e0e414ce57522ba17560057ad0d7f2edab91bf0c)按需读取，九个 Mathlib 及传递包与主清单逐一比对通过。
+
+[上游核查表](../output/projection/audit/Upstream.tsv)列出 176 个模块、41,872 行上游文件及各自 SHA-256、Lake 的输入散列、归档名与实取归档 SHA-256、输出 `olean` 散列。输入散列从 Lake 的 `.trace` 读取，在上述官方映射中逐一取到归档名。每项输出散列与本机 `.olean.hash` 对应，文件均在。这里使用发行缓存和 Lean 内的传递公理查询，没有进行外部内核重放。

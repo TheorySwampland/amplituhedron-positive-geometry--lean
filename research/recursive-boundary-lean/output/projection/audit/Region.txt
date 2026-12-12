@@ -1,0 +1,122 @@
+structure Boundary.ABL.Region (n : ℕ) (X : Boundary.Pivot.Plucker.Cone) (S : Set.{0} Boundary.Pivot.Plane) : Prop
+number of parameters: 3
+fields:
+  Boundary.ABL.Region.dimension : Eq.{1} (topologicalKrullDim.{0} (Boundary.Pivot.Plucker.ProjectivePoint ↑X)) ↑n
+  Boundary.ABL.Region.nonempty : Set.Nonempty.{0} S
+  Boundary.ABL.Region.subset : S ⊆ Boundary.ABL.real X
+  Boundary.ABL.Region.closed : IsClosed.{0} S
+  Boundary.ABL.Region.signs : Boundary.Pivot.Plucker.OrderedSigns S
+  Boundary.ABL.Region.closure_interior : Eq.{1} (Boundary.ABL.regularize (Boundary.ABL.real X) S) S
+  Boundary.ABL.Region.atlas : Nonempty.{1}
+      (ChartedSpace.{0, 0} (EuclideanSpace.{0, 0} ℝ (Fin n)) ↑(Boundary.ABL.inside (Boundary.ABL.real X) S))
+constructor:
+  Boundary.ABL.Region.mk {n : ℕ} {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane}
+    (dimension : Eq.{1} (topologicalKrullDim.{0} (Boundary.Pivot.Plucker.ProjectivePoint ↑X)) ↑n)
+    (nonempty : Set.Nonempty.{0} S) (subset : S ⊆ Boundary.ABL.real X) (closed : IsClosed.{0} S)
+    (signs : Boundary.Pivot.Plucker.OrderedSigns S)
+    (closure_interior : Eq.{1} (Boundary.ABL.regularize (Boundary.ABL.real X) S) S)
+    (atlas :
+      Nonempty.{1}
+        (ChartedSpace.{0, 0} (EuclideanSpace.{0, 0} ℝ (Fin n)) ↑(Boundary.ABL.inside (Boundary.ABL.real X) S))) :
+    Boundary.ABL.Region n X S
+def Boundary.ABL.tree : Boundary.Mat 10 8 ℝ → Set.{0} Boundary.Pivot.Plane :=
+fun Z =>
+  Set.ofPred.{0} fun Y =>
+    ∃ C,
+      (∀ (s : Fin 4 → Fin 10),
+          StrictMono.{0, 0} s → LE.le.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} C id.{1} s))) ∧
+        Eq.{1} (Module.finrank.{0, 0} ℝ ↥(Boundary.Pivot.rowSpace C)) 4 ∧
+          Eq.{1} (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} C Z)) Y.space
+structure Boundary.Follows {ι : Type} (W : Boundary.Window ι) (K : Finset.{0} ι) (S : Set.{0} (Boundary.Affine.Point ι))
+  (J : Finset.{0} ι) (P : Boundary.Affine.Variety ι) (T : Set.{0} (Boundary.Affine.Point ι)) : Prop
+number of parameters: 7
+fields:
+  Boundary.Follows.included : J ⊆ K
+  Boundary.Follows.ambient : LE.le.{0} P (W.face J)
+  Boundary.Follows.subset : T ⊆ S
+  Boundary.Follows.contains : ∀ (u : Boundary.Affine.Point ι),
+      Membership.mem.{0, 0} W.zone u →
+        Membership.mem.{0, 0} (Boundary.Affine.slice W.base J) u →
+          Boundary.nonnegOn K u → Membership.mem.{0, 0} T (↑W.e u)
+constructor:
+  Boundary.Follows.mk {ι : Type} {W : Boundary.Window ι} {K : Finset.{0} ι} {S : Set.{0} (Boundary.Affine.Point ι)}
+    {J : Finset.{0} ι} {P : Boundary.Affine.Variety ι} {T : Set.{0} (Boundary.Affine.Point ι)} (included : J ⊆ K)
+    (ambient : LE.le.{0} P (W.face J)) (subset : T ⊆ S)
+    (contains :
+      ∀ (u : Boundary.Affine.Point ι),
+        Membership.mem.{0, 0} W.zone u →
+          Membership.mem.{0, 0} (Boundary.Affine.slice W.base J) u →
+            Boundary.nonnegOn K u → Membership.mem.{0, 0} T (↑W.e u)) :
+    Boundary.Follows W K S J P T
+structure Boundary.FourStep.Chain (W : Boundary.Window Boundary.Idx) (S : Set.{0} Boundary.Coord) : Prop
+number of parameters: 2
+fields:
+  Boundary.FourStep.Chain.firstComponent : Boundary.Affine.Component (Boundary.ambient Boundary.Idx) S
+      (W.face Boundary.FourStep.first)
+  Boundary.FourStep.Chain.secondComponent : Boundary.Affine.Component (W.face Boundary.FourStep.first)
+      (Boundary.FourStep.S₁ W S) (W.face Boundary.FourStep.second)
+  Boundary.FourStep.Chain.thirdComponent : Boundary.Affine.Component (W.face Boundary.FourStep.second)
+      (Boundary.FourStep.S₂ W S) (W.face Boundary.FourStep.third)
+  Boundary.FourStep.Chain.fourthComponent : Boundary.Affine.Component (W.face Boundary.FourStep.third)
+      (Boundary.FourStep.S₃ W S) (W.face Boundary.FourStep.walls)
+  Boundary.FourStep.Chain.firstPatch : Boundary.Follows W Boundary.FourStep.walls S Boundary.FourStep.first
+      (W.face Boundary.FourStep.first) (Boundary.FourStep.S₁ W S)
+  Boundary.FourStep.Chain.secondPatch : Boundary.Follows W Boundary.FourStep.walls S Boundary.FourStep.second
+      (W.face Boundary.FourStep.second) (Boundary.FourStep.S₂ W S)
+  Boundary.FourStep.Chain.thirdPatch : Boundary.Follows W Boundary.FourStep.walls S Boundary.FourStep.third
+      (W.face Boundary.FourStep.third) (Boundary.FourStep.S₃ W S)
+  Boundary.FourStep.Chain.fourthPatch : Boundary.Follows W Boundary.FourStep.walls S Boundary.FourStep.walls
+      (W.face Boundary.FourStep.walls) (Boundary.FourStep.S₄ W S)
+  Boundary.FourStep.Chain.thirdClosed : IsClosed.{0} (Boundary.FourStep.S₃ W S)
+  Boundary.FourStep.Chain.thirdDimension : Eq.{1} (Boundary.Affine.dim (W.face Boundary.FourStep.third)) 13
+  Boundary.FourStep.Chain.fourthDimension : Eq.{1} (Boundary.Affine.dim (W.face Boundary.FourStep.walls)) 12
+constructor:
+  Boundary.FourStep.Chain.mk {W : Boundary.Window Boundary.Idx} {S : Set.{0} Boundary.Coord}
+    (firstComponent : Boundary.Affine.Component (Boundary.ambient Boundary.Idx) S (W.face Boundary.FourStep.first))
+    (secondComponent :
+      Boundary.Affine.Component (W.face Boundary.FourStep.first) (Boundary.FourStep.S₁ W S)
+        (W.face Boundary.FourStep.second))
+    (thirdComponent :
+      Boundary.Affine.Component (W.face Boundary.FourStep.second) (Boundary.FourStep.S₂ W S)
+        (W.face Boundary.FourStep.third))
+    (fourthComponent :
+      Boundary.Affine.Component (W.face Boundary.FourStep.third) (Boundary.FourStep.S₃ W S)
+        (W.face Boundary.FourStep.walls))
+    (firstPatch :
+      Boundary.Follows W Boundary.FourStep.walls S Boundary.FourStep.first (W.face Boundary.FourStep.first)
+        (Boundary.FourStep.S₁ W S))
+    (secondPatch :
+      Boundary.Follows W Boundary.FourStep.walls S Boundary.FourStep.second (W.face Boundary.FourStep.second)
+        (Boundary.FourStep.S₂ W S))
+    (thirdPatch :
+      Boundary.Follows W Boundary.FourStep.walls S Boundary.FourStep.third (W.face Boundary.FourStep.third)
+        (Boundary.FourStep.S₃ W S))
+    (fourthPatch :
+      Boundary.Follows W Boundary.FourStep.walls S Boundary.FourStep.walls (W.face Boundary.FourStep.walls)
+        (Boundary.FourStep.S₄ W S))
+    (thirdClosed : IsClosed.{0} (Boundary.FourStep.S₃ W S))
+    (thirdDimension : Eq.{1} (Boundary.Affine.dim (W.face Boundary.FourStep.third)) 13)
+    (fourthDimension : Eq.{1} (Boundary.Affine.dim (W.face Boundary.FourStep.walls)) 12) : Boundary.FourStep.Chain W S
+Boundary.ABL.real_grass : Eq.{1} (Boundary.ABL.real Boundary.Pivot.Plucker.grass) Set.univ.{0}
+'Boundary.ABL.real_grass' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.relative_univ : ∀ (T : Set.{0} Boundary.Pivot.Plane),
+  Eq.{1} (Boundary.Affine.ri.{0} Set.univ.{0} T) (interior.{0} T)
+'Boundary.ABL.relative_univ' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.inside_grass : ∀ (T : Set.{0} Boundary.Pivot.Plane),
+  Eq.{1} (Boundary.ABL.inside (Boundary.ABL.real Boundary.Pivot.Plucker.grass) T) (interior.{0} T)
+'Boundary.ABL.inside_grass' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.tree_nonempty : ∀ {Z : Boundary.Data}, Boundary.Positive Z → Set.Nonempty.{0} (Boundary.ABL.tree Z)
+'Boundary.ABL.tree_nonempty' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.tree_dense_interior : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z → Eq.{1} (closure.{0} (interior.{0} (Boundary.ABL.tree Z))) (Boundary.ABL.tree Z)
+'Boundary.ABL.tree_dense_interior' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.tree_region : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z → Boundary.ABL.Region 16 Boundary.Pivot.Plucker.grass (Boundary.ABL.tree Z)
+'Boundary.ABL.tree_region' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Projection.chain_of_closed_image : ∀ {W : Boundary.Window Boundary.Idx} {S : Set.{0} Boundary.Coord},
+  Boundary.Orthant W Boundary.FourStep.walls S →
+    IsClosed.{0} S → Boundary.FourStep.Selected W S → Boundary.FourStep.Chain W S
+'Boundary.Pivot.Projection.chain_of_closed_image' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Projection.actual_chain : ∀ {Z : Boundary.Data} (hz : Boundary.Positive Z),
+  Boundary.FourStep.Chain (Boundary.Pivot.physicalWindow hz) (Boundary.Pivot.region (Boundary.normalized Z))
+'Boundary.Pivot.Projection.actual_chain' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

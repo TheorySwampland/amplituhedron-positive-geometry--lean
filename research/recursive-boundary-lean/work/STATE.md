@@ -127,7 +127,7 @@ Owner 在 03:50 UTC 将资源优先级调整至 Ising 全律唯一性。各子�
 
 ## 2026-12-12 06:16 UTC
 
-**四步真实分量的选择已不依赖父区通过任何正几何条件。** [补充入口](../output/projection/README.md) 按原始实平面、射影闭包、不可约分量和全局维数直接量化每条四步链。[Minimal](../output/projection/Projection/Minimal.lean) 的局部导入含八个新增文件 625 行，另有 [Joint](../output/projection/Projection/Joint.lean) 80 行，同一射影第四分量同时有 A.1 障碍与 A.2 局部环失败。未把主工程的公共模块重复计入。05:50 至 06:16 UTC 分别通过单模块编译，06:15 至 06:16 UTC 的三次独立类型和公理查询共 48 项，见[详细结果](Verification.md#不假设任一父区通过的四步)。Tau Ceti 的投影闭包为 128 个源码、27,503 行，均经原版本公开缓存恢复，按已有依赖处理，不计作本端新增。06:08 UTC 共享周余额为 50%。
+**四步真实分量的选择已不依赖父区通过任何正几何条件。** [补充入口](../output/projection/README.md) 按原始实平面、射影闭包、不可约分量和全局维数直接量化每条四步链。[Minimal](../output/projection/Projection/Minimal.lean) 的局部导入含八个新增文件 625 行，另有 [Joint](../output/projection/Projection/Joint.lean) 79 行，同一射影第四分量同时有 A.1 障碍与 A.2 局部环失败。未把主工程的公共模块重复计入。05:50 至 06:16 UTC 分别通过单模块编译，06:15 至 06:16 UTC 的三次独立类型和公理查询共 48 项，见[详细结果](Verification.md#不假设任一父区通过的四步)。Tau Ceti 的投影闭包为 128 个源码、27,503 行，均经原版本公开缓存恢复，按已有依赖处理，不计作本端新增。06:08 UTC 共享周余额为 50%。
 
 * `positive_flag` 给出每个正矩阵的射影四步与十二维开片。
 * `four_in_every_open` 给出每个非空实 Zariski 开集中的正矩阵及有八维、十二维开片和第三层内外逼近的真实链。`no_open_at_four` 不再需要主证明中从正几何假设取出的有限符号条件。它没有附加前提。
@@ -136,3 +136,11 @@ Owner 在 03:50 UTC 将资源优先级调整至 Ising 全律唯一性。各子�
 ## 2026-12-12 06:24 UTC
 
 顶层稠密性方向和十六维图册已通过。新增三个本地证明文件 246 行。另有 GDM 上游最小移植四份 921 行，[来源与原始 SHA-256](../output/lean/PaperLib/Analysis/ExpPolynomial/ORIGIN)齐备。`Multiplicity` 1.3 秒、`SignBound` 2.2 秒、`Kernel` 1.1 秒、`Gaussian` 1 秒、`Smoothing` 6.2 秒、`FrameCover` 2 秒、`Interior` 6.3 秒。06:17 UTC 共享周余额 47%。[18 项审计](../output/lean/audit/Interior.txt)已逐项对照。继续核验实像闭性和有序 Plücker 标号的齐次符号描述。
+
+## 2026-12-12 06:34 UTC
+
+[初始实区域](Region.md)的所有未定向条件与[仿射四步整链](../output/projection/Projection/Chain.lean)已验。新增主工程三个模块 294 行，其中 98 行来自 OpenAI 的 Option 齐次化文件。其余为子式重排和射影符号转换。`Homogenize` 2.3 秒、`AllLabels` 2.1 秒、`SignCone` 9.3 秒。补充工程新增七个模块 462 行，累计 16 个模块 1,166 行。其直接单模块验收延续至 06:34 UTC。[三轮 50 项审计](Verification.md#初始区域)全部通过。06:29 UTC 共享 codex1 周余额 44%。
+
+* `tree_region` 对所有正 $10\times 8$ 矩阵证明顶层未定向区域要求，区分顶层成功与第四层失败。
+* `actual_chain` 对所有正矩阵给出实际选择和各层完整非负面在初始像中的包含。此前用 `Traces` 尚只保证在初始像的闭包中。
+* 上游 176 个模块均用官方缓存直接恢复，实际调用的紧性、Hausdorff 性、开商映射、实投影和实拓扑定理都已审计。完整 P2 与定向没有由这一步给出。

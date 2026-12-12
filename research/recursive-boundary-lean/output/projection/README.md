@@ -13,9 +13,15 @@ The base argument uses the finite sign descriptions that any putative positive g
 * [four_open_family](audit/Four.txt#L250-L262) gives both patches and the obstruction in a common open neighborhood of the sample. The [same point](audit/Four.txt#L72-L83) is in the third boundary, the closure of the third interior, the closure of its exterior in the real locus, and the fourth interior.
 * [no_open_at_four](audit/Four.txt#L263-L279) excludes the required generic open set even for the single atlas requirement. The theorem has no assumptions. The extension to any fully formalized oriented predicate is stated as an implication with an explicit premise. The original Comparator remains blocked.
 
+## The starting pair
+
+[Region](Projection/Region.lean) proves all fields of the initial, unoriented real-region test for every positive matrix at this size. [Continuous](audit/Continuous.txt) verifies compactness and closedness using the quotient topology, [Ordered](audit/Ordered.txt) verifies the homogeneous signs, and [Region](audit/Region.txt) checks the assembled assertion and the full affine chain. The starting pair has the required topological properties even though propagation fails. See the [mathematical account](../../work/Region.md).
+
 ## Dependency
 
 This is a separate Lake package. It imports the base library by the relative path `../lean` and [Tau Ceti](https://github.com/TauCetiProject/TauCeti/tree/e0e414ce57522ba17560057ad0d7f2edab91bf0c) at commit `e0e414ce57522ba17560057ad0d7f2edab91bf0c`. Its [manifest](lake-manifest.json) and the upstream [manifest](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/lake-manifest.json) agree on all nine original packages, including Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. See the [Tau Ceti license](../lean/license/TauCeti-LICENSE), [base dependencies and licenses](../lean/DEPENDENCY.md) and [source review](../../work/Projection.md).
+
+[Upstream.tsv](audit/Upstream.tsv) records the imported Tau Ceti modules and the exact source and archive hashes checked on this machine. No private cache is needed for a fresh build.
 
 ## Restoration
 
@@ -28,6 +34,12 @@ lake exe cache get
 lake build Projection.Minimal
 lake env lean audit/Image.lean
 lake env lean audit/Four.lean
+lake build Projection.Joint Projection.Region
+lake build Projection.Chain
+lake env lean audit/Joint.lean
+lake env lean audit/Ordered.lean
+lake env lean audit/Continuous.lean
+lake env lean audit/Region.lean
 ```
 
 The topology and local-ring extensions have separate entry points. On the shared workstation follow [the unit resource instructions](../../ENTRY.md). No whole package build or replay is required to read the saved reports.

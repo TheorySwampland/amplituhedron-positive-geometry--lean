@@ -1,0 +1,181 @@
+def OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Polynomial.Homogenization.PolynomialHomogenization.homogenizeOption.{u_1, u_2} : {R :
+    Type u_1} →
+  {σ : Type u_2} →
+    [inst : CommSemiring.{u_1} R] → MvPolynomial.{u_2, u_1} σ R → ℕ → MvPolynomial.{u_2, u_1} (Option.{u_2} σ) R :=
+fun {R} {σ} [CommSemiring.{u_1} R] p n =>
+  ∑ i ∈ Finset.range (HAdd.hAdd.{0, 0, 0} n 1),
+    HMul.hMul.{max u_1 u_2, max u_1 u_2, max u_1 u_2}
+      ((MvPolynomial.rename.{u_2, u_2, u_1} Option.some.{u_2}) ((MvPolynomial.homogeneousComponent.{u_2, u_1} i) p))
+      (HPow.hPow.{max u_1 u_2, 0, max u_1 u_2} (MvPolynomial.X.{u_1, u_2} Option.none.{u_2}) (HSub.hSub.{0, 0, 0} n i))
+def Boundary.Affine.promote : {ι : Type} → ι → MvPolynomial.{0, 0} ι ℝ → MvPolynomial.{0, 0} ι ℝ :=
+fun {ι} i p =>
+  (MvPolynomial.rename.{0, 0, 0} fun a => Option.getD.{0} a i)
+    (OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Polynomial.Homogenization.PolynomialHomogenization.homogenizeOption.{0,
+        0}
+      p (MvPolynomial.totalDegree.{0, 0} p))
+def Boundary.Affine.positiveSection : {ι : Type} →
+  Set.{0} (Boundary.Affine.Point ι) → ι → Set.{0} (Boundary.Affine.Point ι) :=
+fun {ι} S i =>
+  Set.ofPred.{0} fun x => LT.lt.{0} 0 (x i) ∧ Membership.mem.{0, 0} S (HSMul.hSMul.{0, 0, 0} (Inv.inv.{0} (x i)) x)
+def Boundary.Affine.sections : {ι : Type} → Set.{0} (Boundary.Affine.Point ι) → Set.{0} (Boundary.Affine.Point ι) :=
+fun {ι} S => ⋃ i, Boundary.Affine.positiveSection S i
+def Boundary.Affine.HomogeneousUnion : {κ : Type} → Set.{0} (Boundary.Affine.Point κ) → Prop :=
+fun {κ} T =>
+  ∃ L,
+    (∀ (a : Prod.{0, 0} (Finset.{0} (MvPolynomial.{0, 0} κ ℝ)) (Finset.{0} (MvPolynomial.{0, 0} κ ℝ))),
+        Membership.mem.{0, 0} L a →
+          ∀ (p : MvPolynomial.{0, 0} κ ℝ),
+            Membership.mem.{0, 0} (a.1 ∪ a.2) p → ∃ d, MvPolynomial.IsHomogeneous.{0, 0} p d) ∧
+      ∀ (x : Boundary.Affine.Point κ),
+        Membership.mem.{0, 0} T x ↔
+          ∃ a,
+            Membership.mem.{0, 0} L a ∧
+              (∀ (p : MvPolynomial.{0, 0} κ ℝ),
+                  Membership.mem.{0, 0} a.1 p → Eq.{1} ((MvPolynomial.eval.{0, 0} x) p) 0) ∧
+                ∀ (p : MvPolynomial.{0, 0} κ ℝ),
+                  Membership.mem.{0, 0} a.2 p → LT.lt.{0} 0 ((MvPolynomial.eval.{0, 0} x) p)
+@[reducible] def Boundary.Pivot.Plucker.Ordered : Type :=
+Subtype.{1} fun s => StrictMono.{0, 0} s
+def Boundary.Pivot.Plucker.orderedMinors : Boundary.Frame → Boundary.Pivot.Plucker.Ordered → ℝ :=
+fun A s => Boundary.Pivot.Plucker.delta A ↑s
+def Boundary.Pivot.Plucker.OrderedSigns : Set.{0} Boundary.Pivot.Plane → Prop :=
+fun S =>
+  ∃ T,
+    Boundary.Affine.HomogeneousUnion T ∧
+      ∀ (A : Boundary.Frame) (p : Boundary.Pivot.Plane),
+        Eq.{1} (Boundary.Pivot.rowSpace A) p.space →
+          (Membership.mem.{0, 0} S p ↔
+            ∃ c,
+              Ne.{1} c 0 ∧
+                Ne.{1} (HSMul.hSMul.{0, 0, 0} c (Boundary.Pivot.Plucker.orderedMinors A)) 0 ∧
+                  Membership.mem.{0, 0} T (HSMul.hSMul.{0, 0, 0} c (Boundary.Pivot.Plucker.orderedMinors A)))
+def Boundary.Pivot.Projection.incidence : Boundary.Data →
+  Set.{0} (Boundary.Affine.Point Boundary.Pivot.Projection.Vars) :=
+fun Z =>
+  ((⋂ s,
+        Set.ofPred.{0} fun x =>
+          LE.le.{0} 0 ((MvPolynomial.eval.{0, 0} x) (Boundary.Pivot.Projection.orderedSource s))) ∩
+      ⋃ s,
+        Set.ofPred.{0} fun x =>
+          LT.lt.{0} 0 ((MvPolynomial.eval.{0, 0} x) (Boundary.Pivot.Projection.orderedSource s))) ∩
+    ((Set.ofPred.{0} fun x => Ne.{1} ((MvPolynomial.eval.{0, 0} x) Boundary.Pivot.Projection.weight) 0) ∩
+      ⋂ I,
+        Set.ofPred.{0} fun x =>
+          Eq.{1} ((MvPolynomial.eval.{0, 0} x) (MvPolynomial.X.{0, 0} (Sum.inl.{0, 0} I)))
+            ((MvPolynomial.eval.{0, 0} x) (Boundary.Pivot.Projection.scaledMinor Z I)))
+def Boundary.Pivot.Projection.imageCone : Boundary.Data →
+  Set.{0} (Boundary.Affine.Point Boundary.Pivot.Plucker.Ordered) :=
+fun Z =>
+  Set.ofPred.{0} fun x =>
+    ∃ A,
+      Boundary.SourceFrame A ∧
+        ∃ c,
+          Ne.{1} c 0 ∧
+            Eq.{1} x (HSMul.hSMul.{0, 0, 0} c (Boundary.Pivot.Plucker.orderedMinors (HMul.hMul.{0, 0, 0} A Z)))
+@OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Polynomial.Homogenization.PolynomialHomogenization.homogenizeOption_isHomogeneous.{u_1,
+    u_2} : ∀ {R : Type u_1} {σ : Type u_2} [inst : CommSemiring.{u_1} R] (p : MvPolynomial.{u_2, u_1} σ R) (n : ℕ),
+  MvPolynomial.IsHomogeneous.{u_2, u_1}
+    (OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Polynomial.Homogenization.PolynomialHomogenization.homogenizeOption.{u_1,
+        u_2}
+      p n)
+    n
+'OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Polynomial.Homogenization.PolynomialHomogenization.homogenizeOption_isHomogeneous' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Polynomial.Homogenization.PolynomialHomogenization.dehomogenizeOption_homogenizeOption.{u_1,
+    u_2} : ∀ {R : Type u_1} {σ : Type u_2} [inst : CommSemiring.{u_1} R] (p : MvPolynomial.{u_2, u_1} σ R) (n : ℕ),
+  LE.le.{0} (MvPolynomial.totalDegree.{u_1, u_2} p) n →
+    Eq.{max (u_1 + 1) (u_2 + 1)}
+      ((OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Polynomial.Homogenization.PolynomialHomogenization.dehomogenizeOption.{u_2,
+            u_1}
+          R)
+        (OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Polynomial.Homogenization.PolynomialHomogenization.homogenizeOption.{u_1,
+            u_2}
+          p n))
+      p
+'OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Polynomial.Homogenization.PolynomialHomogenization.dehomogenizeOption_homogenizeOption' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Boundary.Affine.promote_homogeneous : ∀ {ι : Type} (i : ι) (p : MvPolynomial.{0, 0} ι ℝ),
+  MvPolynomial.IsHomogeneous.{0, 0} (Boundary.Affine.promote i p) (MvPolynomial.totalDegree.{0, 0} p)
+'Boundary.Affine.promote_homogeneous' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.eval_promote : ∀ {ι : Type} {i : ι} {x : Boundary.Affine.Point ι},
+  Eq.{1} (x i) 1 →
+    ∀ (p : MvPolynomial.{0, 0} ι ℝ),
+      Eq.{1} ((MvPolynomial.eval.{0, 0} x) (Boundary.Affine.promote i p)) ((MvPolynomial.eval.{0, 0} x) p)
+'Boundary.Affine.eval_promote' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.promote_signs : ∀ {ι : Type} {i : ι} {x : Boundary.Affine.Point ι},
+  LT.lt.{0} 0 (x i) →
+    ∀ (p : MvPolynomial.{0, 0} ι ℝ),
+      (Eq.{1} ((MvPolynomial.eval.{0, 0} x) (Boundary.Affine.promote i p)) 0 ↔
+          Eq.{1} ((MvPolynomial.eval.{0, 0} (HSMul.hSMul.{0, 0, 0} (Inv.inv.{0} (x i)) x)) p) 0) ∧
+        (LT.lt.{0} 0 ((MvPolynomial.eval.{0, 0} x) (Boundary.Affine.promote i p)) ↔
+          LT.lt.{0} 0 ((MvPolynomial.eval.{0, 0} (HSMul.hSMul.{0, 0, 0} (Inv.inv.{0} (x i)) x)) p))
+'Boundary.Affine.promote_signs' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.section_signs : ∀ {ι : Type} {S : Set.{0} (Boundary.Affine.Point ι)},
+  Boundary.Affine.FiniteSigns S → ∀ (i : ι), Boundary.Affine.HomogeneousUnion (Boundary.Affine.positiveSection S i)
+'Boundary.Affine.section_signs' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.sections_signs : ∀ {ι : Type} [Finite.{1} ι] {S : Set.{0} (Boundary.Affine.Point ι)},
+  Boundary.Affine.FiniteSigns S → Boundary.Affine.HomogeneousUnion (Boundary.Affine.sections S)
+'Boundary.Affine.sections_signs' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.sections_iff : ∀ {ι : Type} {S : Set.{0} (Boundary.Affine.Point ι)},
+  (∀ (c : ℝ),
+      Ne.{1} c 0 →
+        ∀ (y : Boundary.Affine.Point ι),
+          Membership.mem.{0, 0} S (HSMul.hSMul.{0, 0, 0} c y) ↔ Membership.mem.{0, 0} S y) →
+    ∀ {x : Boundary.Affine.Point ι},
+      Ne.{1} x 0 →
+        (Membership.mem.{0, 0} S x ↔
+          ∃ c,
+            Ne.{1} c 0 ∧
+              Ne.{1} (HSMul.hSMul.{0, 0, 0} c x) 0 ∧
+                Membership.mem.{0, 0} (Boundary.Affine.sections S) (HSMul.hSMul.{0, 0, 0} c x))
+'Boundary.Affine.sections_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.strict_sort : ∀ (I : Boundary.Pivot.Plucker.Label),
+  Function.Injective.{1, 1} I → ∃ J e, Eq.{1} I (Function.comp.{1, 1, 1} ↑J ⇑e)
+'Boundary.Pivot.Plucker.strict_sort' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.ordered_extend : ∀ {A B : Boundary.Frame} {c : ℝ},
+  Eq.{1} (Boundary.Pivot.Plucker.orderedMinors A) (HSMul.hSMul.{0, 0, 0} c (Boundary.Pivot.Plucker.orderedMinors B)) →
+    Eq.{1} (Boundary.Pivot.Plucker.delta A) (HSMul.hSMul.{0, 0, 0} c (Boundary.Pivot.Plucker.delta B))
+'Boundary.Pivot.Plucker.ordered_extend' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.rowSpace_eq_ordered : ∀ {A B : Boundary.Frame},
+  Eq.{1} (Module.finrank.{0, 0} ℝ ↥(Boundary.Pivot.rowSpace A)) 4 →
+    Eq.{1} (Module.finrank.{0, 0} ℝ ↥(Boundary.Pivot.rowSpace B)) 4 →
+      (Eq.{1} (Boundary.Pivot.rowSpace A) (Boundary.Pivot.rowSpace B) ↔
+        ∃ c,
+          Ne.{1} c 0 ∧
+            Eq.{1} (Boundary.Pivot.Plucker.orderedMinors A)
+              (HSMul.hSMul.{0, 0, 0} c (Boundary.Pivot.Plucker.orderedMinors B)))
+'Boundary.Pivot.Plucker.rowSpace_eq_ordered' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Projection.incidence_semialgebraic : ∀ (Z : Boundary.Data),
+  TauCeti.IsSemialgebraic.{0, 0} (Boundary.Pivot.Projection.incidence Z)
+'Boundary.Pivot.Projection.incidence_semialgebraic' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Projection.incidence_iff : ∀ (Z : Boundary.Data)
+  (x : Boundary.Affine.Point Boundary.Pivot.Plucker.Ordered)
+  (u : Boundary.Affine.Point Boundary.Pivot.Projection.Extra),
+  Membership.mem.{0, 0} (Boundary.Pivot.Projection.incidence Z) (Sum.elim.{0, 0, 1} x u) ↔
+    Boundary.SourceFrame (Boundary.Pivot.Projection.chosen u) ∧
+      Ne.{1} (u Option.none.{0}) 0 ∧
+        Eq.{1} x
+          (HSMul.hSMul.{0, 0, 0} (u Option.none.{0})
+            (Boundary.Pivot.Plucker.orderedMinors (HMul.hMul.{0, 0, 0} (Boundary.Pivot.Projection.chosen u) Z)))
+'Boundary.Pivot.Projection.incidence_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Projection.cone_semialgebraic : ∀ (Z : Boundary.Data),
+  TauCeti.IsSemialgebraic.{0, 0} (Boundary.Pivot.Projection.imageCone Z)
+'Boundary.Pivot.Projection.cone_semialgebraic' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Projection.cone_scaling : ∀ (Z : Boundary.Data) (t : ℝ),
+  Ne.{1} t 0 →
+    ∀ (x : Boundary.Affine.Point Boundary.Pivot.Plucker.Ordered),
+      Membership.mem.{0, 0} (Boundary.Pivot.Projection.imageCone Z) (HSMul.hSMul.{0, 0, 0} t x) ↔
+        Membership.mem.{0, 0} (Boundary.Pivot.Projection.imageCone Z) x
+'Boundary.Pivot.Projection.cone_scaling' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Projection.imageCone_iff : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z →
+    ∀ {A : Boundary.Frame} {p : Boundary.Pivot.Plane},
+      Eq.{1} (Boundary.Pivot.rowSpace A) p.space →
+        (Membership.mem.{0, 0} (Boundary.Pivot.amplituhedron Z) p ↔
+          Membership.mem.{0, 0} (Boundary.Pivot.Projection.imageCone Z) (Boundary.Pivot.Plucker.orderedMinors A))
+'Boundary.Pivot.Projection.imageCone_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Projection.tree_signs : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z → Boundary.Pivot.Plucker.OrderedSigns (Boundary.ABL.tree Z)
+'Boundary.Pivot.Projection.tree_signs' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

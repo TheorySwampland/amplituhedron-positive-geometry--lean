@@ -1,0 +1,92 @@
+@[reducible] def TauCeti.finiteGrassmannian.{u_1} : (𝕜 : Type u_1) → [Field.{u_1} 𝕜] → ℕ → ℕ → Type u_1 :=
+fun 𝕜 [Field.{u_1} 𝕜] r N => Subtype.{u_1 + 1} fun V => Eq.{1} (Module.finrank.{u_1, u_1} 𝕜 ↥V) r
+@[reducible] def TauCeti.finiteFullRankFrame.{u_1} : (𝕜 : Type u_1) → [Field.{u_1} 𝕜] → ℕ → ℕ → Type u_1 :=
+fun 𝕜 [Field.{u_1} 𝕜] r N => Subtype.{u_1 + 1} fun f => LinearIndependent.{0, u_1, u_1} 𝕜 f
+structure Boundary.Pivot.Plane : Type
+number of parameters: 0
+fields:
+  Boundary.Pivot.Plane.space : Submodule.{0, 0} ℝ (Fin 8 → ℝ)
+  Boundary.Pivot.Plane.dimension : Eq.{1} (Module.finrank.{0, 0} ℝ ↥self.space) 4
+constructor:
+  Boundary.Pivot.Plane.mk (space : Submodule.{0, 0} ℝ (Fin 8 → ℝ))
+    (dimension : Eq.{1} (Module.finrank.{0, 0} ℝ ↥space) 4) : Boundary.Pivot.Plane
+def Boundary.Pivot.sourcePart : Set.{0} Boundary.Pivot.SourceGrass :=
+Set.ofPred.{0} fun W => ∃ C, Boundary.Nonnegative C ∧ Eq.{1} (Boundary.Pivot.rowSpace C) ↑W
+def Boundary.Pivot.sourceMap : {Z : Boundary.Data} →
+  Boundary.Positive Z → ↑Boundary.Pivot.sourcePart → Boundary.Pivot.Plane :=
+fun {Z} hz W => Boundary.Pivot.treeMap hz (Boundary.Pivot.sourceEquiv W)
+@[reducible] def Boundary.Pivot.RepresentingRows : Set.{0} (TauCeti.finiteFullRankFrame.{0} ℝ 4 10) :=
+Set.preimage.{0, 0} TauCeti.finiteGrassmannian.frameSpan.{0} Boundary.Pivot.sourcePart
+def Boundary.Pivot.forgetRows : ↑Boundary.Pivot.RepresentingRows → ↑Boundary.Pivot.sourcePart :=
+Set.restrictPreimage.{0, 0} Boundary.Pivot.sourcePart TauCeti.finiteGrassmannian.frameSpan.{0}
+Audit.hausdorff : T2Space.{0} (TauCeti.finiteGrassmannian.{0} ℝ 4 8)
+'Audit.hausdorff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Audit.compact : CompactSpace.{0} (TauCeti.finiteGrassmannian.{0} ℝ 4 10)
+'Audit.compact' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@TauCeti.finiteGrassmannian.isQuotientMap_frameSpan.{u_1} : ∀ {𝕜 : Type u_1} [inst : Field.{u_1} 𝕜] {r N : ℕ}
+  [inst_1 : TopologicalSpace.{u_1} 𝕜], Topology.IsQuotientMap.{u_1, u_1} TauCeti.finiteGrassmannian.frameSpan.{u_1}
+'TauCeti.finiteGrassmannian.isQuotientMap_frameSpan' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@TauCeti.finiteGrassmannian.isOpenQuotientMap_frameSpan.{u_1} : ∀ {𝕜 : Type u_1} [inst : Field.{u_1} 𝕜] {r N : ℕ}
+  [inst_1 : TopologicalSpace.{u_1} 𝕜] [IsTopologicalRing.{u_1} 𝕜],
+  IsOpenQuotientMap.{u_1, u_1} TauCeti.finiteGrassmannian.frameSpan.{u_1}
+'TauCeti.finiteGrassmannian.isOpenQuotientMap_frameSpan' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@TauCeti.finiteGrassmannian.continuous_pluckerMap.{u_1} : ∀ {𝕜 : Type u_1} [inst : Field.{u_1} 𝕜] {r N : ℕ}
+  [inst_1 : TopologicalSpace.{u_1} 𝕜] [IsTopologicalRing.{u_1} 𝕜],
+  Continuous.{u_1, u_1} TauCeti.finiteGrassmannian.pluckerMap.{u_1}
+'TauCeti.finiteGrassmannian.continuous_pluckerMap' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@TauCeti.finiteGrassmannian.pluckerMap_injective.{u_1} : ∀ {𝕜 : Type u_1} [inst : Field.{u_1} 𝕜] {r N : ℕ},
+  Function.Injective.{u_1 + 1, u_1 + 1} TauCeti.finiteGrassmannian.pluckerMap.{u_1}
+'TauCeti.finiteGrassmannian.pluckerMap_injective' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.reverseRows_span : ∀ (A : Boundary.Source),
+  Eq.{1} (Boundary.Pivot.rowSpace (Boundary.Pivot.reverseRows A)) (Boundary.Pivot.rowSpace A)
+'Boundary.Pivot.reverseRows_span' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.reverseRows_det : ∀ (A : Boundary.Source) (t : Fin 4 → Fin 10),
+  Eq.{1} (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} (Boundary.Pivot.reverseRows A) id.{1} t))
+    (Neg.neg.{0} (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} A id.{1} t)))
+'Boundary.Pivot.reverseRows_det' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.nonnegative_representative : ∀ (A : Boundary.Source),
+  (∃ C, Boundary.Nonnegative C ∧ Eq.{1} (Boundary.Pivot.rowSpace C) (Boundary.Pivot.rowSpace A)) ↔
+    Boundary.Nonnegative A ∨ Boundary.Nonnegative (Boundary.Pivot.reverseRows A)
+'Boundary.Pivot.nonnegative_representative' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.nonnegative_closed : IsClosed.{0} (Set.ofPred.{0} fun A => Boundary.Nonnegative A)
+'Boundary.Pivot.nonnegative_closed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.representative_closed : IsClosed.{0}
+  (Set.ofPred.{0} fun A => ∃ C, Boundary.Nonnegative C ∧ Eq.{1} (Boundary.Pivot.rowSpace C) (Boundary.Pivot.rowSpace A))
+'Boundary.Pivot.representative_closed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.realGrassHomeomorph : Homeomorph.{0, 0} Boundary.Pivot.Plane Boundary.Pivot.RealGrass
+'Boundary.Pivot.realGrassHomeomorph' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.realGrass_submodule : ∀ (p : Boundary.Pivot.Plane),
+  Eq.{1} (↑(Boundary.Pivot.realGrassHomeomorph p)) p.space
+'Boundary.Pivot.realGrass_submodule' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.planeHausdorff : T2Space.{0} Boundary.Pivot.Plane
+'Boundary.Pivot.planeHausdorff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.planeCompact : CompactSpace.{0} Boundary.Pivot.Plane
+'Boundary.Pivot.planeCompact' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.sourcePart_closed : IsClosed.{0} Boundary.Pivot.sourcePart
+'Boundary.Pivot.sourcePart_closed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.sourcePart_compact : IsCompact.{0} Boundary.Pivot.sourcePart
+'Boundary.Pivot.sourcePart_compact' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.sourceEquiv : Equiv.{1, 1} (↑Boundary.Pivot.sourcePart) (Boundary.NonnegativePlane 4 10)
+'Boundary.Pivot.sourceEquiv' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.quotient_forgetRows : IsOpenQuotientMap.{0, 0} Boundary.Pivot.forgetRows
+'Boundary.Pivot.quotient_forgetRows' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.sourceMap_frame : ∀ {Z : Boundary.Data} (hz : Boundary.Positive Z)
+  (Y : ↑Boundary.Pivot.RepresentingRows),
+  Eq.{1} (Boundary.Pivot.sourceMap hz (Boundary.Pivot.forgetRows Y))
+    (Boundary.Pivot.plane (Boundary.Pivot.imageFrame hz Y))
+'Boundary.Pivot.sourceMap_frame' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.sourceMap_continuous : ∀ {Z : Boundary.Data} (hz : Boundary.Positive Z),
+  Continuous.{0, 0} (Boundary.Pivot.sourceMap hz)
+'Boundary.Pivot.sourceMap_continuous' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.sourceMap_range : ∀ {Z : Boundary.Data} (hz : Boundary.Positive Z),
+  Eq.{1} (Set.range.{0, 1} (Boundary.Pivot.sourceMap hz)) (Boundary.ABL.tree Z)
+'Boundary.Pivot.sourceMap_range' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.tree_compact : ∀ {Z : Boundary.Data}, Boundary.Positive Z → IsCompact.{0} (Boundary.ABL.tree Z)
+'Boundary.Pivot.tree_compact' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.tree_closed : ∀ {Z : Boundary.Data}, Boundary.Positive Z → IsClosed.{0} (Boundary.ABL.tree Z)
+'Boundary.Pivot.tree_closed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.chart_closed : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z → IsClosed.{0} (Boundary.Pivot.region (Boundary.normalized Z))
+'Boundary.Pivot.chart_closed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
