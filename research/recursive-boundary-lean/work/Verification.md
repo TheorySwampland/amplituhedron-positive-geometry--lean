@@ -154,3 +154,7 @@
 ## 射影反例
 
 [Witness](../output/projection/audit/Witness.lean) 在新进程中导入四个新模块。已核对[35 项类型和传递公理](../output/projection/audit/Witness.txt)，含 `TauCeti.IsSemialgebraic.image_eval` 的实际前提和所用 GDM 推论。每一项都只依赖 `propext`、`Classical.choice`、`Quot.sound`。无诊断。[正文](Witness.md)标明任意尺寸、固定尺寸全正矩阵和固定尺寸正数据开族三者的范围。
+
+## 标准图与局部环
+
+[Normal](../output/projection/audit/Normal.lean) 经单独进程核对[51 项类型和公理](../output/projection/audit/Normal.txt)。全部仅有 `propext`、`Classical.choice`、`Quot.sound`。无诊断。[联合结论](../output/projection/audit/Normal.txt#L421-L462)和[变换过程](ChartRing.md)使用的环恰好是 `Canonical.Normal` 检验的复标准仿射图坐标环。

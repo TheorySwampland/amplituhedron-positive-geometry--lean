@@ -1,0 +1,462 @@
+def Boundary.Canonical.affinePart : {ι : Type} → Set.{0} (Boundary.Projective.CLine ι) → ι → Set.{0} (ι → ℂ) :=
+fun {ι} X i => Set.image.{0, 0} (Boundary.Canonical.affine i) (X ∩ Projectivization.affineOpen.{0, 0} i)
+@[reducible] def Boundary.Canonical.ChartRing : {ι : Type} → Set.{0} (Boundary.Projective.CLine ι) → ι → Type :=
+fun {ι} X i =>
+  HasQuotient.Quotient.{0, 0} (MvPolynomial.{0, 0} ι ℂ)
+    (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ (Boundary.Canonical.affinePart X i))
+def Boundary.Canonical.Normal : {ι : Type} → Set.{0} (Boundary.Projective.CLine ι) → Prop :=
+fun {ι} X =>
+  ∀ (i : ι),
+    Set.Nonempty.{0} (X ∩ Projectivization.affineOpen.{0, 0} i) →
+      IsDomain.{0} (Boundary.Canonical.ChartRing X i) ∧ IsIntegrallyClosed.{0} (Boundary.Canonical.ChartRing X i)
+def Boundary.Normal.Generates : {ι : Type} →
+  Set.{0} (Boundary.Affine.Point ι) → Set.{0} (Boundary.Projective.CLine ι) → Prop :=
+fun {ι} S V =>
+  ∀ (d : ℕ) (F : Boundary.Affine.Poly ι),
+    MvPolynomial.IsHomogeneous.{0, 0} F d →
+      ((∀ (y : Boundary.Projective.CLine ι),
+          Membership.mem.{0, 0} V y → Eq.{1} ((MvPolynomial.eval.{0, 0} (Projectivization.rep.{0, 0} y)) F) 0) ↔
+        ∀ (v : Boundary.Affine.Point ι),
+          Membership.mem.{0, 0} S v → Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Affine.cx v)) F) 0)
+def Boundary.Normal.sectionAt : {ι : Type} → ι → Boundary.Affine.Point ι → Boundary.Affine.Point ι :=
+fun {ι} i v => HSMul.hSMul.{0, 0, 0} (Inv.inv.{0} (v i)) v
+def Boundary.Normal.sectionSet : {ι : Type} →
+  ι → Set.{0} (Boundary.Affine.Point ι) → Set.{0} (Boundary.Affine.Point ι) :=
+fun {ι} i S =>
+  Set.image.{0, 0} (Boundary.Normal.sectionAt i) (Set.ofPred.{0} fun v => Membership.mem.{0, 0} S v ∧ Ne.{1} (v i) 0)
+def Boundary.Normal.Square : {ι : Type} → Set.{0} (Boundary.Affine.Point ι) → Boundary.Affine.Point ι → Prop :=
+fun {ι} S p =>
+  Membership.mem.{0, 0} S p ∧
+    ∃ A d D,
+      (∃ x, Membership.mem.{0, 0} S x ∧ Ne.{1} ((MvPolynomial.eval.{0, 0} x) d) 0) ∧
+        (∀ (x : Boundary.Affine.Point ι),
+            Membership.mem.{0, 0} S x →
+              Eq.{1} (HPow.hPow.{0, 0, 0} ((MvPolynomial.eval.{0, 0} x) A) 2)
+                (HMul.hMul.{0, 0, 0} ((MvPolynomial.eval.{0, 0} x) D)
+                  (HPow.hPow.{0, 0, 0} ((MvPolynomial.eval.{0, 0} x) d) 2))) ∧
+          LT.lt.{0} ((MvPolynomial.eval.{0, 0} p) D) 0
+structure Boundary.Normal.PolynomialFrame {ι κ : Type} (f : Boundary.Affine.Point ι → Boundary.Affine.Point κ) : Prop
+number of parameters: 3
+fields:
+  Boundary.Normal.PolynomialFrame.polynomial : ∀ (i : κ),
+      ∃ p, ∀ (x : Boundary.Affine.Point ι), Eq.{1} (f x i) ((MvPolynomial.eval.{0, 0} x) p)
+  Boundary.Normal.PolynomialFrame.unit : ∃ u,
+      MvPolynomial.IsHomogeneous.{0, 0} u 1 ∧
+        ∀ (x : Boundary.Affine.Point ι), Eq.{1} ((MvPolynomial.eval.{0, 0} (f x)) u) 1
+  Boundary.Normal.PolynomialFrame.recover : ∀ (i : ι),
+      ∃ p,
+        MvPolynomial.IsHomogeneous.{0, 0} p 1 ∧
+          ∀ (x : Boundary.Affine.Point ι), Eq.{1} ((MvPolynomial.eval.{0, 0} (f x)) p) (x i)
+constructor:
+  Boundary.Normal.PolynomialFrame.mk {ι κ : Type} {f : Boundary.Affine.Point ι → Boundary.Affine.Point κ}
+    (polynomial : ∀ (i : κ), ∃ p, ∀ (x : Boundary.Affine.Point ι), Eq.{1} (f x i) ((MvPolynomial.eval.{0, 0} x) p))
+    (unit :
+      ∃ u,
+        MvPolynomial.IsHomogeneous.{0, 0} u 1 ∧
+          ∀ (x : Boundary.Affine.Point ι), Eq.{1} ((MvPolynomial.eval.{0, 0} (f x)) u) 1)
+    (recover :
+      ∀ (i : ι),
+        ∃ p,
+          MvPolynomial.IsHomogeneous.{0, 0} p 1 ∧
+            ∀ (x : Boundary.Affine.Point ι), Eq.{1} ((MvPolynomial.eval.{0, 0} (f x)) p) (x i)) :
+    Boundary.Normal.PolynomialFrame f
+def Boundary.Normal.original : Boundary.Mat 8 8 ℝ →
+  Boundary.Coord → Boundary.Affine.Point Boundary.Pivot.Plucker.Label :=
+fun B x => Boundary.Pivot.Plucker.delta (HMul.hMul.{0, 0, 0} (Boundary.Pivot.Plucker.graph x) B)
+def Boundary.Normal.BadChart : {ι : Type} → Set.{0} (Boundary.Projective.CLine ι) → Prop :=
+fun {ι} V =>
+  ∃ i,
+    Set.Nonempty.{0} (V ∩ Projectivization.affineOpen.{0, 0} i) ∧
+      IsDomain.{0} (Boundary.Canonical.ChartRing V i) ∧ ¬IsIntegrallyClosed.{0} (Boundary.Canonical.ChartRing V i)
+@[reducible] def Boundary.Normal.LocalRingAt : {ι : Type} →
+  {P : Boundary.Affine.Variety ι} →
+    {p : Boundary.Affine.Point ι} → Membership.mem.{0, 0} (Boundary.Affine.realLocus P) p → Type :=
+fun {ι} {P} {p} hp => Localization.AtPrime.{0} (RingHom.ker.{0, 0, 0} (Boundary.Normal.atRealPoint hp))
+def Boundary.Normal.BadPoint : {ι : Type} →
+  Set.{0} (Boundary.Projective.CLine ι) → Boundary.Projective.RLine ι → Prop :=
+fun {ι} V x =>
+  ∃ i,
+    Membership.mem.{0, 0} (V ∩ Projectivization.affineOpen.{0, 0} i) (Boundary.Projective.inclusion x) ∧
+      IsDomain.{0} (Boundary.Canonical.ChartRing V i) ∧
+        ¬IsIntegrallyClosed.{0} (Boundary.Canonical.ChartRing V i) ∧
+          ∃ P,
+            Eq.{1} (PrimeSpectrum.asIdeal.{0} P)
+                (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ (Boundary.Canonical.affinePart V i)) ∧
+              ∃ (hp : Membership.mem.{0, 0} (Boundary.Affine.realLocus P) (Boundary.Canonical.affine i x)),
+                ¬IsIntegrallyClosed.{0} (Boundary.Normal.LocalRingAt hp)
+def Boundary.Normal.Throughout : {α : Type} → [TopologicalSpace.{0} α] → Set.{0} α → ℕ → (α → Prop) → Prop :=
+fun {α} [TopologicalSpace.{0} α] S m P =>
+  ∃ U,
+    IsOpen.{0} U ∧
+      (∀ (x : α), Membership.mem.{0, 0} (S ∩ U) x → P x) ∧
+        ∃ V, IsOpen.{0} V ∧ Set.Nonempty.{0} V ∧ Nonempty.{1} (Homeomorph.{0, 0} ↑(S ∩ U) ↑V)
+def Boundary.Normal.BadPatch : {ι : Type} →
+  Set.{0} (Boundary.Projective.CLine ι) → Set.{0} (Boundary.Projective.RLine ι) → Prop :=
+fun {ι} V S =>
+  Boundary.Normal.Throughout (Boundary.Projective.real V) 8 fun x =>
+    Membership.mem.{0, 0} (Boundary.Projective.inside V S) x ∧ Boundary.Normal.BadPoint V x
+def Boundary.Normal.AllNormal : {ι : Type} →
+  ℕ → Set.{0} (Boundary.Projective.CLine ι) → Set.{0} (Boundary.Projective.RLine ι) → Prop :=
+fun {ι} x x_1 x_2 =>
+  Nat.brecOn.{1} (motive := fun x =>
+    Set.{0} (Boundary.Projective.CLine ι) → Set.{0} (Boundary.Projective.RLine ι) → Prop) x Boundary.Normal.AllNormal._f
+    x_1 x_2
+def Boundary.Normal.Failure : Boundary.Mat 10 8 ℝ → Prop :=
+fun Z => ∃ f, Boundary.Normal.BadPatch f.X₄ f.S₄
+@Boundary.Normal.complex_sectionAt : ∀ {ι : Type} (i : ι) (v : Boundary.Affine.Point ι),
+  Eq.{1} (Boundary.Affine.cx (Boundary.Normal.sectionAt i v))
+    (HSMul.hSMul.{0, 0, 0} (Inv.inv.{0} (Boundary.Affine.cx v i)) (Boundary.Affine.cx v))
+'Boundary.Normal.complex_sectionAt' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.eval_normalized : ∀ {ι : Type} {i : ι} {x : ι → ℂ},
+  Eq.{1} (x i) 1 →
+    ∀ (f : MvPolynomial.{0, 0} (Option.{0} ι) ℂ),
+      Eq.{1} ((MvPolynomial.eval.{0, 0} (Function.comp.{1, 1, 1} x fun a => Option.getD.{0} a i)) f)
+        ((MvPolynomial.eval.{0, 0} x)
+          ((OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Polynomial.Homogenization.PolynomialHomogenization.dehomogenizeOption.{0,
+                0}
+              ℂ)
+            f))
+'Boundary.Normal.eval_normalized' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.homogeneous_test : ∀ {ι : Type} (i : ι) (p : Boundary.Affine.Poly ι),
+  ∃ d F,
+    MvPolynomial.IsHomogeneous.{0, 0} F d ∧
+      ∀ (v : ι → ℂ),
+        Eq.{1} ((MvPolynomial.eval.{0, 0} v) F) 0 ↔
+          Ne.{1} (v i) 0 → Eq.{1} ((MvPolynomial.eval.{0, 0} (HSMul.hSMul.{0, 0, 0} (Inv.inv.{0} (v i)) v)) p) 0
+'Boundary.Normal.homogeneous_test' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.chart_iff : ∀ {ι : Type} {V : Set.{0} (Boundary.Projective.CLine ι)} (i : ι)
+  (p : Boundary.Affine.Poly ι),
+  Membership.mem.{0, 0} (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ (Boundary.Canonical.affinePart V i)) p ↔
+    ∀ (y : Boundary.Projective.CLine ι),
+      Membership.mem.{0, 0} V y →
+        Ne.{1} (Projectivization.rep.{0, 0} y i) 0 →
+          Eq.{1}
+            ((MvPolynomial.eval.{0, 0}
+                (HSMul.hSMul.{0, 0, 0} (Inv.inv.{0} (Projectivization.rep.{0, 0} y i)) (Projectivization.rep.{0, 0} y)))
+              p)
+            0
+'Boundary.Normal.chart_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.Generates.ideal : ∀ {ι : Type} {V : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Affine.Point ι)},
+  Boundary.Normal.Generates S V →
+    ∀ (i : ι),
+      Eq.{1} (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ (Boundary.Canonical.affinePart V i))
+        (Boundary.Affine.equations (Boundary.Normal.sectionSet i S))
+'Boundary.Normal.Generates.ideal' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.polynomial_open : ∀ {ι : Type} (i : ι) (p : Boundary.Affine.Poly ι),
+  IsOpen.{0}
+    (Set.ofPred.{0} fun y =>
+      Ne.{1} (Projectivization.rep.{0, 0} y i) 0 ∧
+        Ne.{1}
+          ((MvPolynomial.eval.{0, 0}
+              (HSMul.hSMul.{0, 0, 0} (Inv.inv.{0} (Projectivization.rep.{0, 0} y i)) (Projectivization.rep.{0, 0} y)))
+            p)
+          0)
+'Boundary.Normal.polynomial_open' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.prime_chart : ∀ {ι : Type} {i : ι} {V : Set.{0} (Boundary.Projective.CLine ι)},
+  IsIrreducible.{0} V →
+    Set.Nonempty.{0} (V ∩ Projectivization.affineOpen.{0, 0} i) →
+      Ideal.IsPrime.{0} (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ (Boundary.Canonical.affinePart V i))
+'Boundary.Normal.prime_chart' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.Square.ring_failure : ∀ {ι : Type} {p : Boundary.Affine.Point ι}
+  {S : Set.{0} (Boundary.Affine.Point ι)},
+  Boundary.Normal.Square S p →
+    ∀ {P : Boundary.Affine.Variety ι},
+      Eq.{1} (PrimeSpectrum.asIdeal.{0} P) (Boundary.Affine.equations S) →
+        ¬IsIntegrallyClosed.{0} (Boundary.Normal.CoordinateRing P)
+'Boundary.Normal.Square.ring_failure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.Square.affine_failure : ∀ {ι : Type} {p : Boundary.Affine.Point ι}
+  {S : Set.{0} (Boundary.Affine.Point ι)},
+  Boundary.Normal.Square S p →
+    ∀ {T : Set.{0} (ι → ℂ)},
+      Eq.{1} (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ T) (Boundary.Affine.equations S) →
+        Ideal.IsPrime.{0} (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ T) →
+          IsDomain.{0}
+              (HasQuotient.Quotient.{0, 0} (Boundary.Affine.Poly ι) (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ T)) ∧
+            ¬IsIntegrallyClosed.{0}
+                (HasQuotient.Quotient.{0, 0} (Boundary.Affine.Poly ι) (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ T))
+'Boundary.Normal.Square.affine_failure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.Generates.meets : ∀ {ι : Type} {S : Set.{0} (Boundary.Affine.Point ι)}
+  {V : Set.{0} (Boundary.Projective.CLine ι)} {i : ι},
+  Boundary.Normal.Generates S V →
+    ∀ {v : Boundary.Affine.Point ι},
+      Membership.mem.{0, 0} S v → Ne.{1} (v i) 0 → Set.Nonempty.{0} (V ∩ Projectivization.affineOpen.{0, 0} i)
+'Boundary.Normal.Generates.meets' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.Generates.chart_failure : ∀ {ι : Type} {p : Boundary.Affine.Point ι}
+  {S : Set.{0} (Boundary.Affine.Point ι)} {V : Set.{0} (Boundary.Projective.CLine ι)} {i : ι},
+  Boundary.Normal.Generates S V →
+    IsIrreducible.{0} V →
+      Boundary.Normal.Square (Boundary.Normal.sectionSet i S) p →
+        Set.Nonempty.{0} (V ∩ Projectivization.affineOpen.{0, 0} i) ∧
+          IsDomain.{0} (Boundary.Canonical.ChartRing V i) ∧ ¬IsIntegrallyClosed.{0} (Boundary.Canonical.ChartRing V i)
+'Boundary.Normal.Generates.chart_failure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.BadChart.not_normal : ∀ {ι : Type} {V : Set.{0} (Boundary.Projective.CLine ι)},
+  Boundary.Normal.BadChart V → ¬Boundary.Canonical.Normal V
+'Boundary.Normal.BadChart.not_normal' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.real_witness : ∀ {ι : Type} {P : Boundary.Affine.Variety ι} {T : Set.{0} (Boundary.Affine.Point ι)},
+  Eq.{1} (PrimeSpectrum.asIdeal.{0} P) (Boundary.Affine.equations T) →
+    ∀ {f : MvPolynomial.{0, 0} ι ℝ},
+      Ne.{1} ((Boundary.Normal.realPoly P) f) 0 →
+        ∃ x, Membership.mem.{0, 0} (Boundary.Affine.realLocus P) x ∧ Ne.{1} ((MvPolynomial.eval.{0, 0} x) f) 0
+'Boundary.Normal.real_witness' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.simultaneous : ∀ {ι : Type} {P : Boundary.Affine.Variety ι} {T : Set.{0} (Boundary.Affine.Point ι)},
+  Eq.{1} (PrimeSpectrum.asIdeal.{0} P) (Boundary.Affine.equations T) →
+    ∀ {A B : MvPolynomial.{0, 0} ι ℝ},
+      (∃ x, Membership.mem.{0, 0} (Boundary.Affine.realLocus P) x ∧ Ne.{1} ((MvPolynomial.eval.{0, 0} x) A) 0) →
+        (∃ y, Membership.mem.{0, 0} (Boundary.Affine.realLocus P) y ∧ Ne.{1} ((MvPolynomial.eval.{0, 0} y) B) 0) →
+          ∃ x,
+            Membership.mem.{0, 0} (Boundary.Affine.realLocus P) x ∧
+              Ne.{1} ((MvPolynomial.eval.{0, 0} x) A) 0 ∧ Ne.{1} ((MvPolynomial.eval.{0, 0} x) B) 0
+'Boundary.Normal.simultaneous' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.pencil_certificate : ∀ {ι : Type} {P : Boundary.Affine.Variety ι}
+  {T : Set.{0} (Boundary.Affine.Point ι)} {p : Boundary.Affine.Point ι} {G F D : Boundary.Affine.Point ι → ℝ},
+  Eq.{1} (PrimeSpectrum.asIdeal.{0} P) (Boundary.Affine.equations T) →
+    Membership.mem.{0, 0} (Boundary.Affine.realLocus P) p →
+      ∀ {i : ι},
+        (∃ x, Membership.mem.{0, 0} T x ∧ Ne.{1} (x i) 0) →
+          Boundary.Affine.RatOn Set.univ.{0} G →
+            Ne.{1} (G p) 0 →
+              Boundary.Affine.RatOn (Set.ofPred.{0} fun x => Ne.{1} (G x) 0) F →
+                Boundary.Affine.RatOn (Set.ofPred.{0} fun x => Ne.{1} (G x) 0) D →
+                  (∀ (x : Boundary.Affine.Point ι),
+                      Membership.mem.{0, 0} T x →
+                        Ne.{1} (G x) 0 →
+                          Eq.{1} (HPow.hPow.{0, 0, 0} (F x) 2)
+                            (HMul.hMul.{0, 0, 0} (D x) (HPow.hPow.{0, 0, 0} (x i) 2))) →
+                    LT.lt.{0} (D p) 0 → Boundary.Normal.Square (Boundary.Affine.realLocus P) p
+'Boundary.Normal.pencil_certificate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.certificate_of_generators : ∀ {Q : Boundary.Affine.Variety Boundary.Idx} {q : Boundary.Coord}
+  {u v : Boundary.Reach.Leaf} {R : Set.{0} Boundary.Coord},
+  Eq.{1} (PrimeSpectrum.asIdeal.{0} Q) (Boundary.Affine.equations R) →
+    Membership.mem.{0, 0} (Boundary.Affine.realLocus Q) q →
+      (∀ (y : Boundary.Coord), Membership.mem.{0, 0} R y → Boundary.FourLeafRows u v y) →
+        Boundary.Transversal.Valid (Boundary.bottomExt q) u v → Boundary.Normal.Square (Boundary.Affine.realLocus Q) q
+'Boundary.Normal.certificate_of_generators' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.fourth_square : ∀ {Z : Boundary.Data} (hZ : Boundary.Positive Z),
+  Boundary.OpenData Z Boundary.Reach.graph₀ →
+    (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} (Boundary.Reach.graphOf Boundary.Reach.D₁), Boundary.ClosedData Z g) →
+      Boundary.Normal.Square
+        (Boundary.Affine.realLocus ((Boundary.Pivot.physicalWindow hZ).face Boundary.FourStep.walls))
+        Boundary.referencePoint
+'Boundary.Normal.fourth_square' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.PolynomialFrame.nonzero : ∀ {ι κ : Type} {f : Boundary.Affine.Point ι → Boundary.Affine.Point κ},
+  Boundary.Normal.PolynomialFrame f → ∀ (x : Boundary.Affine.Point ι), Ne.{1} (f x) 0
+'Boundary.Normal.PolynomialFrame.nonzero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.PolynomialFrame.lift : ∀ {ι κ : Type} {f : Boundary.Affine.Point ι → Boundary.Affine.Point κ},
+  Boundary.Normal.PolynomialFrame f →
+    ∀ (a : MvPolynomial.{0, 0} ι ℝ),
+      ∃ d A,
+        MvPolynomial.IsHomogeneous.{0, 0} A d ∧
+          ∀ (x : Boundary.Affine.Point ι), Eq.{1} ((MvPolynomial.eval.{0, 0} (f x)) A) ((MvPolynomial.eval.{0, 0} x) a)
+'Boundary.Normal.PolynomialFrame.lift' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.PolynomialFrame.raise : ∀ {ι κ : Type} {f : Boundary.Affine.Point ι → Boundary.Affine.Point κ},
+  Boundary.Normal.PolynomialFrame f →
+    ∀ (a : MvPolynomial.{0, 0} ι ℝ),
+      ∃ d,
+        ∀ (n : ℕ),
+          GE.ge.{0} n d →
+            ∃ A,
+              MvPolynomial.IsHomogeneous.{0, 0} A n ∧
+                ∀ (x : Boundary.Affine.Point ι),
+                  Eq.{1} ((MvPolynomial.eval.{0, 0} (f x)) A) ((MvPolynomial.eval.{0, 0} x) a)
+'Boundary.Normal.PolynomialFrame.raise' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.PolynomialFrame.section_eval : ∀ {ι κ : Type} {f : Boundary.Affine.Point ι → Boundary.Affine.Point κ}
+  {n : ℕ} {p : MvPolynomial.{0, 0} ι ℝ} {P : MvPolynomial.{0, 0} κ ℝ},
+  MvPolynomial.IsHomogeneous.{0, 0} P n →
+    (∀ (x : Boundary.Affine.Point ι), Eq.{1} ((MvPolynomial.eval.{0, 0} (f x)) P) ((MvPolynomial.eval.{0, 0} x) p)) →
+      ∀ (i : κ) (x : Boundary.Affine.Point ι),
+        Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Normal.sectionAt i (f x))) P)
+          (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} (Inv.inv.{0} (f x i)) n) ((MvPolynomial.eval.{0, 0} x) p))
+'Boundary.Normal.PolynomialFrame.section_eval' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.Square.transport : ∀ {ι κ : Type} {f : Boundary.Affine.Point ι → Boundary.Affine.Point κ}
+  {V : Boundary.Affine.Variety ι} {T : Set.{0} (Boundary.Affine.Point ι)} {p : Boundary.Affine.Point ι},
+  Boundary.Normal.Square (Boundary.Affine.realLocus V) p →
+    Eq.{1} (PrimeSpectrum.asIdeal.{0} V) (Boundary.Affine.equations T) →
+      Boundary.Normal.PolynomialFrame f →
+        ∀ {i : κ},
+          Ne.{1} (f p i) 0 →
+            Boundary.Normal.Square (Boundary.Normal.sectionSet i (Set.image.{0, 0} f (Boundary.Affine.realLocus V)))
+              (Boundary.Normal.sectionAt i (f p))
+'Boundary.Normal.Square.transport' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Normal.original_complex : ∀ (B : Boundary.Mat 8 8 ℝ) (x : Boundary.Coord),
+  Eq.{1} (Boundary.Affine.cx (Boundary.Normal.original B x))
+    (Boundary.Pivot.Plucker.delta
+      (HMul.hMul.{0, 0, 0} (Boundary.Pivot.Plucker.graph (Boundary.Affine.cx x))
+        (Boundary.Pivot.Plucker.complexBasis B)))
+'Boundary.Normal.original_complex' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Normal.original_polynomial : ∀ (B : Boundary.Mat 8 8 ℝ) (I : Boundary.Pivot.Plucker.Label),
+  ∃ p, ∀ (x : Boundary.Coord), Eq.{1} (Boundary.Normal.original B x I) ((MvPolynomial.eval.{0, 0} x) p)
+'Boundary.Normal.original_polynomial' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.recover_minor : ∀ {B : Boundary.Mat 8 8 ℝ},
+  Ne.{1} (Matrix.det.{0, 0} B) 0 →
+    ∀ (I : Boundary.Pivot.Plucker.Label),
+      ∃ p,
+        MvPolynomial.IsHomogeneous.{0, 0} p 1 ∧
+          ∀ (x : Boundary.Coord),
+            Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Normal.original B x)) p)
+              (Boundary.Pivot.Plucker.delta (Boundary.Pivot.Plucker.graph x) I)
+'Boundary.Normal.recover_minor' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.original_frame : ∀ {B : Boundary.Mat 8 8 ℝ},
+  Ne.{1} (Matrix.det.{0, 0} B) 0 → Boundary.Normal.PolynomialFrame (Boundary.Normal.original B)
+'Boundary.Normal.original_frame' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.original_full : ∀ {B : Boundary.Mat 8 8 ℝ},
+  Ne.{1} (Matrix.det.{0, 0} B) 0 →
+    ∀ (x : Boundary.Coord),
+      Boundary.Pivot.Plucker.Full
+        (HMul.hMul.{0, 0, 0} (Boundary.Pivot.Plucker.graph (Boundary.Affine.cx x))
+          (Boundary.Pivot.Plucker.complexBasis B))
+'Boundary.Normal.original_full' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.original_generates : ∀ {B : Boundary.Mat 8 8 ℝ} {hB : Ne.{1} (Matrix.det.{0, 0} B) 0}
+  {P : Boundary.Affine.Variety Boundary.Idx} {V : Boundary.Pivot.Plucker.Cone} {n : ℕ} {T : Set.{0} Boundary.Coord},
+  Boundary.Pivot.Plucker.Restriction B hB n V P →
+    Eq.{1} (PrimeSpectrum.asIdeal.{0} P) (Boundary.Affine.equations T) →
+      Boundary.Normal.Generates (Set.image.{0, 0} (Boundary.Normal.original B) (Boundary.Affine.realLocus P))
+        (Boundary.Projective.model (Boundary.Pivot.Plucker.move (Boundary.Pivot.Plucker.complexBasis B) ↑V))
+'Boundary.Normal.original_generates' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.BadPoint.chart : ∀ {ι : Type} {V : Set.{0} (Boundary.Projective.CLine ι)}
+  {x : Boundary.Projective.RLine ι}, Boundary.Normal.BadPoint V x → Boundary.Normal.BadChart V
+'Boundary.Normal.BadPoint.chart' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.BadPoint.not_normal : ∀ {ι : Type} {V : Set.{0} (Boundary.Projective.CLine ι)}
+  {x : Boundary.Projective.RLine ι}, Boundary.Normal.BadPoint V x → ¬Boundary.Canonical.Normal V
+'Boundary.Normal.BadPoint.not_normal' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.Square.local_failure : ∀ {ι : Type} {S : Set.{0} (Boundary.Affine.Point ι)}
+  {p : Boundary.Affine.Point ι},
+  Boundary.Normal.Square S p →
+    ∀ {P : Boundary.Affine.Variety ι},
+      Eq.{1} (PrimeSpectrum.asIdeal.{0} P) (Boundary.Affine.equations S) →
+        ∃ (hp : Membership.mem.{0, 0} (Boundary.Affine.realLocus P) p),
+          ¬IsIntegrallyClosed.{0} (Boundary.Normal.LocalRingAt hp)
+'Boundary.Normal.Square.local_failure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.Generates.bad_point : ∀ {ι : Type} {V : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Affine.Point ι)},
+  Boundary.Normal.Generates S V →
+    IsIrreducible.{0} V →
+      ∀ {v : Boundary.Affine.Point ι} (hv : Ne.{1} v 0),
+        Membership.mem.{0, 0} (Boundary.Projective.real V) (Projectivization.mk.{0, 0} ℝ v hv) →
+          ∀ {i : ι},
+            Ne.{1} (v i) 0 →
+              Boundary.Normal.Square (Boundary.Normal.sectionSet i S) (Boundary.Normal.sectionAt i v) →
+                Boundary.Normal.BadPoint V (Projectivization.mk.{0, 0} ℝ v hv)
+'Boundary.Normal.Generates.bad_point' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Normal.original_embed : ∀ (B : Boundary.Mat 8 8 ℝ) (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) (q : Boundary.Coord),
+  Eq.{1} (Boundary.Projective.embed (Boundary.Pivot.graphPoint B hB q))
+    (Projectivization.mk.{0, 0} ℝ (Boundary.Normal.original B q) ⋯)
+'Boundary.Normal.original_embed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.trace_failure : ∀ {B : Boundary.Mat 8 8 ℝ} {hB : Ne.{1} (Matrix.det.{0, 0} B) 0} {n : ℕ}
+  {P : Boundary.Affine.Variety Boundary.Idx} {Y : Boundary.Pivot.Plucker.Cone} {R : Set.{0} Boundary.Pivot.Plane}
+  {U T : Set.{0} Boundary.Coord} {q : Boundary.Coord},
+  Boundary.ABL.ChartTrace B hB n Y R P U →
+    Eq.{1} (PrimeSpectrum.asIdeal.{0} P) (Boundary.Affine.equations T) →
+      Boundary.Normal.Square (Boundary.Affine.realLocus P) q →
+        Boundary.Normal.BadPoint (Boundary.Projective.model ↑Y)
+          (Boundary.Projective.embed (Boundary.Pivot.graphPoint B hB q))
+'Boundary.Normal.trace_failure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.Throughout.exists : ∀ {α : Type} [inst : TopologicalSpace.{0} α] {m : ℕ} {S : Set.{0} α}
+  {P : α → Prop}, Boundary.Normal.Throughout S m P → ∃ x, Membership.mem.{0, 0} S x ∧ P x
+'Boundary.Normal.Throughout.exists' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.Throughout.patch : ∀ {α : Type} [inst : TopologicalSpace.{0} α] {m : ℕ} {S T : Set.{0} α}
+  {P : α → Prop},
+  Boundary.Normal.Throughout S m P →
+    T ⊆ S → (∀ (x : α), P x → Membership.mem.{0, 0} T x) → Boundary.Projective.Patch T m
+'Boundary.Normal.Throughout.patch' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.Throughout.embed : ∀ {α β : Type} [inst : TopologicalSpace.{0} α] [inst_1 : TopologicalSpace.{0} β]
+  {m : ℕ} {S : Set.{0} α} {f : α → β},
+  Topology.IsEmbedding.{0, 0} f →
+    ∀ {P : β → Prop},
+      (Boundary.Normal.Throughout S m fun x => P (f x)) → Boundary.Normal.Throughout (Set.image.{0, 0} f S) m P
+'Boundary.Normal.Throughout.embed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.Throughout.of_chart : ∀ {α β : Type} [inst : TopologicalSpace.{0} α] [inst_1 : TopologicalSpace.{0} β]
+  {m : ℕ} {S : Set.{0} β} {f : α → β},
+  Topology.IsOpenEmbedding.{0, 0} f →
+    ∀ {P : β → Prop},
+      (Boundary.Normal.Throughout (Set.preimage.{0, 0} f S) m fun x => P (f x)) → Boundary.Normal.Throughout S m P
+'Boundary.Normal.Throughout.of_chart' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.BadPatch.eight : ∀ {ι : Type} {V : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)},
+  Boundary.Normal.BadPatch V S → Boundary.Projective.Patch (Boundary.Projective.inside V S) 8
+'Boundary.Normal.BadPatch.eight' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.BadPatch.not_normal : ∀ {ι : Type} {V : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)}, Boundary.Normal.BadPatch V S → ¬Boundary.Canonical.Normal V
+'Boundary.Normal.BadPatch.not_normal' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.fourth_patch : ∀ {Z : Boundary.Data} {Y : Boundary.Pivot.Plucker.Cone}
+  {R : Set.{0} Boundary.Pivot.Plane} (hz : Boundary.Positive Z),
+  Boundary.ABL.ChartTrace (Boundary.headBlock Z) ⋯ 12 Y R
+      ((Boundary.Pivot.physicalWindow hz).face Boundary.FourStep.walls)
+      (Boundary.FourStep.S₄ (Boundary.Pivot.physicalWindow hz) (Boundary.Pivot.region (Boundary.normalized Z))) →
+    (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} Boundary.Reach.graph₀, Boundary.OpenData Z g) →
+      (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} (Boundary.Reach.graphOf Boundary.Reach.D₁), Boundary.ClosedData Z g) →
+        Boundary.Normal.BadPatch (Boundary.Projective.model ↑Y) (Set.image.{0, 0} Boundary.Projective.embed R)
+'Boundary.Normal.fourth_patch' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.propagate : ∀ {ι : Type} {X Y : Set.{0} (Boundary.Projective.CLine ι)}
+  {S T : Set.{0} (Boundary.Projective.RLine ι)} {n : ℕ},
+  Boundary.Projective.Step n X S Y T →
+    Boundary.Normal.AllNormal (HAdd.hAdd.{0, 0, 0} n 1) X S → Boundary.Normal.AllNormal n Y T
+'Boundary.Normal.propagate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.necessary : ∀ {ι : Type} [inst : Fintype.{0} ι] {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} {n : ℕ},
+  Boundary.Canonical.PositiveGeometry Bool.true n X S → Boundary.Normal.AllNormal n X S
+'Boundary.Normal.necessary' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.Failure.witness : ∀ {Z : Boundary.Data}, Boundary.Normal.Failure Z → Boundary.Projective.Witness Z
+'Boundary.Normal.Failure.witness' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.Failure.not_normal : ∀ {Z : Boundary.Data},
+  Boundary.Normal.Failure Z → ¬Boundary.Normal.AllNormal 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z)
+'Boundary.Normal.Failure.not_normal' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.Failure.both : ∀ {Z : Boundary.Data},
+  Boundary.Normal.Failure Z →
+    ¬Boundary.Normal.AllNormal 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) ∧
+      ¬Boundary.Projective.Atlases 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) ∧
+        ¬Boundary.Projective.Recursive 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) ∧
+          ∀ (normal : Bool),
+            ¬Boundary.Canonical.PositiveGeometry normal 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z)
+'Boundary.Normal.Failure.both' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.failure_of_data : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z →
+    (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} Boundary.Reach.graph₀, Boundary.OpenData Z g) →
+      (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} (Boundary.Reach.graphOf Boundary.Reach.D₁), Boundary.ClosedData Z g) →
+        Boundary.Normal.Failure Z
+'Boundary.Normal.failure_of_data' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Normal.near : ∀ᶠ (Z : Boundary.Data) in nhds.{0} Boundary.sample,
+  Boundary.Positive Z ∧ Boundary.Normal.Failure Z
+'Boundary.Normal.near' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Normal.open_family : ∃ V,
+  IsOpen.{0} V ∧
+    Membership.mem.{0, 0} V Boundary.sample ∧
+      ∀ (Z : Boundary.Mat 10 8 ℝ),
+        Membership.mem.{0, 0} V Z →
+          Boundary.Positive Z ∧
+            ∃ f,
+              Boundary.Normal.BadPatch f.X₄ f.S₄ ∧
+                ¬Boundary.Canonical.Normal f.X₄ ∧
+                  Boundary.Projective.Patch (Boundary.Projective.inside f.X₄ f.S₄) 8 ∧
+                    Boundary.Projective.Patch (Boundary.Projective.inside f.X₄ f.S₄) 12 ∧
+                      ∀ (d : ℕ), ¬Boundary.Projective.atlas d f.X₄ f.S₄
+'Boundary.Normal.open_family' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.in_every_open : ∀ {U : Set.{0} (Boundary.Mat 10 8 ℝ)},
+  Boundary.RealZariskiOpen U →
+    Set.Nonempty.{0} U →
+      ∃ Z,
+        Membership.mem.{0, 0} U Z ∧
+          (∀ (s : Fin 8 → Fin 10),
+              StrictMono.{0, 0} s → LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))) ∧
+            Boundary.Normal.Failure Z ∧
+              ¬Boundary.Normal.AllNormal 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) ∧
+                ¬Boundary.Projective.Atlases 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) ∧
+                  ¬Boundary.Projective.Recursive 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) ∧
+                    ∀ (normal : Bool),
+                      ¬Boundary.Canonical.PositiveGeometry normal 16 (Boundary.Projective.grass 4)
+                          (Boundary.Projective.tree Z)
+'Boundary.Normal.in_every_open' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Normal.no_normal_family : ¬∀ (k n : ℕ),
+    LE.le.{0} 1 k →
+      LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+        ∃ U,
+          Boundary.RealZariskiOpen U ∧
+            Set.Nonempty.{0} U ∧
+              ∀ (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ),
+                Membership.mem.{0, 0} U Z →
+                  (∀ (s : Fin (HAdd.hAdd.{0, 0, 0} k 4) → Fin n),
+                      StrictMono.{0, 0} s →
+                        LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))) →
+                    Boundary.Normal.AllNormal (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k)
+                      (Boundary.Projective.tree Z)
+'Boundary.Normal.no_normal_family' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

@@ -37,6 +37,10 @@ The [all-size proof](Projection/AllSizes.lean) gives two [closed negative statem
 
 [FullFlag](Projection/Flag.lean) assembles the entire chain, including finite real equations for each component, projective signs for each assigned region and a patch of the expected dimension in each interior. Every point of a child is simultaneously in the closures of the preceding interior and exterior. The [first audit](audit/Descendant.txt) checks the real and semialgebraic operations. The [second audit](audit/Flag.txt#L172-L282) checks the four actual assignments. Only the atlas remains to be tested among the fields of the unoriented region predicate. This argument does not posit successful manifold tests on the first three children. See the [derivation and scope](../../work/Flag.md).
 
+## Standard charts and normality
+
+The [normality proof](Projection/Normal/Failure.lean) works in the original Plücker embedding. The [same open family and same flag](audit/Normal.txt#L421-L462) have an eight-dimensional open subset of the full fourth real locus contained in the assigned interior. Every point on it has a non-integrally-closed complex local ring in a standard chart. The [account](../../work/ChartRing.md) explains the homogeneous transport of the polynomial certificate. No assumption of normality enters the independent atlas proof.
+
 ## Dependency
 
 This is a separate Lake package. It imports the base library by the relative path `../lean` and [Tau Ceti](https://github.com/TauCetiProject/TauCeti/tree/e0e414ce57522ba17560057ad0d7f2edab91bf0c) at commit `e0e414ce57522ba17560057ad0d7f2edab91bf0c`. Its [manifest](lake-manifest.json) and the upstream [manifest](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/lake-manifest.json) agree on all nine original packages, including Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. See the [Tau Ceti license](../lean/license/TauCeti-LICENSE), [base dependencies and licenses](../lean/DEPENDENCY.md) and [source review](../../work/Projection.md).
@@ -79,6 +83,8 @@ lake build Projection.Recursion
 lake env lean audit/Recursion.lean
 lake build Projection.Witness
 lake env lean audit/Witness.lean
+lake build Projection.Normal.Failure
+lake env lean audit/Normal.lean
 ```
 
 The topology and local-ring extensions have separate entry points. On the shared workstation follow [the unit resource instructions](../../ENTRY.md). No whole package build or replay is required to read the saved reports.
