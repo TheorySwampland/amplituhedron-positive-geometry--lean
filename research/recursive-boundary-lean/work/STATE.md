@@ -106,3 +106,9 @@ Owner 在 03:50 UTC 将资源优先级调整至 Ising 全律唯一性。各子�
 [独立 A.2 路线](Normal.md)已核验。新增八个本地模块、586 行。`NegativeSquare` 1.6 秒、`LocalSquare` 3.3 秒、`RealLocalRing` 3.4 秒、`RationalSquare` 4.6 秒、`Pencil` 1.7 秒、`RationalPencil` 1.7 秒、`NonNormal` 5.4 秒、`NormalRecursion` 5.2 秒。至此已过的 `Boundary` 内文件共 93 个、11,339 行，含 OpenAI 节选 56 行和 Tau Ceti 比较 47 行。另有三个 GDM 模块共 1,768 行。此数按各条证明的并集统计，无重复累计。
 
 `open_non_normal` 在同一正数据邻域内证明，指定第四素理想的复坐标环在该中央实点的复局部环不整闭。局部化所用的是取值映射的极大理想。`normal_failure` 在同一 A.1 子区域取法和有限符号要求下，只加实点处整闭性作递归必要条件就足以排除非空实 Zariski 开集。没有要求实流形图册或定向。该分支从来不是 A.1 否证的假设。没有分析改变边界取法或专在正规化上计算的定义。
+
+## 2026-12-12 05:32 UTC
+
+**主入口已改为固定原始坐标的射影必要条件。** [Atlas6](../output/lean/Boundary/Atlas6.lean) 的递归导入闭包含 82 个本地模块 10,462 行及三个 GDM 模块 1,768 行，共 12,230 行。相较 05:04 的全局闭包增加 658 行。整套已编过的 `Boundary/` 文件为 100 个、11,997 行，另有两行根模块和上述三个 GDM 文件。前者包含 56 行 OpenAI 移植和 47 行 Tau Ceti 对照，模块数和行数均未将重叠链重复累计。新增模块用时为 `MinorAction` 2.5 秒、`BasisAction` 6.3 秒、`BasisTransport` 11 秒、`Standard` 15 秒、`OrderedSigns` 3.5 秒、`A1` 11 秒、`Atlas6` 10 秒。单一根模块 14 秒。05:26 UTC 共享 codex1 周余额 64%。
+
+[主审计](../output/lean/audit/Atlas6.txt)通过 36 项。原始有序最大子式、全体非负满秩源、母簇、实点、子对、实内点图册和每一步全局维数均有独立定义。换基是证明步骤。用 [ABL.no_generic_open](../output/lean/audit/Atlas6.txt#L369-L377) 即可对照原题量词，不必为原题另加“每个正矩阵都失败”或“所有基下都满足”的假设。主链没有依赖 A.2 或投影量词消去。可按 [README](../output/lean/README.md) 恢复。完整原题的定向、P2 及官方比较仍未核验。

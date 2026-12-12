@@ -78,3 +78,11 @@
 ## 正规性独立路线
 
 05:13 UTC，执行 `../../work/check lake env lean audit/Normal.lean`，返回 0。[原始输出](../output/lean/audit/Normal.txt) 162 行、21 项公理清单均只出现三个标准公理。第 16 行起为实际局部化，第 126–142 行为抽象生成片、指定第四复面与共同正数据邻域上的局部环失败，第 143–162 行为采用通常正规性约定后的独立递归结论。参见[局部环计算](Normal.md)。
+
+## 固定坐标的 A.1 与 P1
+
+05:26 UTC，实际命令 `../../work/check lake env lean audit/Atlas6.lean` 返回 0。[原始输出](../output/lean/audit/Atlas6.txt) 382 行，36 个查询逐一匹配 [Lean 源码](../output/lean/audit/Atlas6.lean)。每条均仅有 `propext`、`Classical.choice`、`Quot.sound`，无错误或警告。第 1–152 行检查矩阵、实 Zariski 开集、全尺寸量词、实平面、齐次符号条件和复射影点。第 153–225 行为相对内点、相对闭包、实际边界、子对、全局维数和原始行空间像。后继与零维方程由定义归约验证。第 345–377 行依次是样本附近失败、样本、欧氏开族、每个非空实 Zariski 开集上的反例和无额外前提的否定。第 378–382 行是仍需外部完整定义给出蕴涵的传递定理。
+
+05:31 UTC，单一根模块 `../../work/check lake build +Boundary` 返回 0。仅根模块是新构建，Lake 显示 14 秒。旧依赖的警告记录经 Lake 重报，包括传统导入风格与弃用名称提示。为避免新记录重复增长，[Lake 配置](../output/lean/lakefile.toml) 启用 `allowNonModules` 以接受传统导入语法，未更改 Lean 内核或证明选项。未经筛选的各项审计仍保留在 `audit/*.txt`。
+
+05:31 UTC，再次只读比较共享仓 `7ef5dba19eafb45ca622c236980032d7e76ab6a7` 与原固定版本。#6 所在目录、Lean 工具链和依赖清单均无差异，依然没有官方 Lean 声明可供比对。

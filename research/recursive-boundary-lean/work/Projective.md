@@ -40,3 +40,13 @@ $$
 4. `grass_dimension` 给出母簇全局维数十六。在当前母簇全局维数为 $n+1$ 时，仿射图上的子素理想严格包含母素理想，因而其射影闭包是母簇真闭子集。全局维数至多 $n$。图内素链给出至少 $n$，两界一致。`Restriction.descend` 同时输出全局分量、全局和局部维数、全体实点对应和子实区域的逆像等式。逐层使用这一引理即可把全局必要递归限制到实际使用的坐标图。
 
 [最后的类型](../output/lean/audit/Global.txt)中，第 213 行起是全局子分量选择，第 273 行起是闭集有序同构，第 289 行起是母簇维数和逐层限制，第 318–331 行是正数据开反例族与固定尺寸否证。最后三行给出到任意完整题面的传递条件。没有把任何形式的正几何定义声明为公理。
+
+## 固定外部坐标
+
+[Atlas6](../output/lean/Boundary/Atlas6.lean) 的 $Z$ 只出现在行空间像的定义里。由正矩阵首八行给出的基是证明中选择的图，题面没有要求对每个新基重新满足一个独立的递归条件。这个量词区别在以下三个环节消除。
+
+1. [MinorAction](../output/lean/Boundary/MinorAction.lean) 对复标架 $Y$ 与任意复方阵 $B$ 再次使用 OpenAI 的 Cauchy–Binet。$YB$ 的每个子式都是 $Y$ 的有序子式的线性组合。代入保持齐次度。$B$ 可逆时这个作用与取齐次闭包交换。
+2. [BasisAction](../output/lean/Boundary/BasisAction.lean) 在齐次不可约闭集上构造保序同构，配合射影点与不可约闭集的对应，保留全局维数和边界分量。[BasisTransport](../output/lean/Boundary/BasisTransport.lean) 同时核验实点、实际边界的所有标架、子区域、闭性和图册。逐层传递至 [Standard](../output/lean/Boundary/Standard.lean) 后，可以对固定母簇和区域检验递归。
+3. [OrderedSigns](../output/lean/Boundary/OrderedSigns.lean) 将通常的严格递增 Plücker 标号通过变量重命名纳入计算。满秩保证至少一个有序子式非零。[A1](../output/lean/Boundary/A1.lean) 在整个实子空间内直接使用 Lean 的 `interior`、`closure`。第零维要求复点唯一、实区域是全体实点。正维要求对全部 `child` 的 `boundaryPiece` 继续递归。在此基础上遗忘额外要求才得到以前的 `GlobalRequired`。反方向没有被使用。
+
+[原始类型与公理](../output/lean/audit/Atlas6.txt)第 153–225 行列出实点规则及递归，第 345–382 行列出样本、开族、每一个非空实 Zariski 开集及全称量词传递。主定理没有额外假设。完整带定向和有理顶次形式的外部谓词仍需提供第 378–382 行的蕴涵。

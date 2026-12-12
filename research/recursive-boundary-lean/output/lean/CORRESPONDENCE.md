@@ -1,8 +1,18 @@
-# The affine obstruction in the four-wall manuscript
+# The four-wall obstruction and its projective formulation
 
 This note explains the statement tested by the Lean source. It also records the mathematical passage from the published definition to that test. For the build status of individual declarations, see the unit's [verification record](../../work/STATE.md). A file name or a declaration in this note does not imply a successful kernel check.
 
-## Statement
+## Projective statement
+
+The principal entry point is [Atlas6](Boundary/Atlas6.lean). Fix $k=4$ and $n=10$. The hypothesis excluded by [no_generic_open](audit/Atlas6.txt#L369-L377) is that some nonempty real Zariski open set works for every positive matrix belonging to it. The witness is an ordinary open neighborhood in $\mathbb R^{80}$ consisting entirely of counterexamples. A nonzero real polynomial cannot vanish throughout this neighborhood. Consequently the neighborhood meets every proposed open set.
+
+[A1](Boundary/A1.lean) represents a real region in the quotient topology of full-rank frames. For a complex projective subvariety the real points include all real ratios of its Plücker coordinates. Each descendant must retain a closed, nonempty region characterized by finitely many homogeneous conditions on the increasing minor labels. A single choice of nonzero real scale must serve the entire conjunction of sign conditions, as in §2.1. The region equals the closure of its interior in the whole real locus. Forgetting the orientation of the open real manifold gives an atlas modeled on Euclidean space of the complex dimension.
+
+Form the difference of the region and this interior, then take the common zeros of all homogeneous polynomials vanishing there. [The successor rule](audit/Atlas6.lean#L13-L21) quantifies over every irreducible component of this closure of dimension one less than the parent. On each such child take the closure of the interior of its real intersection with the difference. Both operations use the child's entire real subspace. At dimension zero the test retains the single complex point and its full real region. This is the consequence of §2.1 and P1 used here. No assertion of normality, choice of orientation or definition of a residue enters this implication.
+
+[MinorAction](Boundary/MinorAction.lean) uses the Cauchy–Binet identity to transport every homogeneous polynomial through a change of ambient basis. [BasisAction](Boundary/BasisAction.lean) preserves components and the global Krull dimension. [BasisTransport](Boundary/BasisTransport.lean) checks the full real loci, actual boundaries and induced regions at every depth. Thus choosing the first eight rows of $Z$ as a basis occurs entirely in the proof. The fixed-coordinate test has no basis parameter.
+
+## Affine statement
 
 Write $G=\mathrm{Gr}_{\mathbb C}(k,k+4)$ and $A_Z=\{\operatorname{rowspan}(CZ):\operatorname{rowspan}(C)\in\mathrm{Gr}_{\ge0}(k,n)\}$. A graph chart on $G$ is given by a real basis $B$ and a placement $e$ of the pivot and free columns. Let $S$ consist of the real $k\times4$ coordinates $y$ for which the ordered frame $[I_k\ y]_e B$ and $CZ$ have the same row span for some full-rank nonnegative source frame $C$. Thus changing the representative of the target, including reversing its orientation as a frame, cannot change $S$.
 
@@ -21,7 +31,7 @@ For an open set $O$, closure in $O$ of $O\cap D$ equals $O\cap\overline D$. The 
 
 The irreducible components of the restricted algebraic boundary are exactly the nonempty restrictions of global components. Indeed each such intersection is irreducible and dense in the component. Containment between two intersections would persist upon taking closure. Conversely, taking the closure of a local component gives an irreducible subset of the global boundary and hence a subset of a global component. Maximality gives the asserted correspondence. Nonempty open parts of irreducible varieties have the same function field, hence the same dimension. In an affine chart this is the Krull dimension of the coordinate ring, or equivalently the coheight of the defining prime.
 
-Finally a homogeneous sign description on projective space reduces to finitely many affine signs. In each conjunction, the sign of the scaling of the real representative must be chosen consistently for every polynomial. The two choices suffice. The restriction of an oriented manifold to an open subset is a manifold and the graph chart transports its atlas. Induction on dimension now gives the chart test for every positive geometry. This paragraph and the preceding three describe the mathematical interface to the original definition. The projective comparison drafts and the treatment of P2 are separate from the affine Lean theorem.
+Finally a homogeneous sign description on projective space reduces to finitely many affine signs. In each conjunction, the sign of the scaling of the real representative must be chosen consistently for every polynomial. The two choices suffice. The restriction of an oriented manifold to an open subset is a manifold and the graph chart transports its atlas. Induction on dimension now gives the chart test for every positive geometry. This paragraph and the preceding three describe the mathematical interface to the original definition. For the actual direction used in Lean, [ProjectiveComponent](Boundary/ProjectiveComponent.lean) lifts a local minimal prime and [Global](Boundary/Global.lean) verifies the dimension through chains of irreducible closed subsets. The latter argument chooses a common chart through the least member of a chain to get an upper bound and takes projective closures of affine chains for the lower bound. [The audit](audit/Global.txt#L265-L317) records the precise restriction statements. The full oriented P2 formalization remains open.
 
 ## Where the proof uses the real image
 

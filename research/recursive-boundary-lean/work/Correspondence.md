@@ -1,8 +1,14 @@
-# 递归正几何的仿射必要条件
+# 递归正几何的必要条件
 
 [原题](../input/06-tree-amplituhedron-positive-geometry.md)量化所有 $k\ge 1$ 和 $n\ge k+4$。对于每组整数，允许先选一个非空实 Zariski 开集，再要求其中**所有**满足有序最大子式严格为正的矩阵给出正几何。以下说明将原题化为可检验的必要条件，并把 [四墙稿](../input/four-wall.tex) 的几处几何论证改写成直接的坐标计算。各段陈述的实际核验范围见 [状态](STATE.md)。本文含书面论证，不能仅凭下表推断同名 Lean 模块已编过。
 
-## 题面
+## 射影题面
+
+[主入口](../output/lean/Boundary/Atlas6.lean) 直接取 $k=4$、$n=10$，对固定母簇的区域做 [A.1 与 P1 递归](../output/lean/Boundary/A1.lean)。在每一层保留 §2.1 所需的非空、闭性和有限齐次符号条件，保留由整个实点集取相对内点和闭包、与全局复维数一致的欧氏图册。对子代的选择使用射影复点空间上的不可约分量及其全局 Krull 维数。第零维还保留复点唯一与区域为全部实点。带定向的完整正几何若存在，遗忘定向及 P2 后必通过此检验。对任意外部谓词，Lean 中相应的[传递定理](../output/lean/audit/Atlas6.txt#L378-L382)明确列出该蕴涵。
+
+[射影论证](Projective.md) 给出复闭包、分量、全局维数以及从原始坐标选择基的逐层证明。下文同时说明任意尺寸的仿射必要条件。完整证明只需用到固定尺寸的一张适当的图。
+
+## 仿射题面
 
 [仿射坐标](../output/lean/Boundary/Necessary.lean)取任意实基 $B$ 和枢轴位置 $e$。在图坐标 $Y$ 下，平面的一个行标架是按 $e$ 排列列的 $[I_k\ Y] B$。对某个满秩、有序最大子式非负的 $C$，该标架与 $CZ$ 的行空间相同，恰是图内区域的定义。满秩由至少一个有序最大子式正保证。这样的存在性表述保留了原像的全部自由。一个候选稀疏原像的某个负子式，单独看不能排除同一目标点另有非负原像。
 
@@ -24,7 +30,7 @@
 * 在每个齐次符号条件块中，射影实点存在一个满足全部条件的代表。归一化后只须分别检查正、负两个公共缩放符号。同一块里的多项式共享该符号。故图中是实多项式符号的有限并交。[Sign](Sign.md) 把这种仿射表述与有限符号表互相转换。
 * 由正几何定义，原始各对都满足所取区域条件。P1 对每个全局余维一分量传播它们。按前两步限制到图，归纳即得 `Required`，进一步对所有基与图得到 `Necessary`。这里不需要把仿射图当作射影正几何，也不需要把坐标图无穷远的极点加入原题。取正规化后先选分支、只在光滑实部取内点、或只保留满维开片，均改变了上述推论的对象。
 
-另存独立的 [Plücker 闭包草稿](../draft/basis/PluckerTrace.lean)、[分量草稿](../draft/basis/ProjectiveComponent.lean)、[实拓扑局部化草稿](../draft/dimension/Localization.lean) 和 [射影有限符号草稿](../draft/sign/Projective.lean)。这些文件不作为主证明的前提，不属于主核验范围。
+另存独立的 [Plücker 闭包草稿](../draft/basis/PluckerTrace.lean)、[分量草稿](../draft/basis/ProjectiveComponent.lean)、[实拓扑局部化草稿](../draft/dimension/Localization.lean) 和 [射影有限符号草稿](../draft/sign/Projective.lean)。这些历史文件不在 Lake 库内。对应的正式证明已纳入 [Atlas6](../output/lean/Boundary/Atlas6.lean) 的导入闭包。
 
 ## 坐标计算
 

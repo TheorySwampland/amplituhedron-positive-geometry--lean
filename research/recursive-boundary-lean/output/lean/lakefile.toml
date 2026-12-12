@@ -1,6 +1,8 @@
 name = "recursive_boundary"
 version = "0.1.0"
 defaultTargets = ["Boundary"]
+# This code uses traditional imports. Avoid repeating the import-style warning.
+allowNonModules = true
 
 [[require]]
 name = "mathlib"
