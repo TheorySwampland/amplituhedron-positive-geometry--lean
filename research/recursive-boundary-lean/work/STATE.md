@@ -1,11 +1,20 @@
 # 进度
 
-## 2026-12-12 03:17 UTC
+以 [ENTRY](../ENTRY.md) 和 [输入](../input/README.md) 为准。2026-12-12 03:10 UTC 启动。固定的 `four-wall.tex` 与缓存提交 `6e83ecdb` 一致。共享 Comparator #6 仍是 `Blocked`，没有官方 Lean 声明可供比对。
 
-从 [入口](../ENTRY.md) 开始。Atlas 原题与手稿按 [input](../input/README.md) 固定。当前目标为 ABL A.1 与 P1 的必要条件。A.2 正规性、九维奇异除子和 P2 的有理形式并未并入该条件。Comparator #6 没有可对照的 Lean 声明。
+## 2026-12-12 03:48 UTC
 
-* 核对了原题的全称量词、ABL §2.1 与附录 A 原文、缓存提交 10884f6、四墙自足稿及复核中的整数例。
-* 采用与 Comparator 一致的 Lean 4.37.0-rc1 和 Mathlib 31ce06ea，利用本地 Lake overrides。工程在 [output/lean](../output/lean/)，从该目录执行 `../../work/check lake build Boundary.Basic`。检查脚本先限制同一端只有一项待执行命令，再给实际编译命令加共享锁与单线程前缀。其余源码迭代中。
-* 从 03:10 UTC 起工作。第一批已核验基础模块，定义最大子式符号、满秩源标架和外部矩阵样本。第一次增量构建的 Basic 编译时间为 8.2 秒。净新增行数按批次统计，移植与原始输入分开。账号额度由多端共享。
+已过的最大导入范围截至本节时间为 [output/lean/Boundary](../output/lean/Boundary/) 中 35 个独立模块、4,180 行，其中 OpenAI 的 Cauchy–Binet 节选 56 行。另有 [PaperLib](../output/lean/PaperLib/Topology/BorsukUlam/ORIGIN) 最小裁剪移植 1,768 行。按物理源码行计数，含注释和空行，未把草稿、审计输出、依赖缓存和原始文献算入。这是提交到 `92d79b9` 的范围，后续工作树可能另有尚未核验的源码。
 
-按原稿的图表，重点要把第四层分量上的低维实开片连到第三层的真实边界。单一矩阵、实横截判别式和局部单射障碍分别可以独立检查。任一项孤立成立都不能推出原题的否定。
+* [Generic](../output/lean/Boundary/Generic.lean)、[Sample](../output/lean/Boundary/Sample.lean) 与 [Normalize](../output/lean/Boundary/Normalize.lean) 已过。样本的全部最大子式、正数据欧氏开性、实 Zariski 开集与欧氏邻域相交、首八行归一化与连续性分别落实。
+* [Bracket](../output/lean/Boundary/Bracket.lean)、[Witness](../output/lean/Boundary/Witness.lean)、[ParameterOpen](../output/lean/Boundary/ParameterOpen.lean) 给出所有源的必要符号、严格参数上的实际非负源、相邻变换和四个见证子式、独立行参数的反解。尚须对接到目标行空间上的局部象限。
+* [Affine](../output/lean/Boundary/Affine.lean) 实现仿射实内点、复消失理想、极小素分量、Krull 余高度与 P1 必要递归。[Sign](Sign.md)、[Rational](Rational.md) 与 [Continuation](../output/lean/Boundary/Continuation.lean) 已给出半代数边界的严格包含、分量判据、实开片的复消失理想延拓与素性。具体四层仍待核验。
+* [Reach](Reach.md)、[ClosedLeaf](../output/lean/Boundary/ClosedLeaf.lean)、[Transversal](../output/lean/Boundary/Transversal.lean)、[Central](../output/lean/Boundary/Central.lean) 和 [LocalDimension](../output/lean/Boundary/LocalDimension.lean) 已分别给出开口和闭口两片投影像、负判别式与实秩障碍、线性坐标延拓及实流形的维数冲突。实际上一层边界和第四层实点方程还要接通。
+
+### 核验方式
+
+工作目录为 `output/lean/`。本机使用与题面仓一致的 Lean 4.37.0-rc1 和 Mathlib 31ce06ea，借助本地 Lake overrides。执行 `../../work/check lake build Boundary.<Module>` 时，检查脚本先防止同端重复提交，再对实际命令加锁。一次只核一至两个增量模块。共享队列等待时间与 Lake 单模块耗时分开，codex1 消耗来自所有并发工作。首批 Basic 为 8.2 秒。原版 GraphMap 因内核约化阻塞约 574 秒，核实进程与无新增输出后按协调端授权仅发 SIGTERM 给该 Lean 子进程，保留[原稿](../draft/inverse/GraphMap-original.lean)。锁正常释放。后续改用抽象维数与显式复合参数。
+
+### 续接
+
+[主入口](../output/lean/Boundary/Main.lean) 在目标链全部编过以前只代表拟检验的陈述。依赖顺序是 `Flag → Orthant → FourStep`、`PivotTest → RowFamily → PhysicalChart`、`CoreLimit → ReachLimit → CenterChart`、`Extension → LeafRow` 和 `Reflection → Opposite`。最后由 `Defect` 合并，再用 `Necessary`、`AtlasChart` 回到原始矩阵量词。检查每项的实际构建与传递公理，勿根据草稿宣称已证。A.2 正规性仅作独立路线，P2 有理形式和完整定向尚未写成 Lean 定义。

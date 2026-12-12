@@ -2,9 +2,18 @@
 # The agent of this unit may have only one command in the shared analysis queue.
 # Run from output/lean. A busy unit returns immediately, before submitting anything.
 set -eu
+if [ "${1:-}" = lake ] && [ "${2:-}" = build ] && [ "$#" -gt 4 ]; then
+  echo "Use one or two incremental modules per submission for this shared machine." >&2
+  exit 64
+fi
 test -f ./lakefile.toml && test -d ../../work || exit 2
 mkdir -p ../../work/.cache
 gate=../../work/.cache/submission
+if [ -f ../../work/.cache/review ] && [ "${BOUNDARY_REVIEW:-0}" != 1 ]; then
+  echo "The main session is preparing its check. Keep editing and try again after review." >&2
+  cat ../../work/.cache/review >&2
+  exit 75
+fi
 if ! mkdir "$gate" 2>/dev/null; then
   echo 'Another command from this unit is already in the analysis queue.' >&2
   cat "$gate/command" >&2 2>/dev/null || true

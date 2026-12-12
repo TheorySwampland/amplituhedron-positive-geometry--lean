@@ -7,3 +7,5 @@
 *.ilean
 *.ir
 .DS_Store
+/draft/**/*.log
+/draft/**/*.trace
