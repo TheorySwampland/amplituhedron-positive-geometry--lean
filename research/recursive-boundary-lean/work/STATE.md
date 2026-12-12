@@ -43,3 +43,12 @@ Owner 在 03:50 UTC 将资源优先级调整至 Ising 全律唯一性。各子�
 * [局部象限](../output/lean/Boundary/Orthant.lean)和[四层](../output/lean/Boundary/FourStep.lean)证明对任一满足双向象限判据的图，若 `Required 16`，则按真实相对边界闭包取分量，并按 A.1 取实内点再取闭包，四层后必有 `Required 12`。这一步仍需对实际像证明象限判据。单看四个子式的等式不能替代该判据。
 * [必要条件](../output/lean/Boundary/Necessary.lean)保留每对整数、每组原始外部矩阵、每个容许基和图的量词。原题到这个条件的书面对应见 [Correspondence](Correspondence.md)。从该条件推出矛盾以及更完整的射影桥接均尚未核验。
 * [独立恢复说明](../output/lean/README.md)与审计入口在工程内。主模块尚未编过。`Boundary` 中尚有 23 个文件 3,170 行待验，其中两份用于另一个十二维实开片。共享账号在本节前发生周额度重置，04:08 UTC 读取 codex1 周余额为 96%，不计作本项资源消耗。
+
+## 2026-12-12 04:31 UTC
+
+已过 47 个 `Boundary` 模块，共 5,613 行，含 56 行 OpenAI 节选。GDM 三个依赖共 1,768 行。自 04:19 净增已过部分 697 行。新通过 `OpenData` 2.5 秒、`ClosedData` 3.4 秒、`PivotTest` 8.2 秒、`RowFamily` 2.3 秒、`RowEquation` 13 秒、`Separation` 6.1 秒。第一批[类型与公理审计](Verification.md#首次合并验收)返回码 0，136 项只有三个标准公理。原题仍为 `Blocked`。04:20 UTC 共享周余额为 90%。
+
+* `RealZariskiOpen.meets_bothData` 已经选择同一组原始正数据与两张图。单独的 `not_required_of_rowEquations` 从指定实点上的秩方程与第三层真实边界推出第四层 A.1 失败。两项中间的几何输入仍需从实际矩阵像推出。
+* 仅待主线的双向有理图、物理括号因子与象限、秩方程的复延拓、真实可达极限和反射、实图汇合与回接。原先 17 份待验文件在有理图简化后共 2,389 行，含另一个十二维实片的两份补强。另在撰写全尺寸源标架秩判别，不计入该数。
+* [额外推导](../draft/README.md)保存在工程外，特别是 [TauCeti 投影接口](Projection.md)。此处区分由正几何假设保证四层选择、在没有任何正几何假设时直接识别四层选择，以及单独追踪四个指定素理想的实区域。
+* 04:19 UTC 复读了[后续纸面审稿记录](https://github.com/ACACIA0047/research-atlas-cache/blob/9004dfc00d6c69adc15428390cb2fd32b378321c/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/review.md)。自足稿 `four-wall.tex` 的 SHA-256 未改。纸面主张覆盖每个正矩阵。这里按原题的量词证明存在开放反例族，范围须分开。

@@ -1,3 +1,6 @@
+import Boundary.Separation
+import Boundary.RowFamily
+import Boundary.ClosedData
 import Boundary.FourStep
 import Boundary.Necessary
 import Boundary.RowPositive
@@ -321,3 +324,54 @@ end
 #print axioms Boundary.FourStep.descend_four
 #check @Boundary.GenericRecursion.of_everySize
 #print axioms Boundary.GenericRecursion.of_everySize
+
+#print Boundary.OpenData
+#print Boundary.ClosedData
+#check @Boundary.openData_joint
+#print axioms Boundary.openData_joint
+#check @Boundary.closedData_joint
+#print axioms Boundary.closedData_joint
+#check @Boundary.eventually_bothData
+#print axioms Boundary.eventually_bothData
+#check @Boundary.bothData_rectangle
+#print axioms Boundary.bothData_rectangle
+#check @Boundary.RealZariskiOpen.meets_bothData
+#print axioms Boundary.RealZariskiOpen.meets_bothData
+
+#print Boundary.Pivot.rowSpace
+#print Boundary.Pivot.rowFamily
+#check @Boundary.Pivot.rowSpace_le_iff
+#print axioms Boundary.Pivot.rowSpace_le_iff
+#check @Boundary.Pivot.sourceFrame_finrank
+#print axioms Boundary.Pivot.sourceFrame_finrank
+#check @Boundary.Pivot.rowSpace_eq_lift_iff
+#print axioms Boundary.Pivot.rowSpace_eq_lift_iff
+#check @Boundary.Pivot.original_image_chart_iff
+#print axioms Boundary.Pivot.original_image_chart_iff
+#check @Boundary.Pivot.contains_central_iff
+#print axioms Boundary.Pivot.contains_central_iff
+#check @Boundary.Pivot.rowFamily_forward
+#print axioms Boundary.Pivot.rowFamily_forward
+#check @Boundary.Pivot.rowFamily_good_iff
+#print axioms Boundary.Pivot.rowFamily_good_iff
+#check @Boundary.Pivot.rowFamily_good
+#print axioms Boundary.Pivot.rowFamily_good
+
+#print Boundary.rowEquations
+#print Boundary.referencePoint
+#check @Boundary.central_of_rowEquations
+#print axioms Boundary.central_of_rowEquations
+#check @Boundary.eventually_central_of_rowEquations
+#print axioms Boundary.eventually_central_of_rowEquations
+#check @Boundary.mem_ri_induced_of_local_boundary
+#print axioms Boundary.mem_ri_induced_of_local_boundary
+#check @Boundary.eventually_central_equalities
+#print axioms Boundary.eventually_central_equalities
+#check @Boundary.not_chart_of_central_patch
+#print axioms Boundary.not_chart_of_central_patch
+#check @Boundary.not_required_of_rowEquations
+#print axioms Boundary.not_required_of_rowEquations
+#check @Boundary.parent_not_required_of_rowEquations
+#print axioms Boundary.parent_not_required_of_rowEquations
+#check @Boundary.valid_referencePoint
+#print axioms Boundary.valid_referencePoint
