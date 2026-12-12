@@ -11,10 +11,12 @@ The proof forgets orientation and P2. Any positive geometry with the stated real
 
 ## Proof and audit
 
-The [English correspondence](CORRESPONDENCE.md), [Chinese account](../../work/Correspondence.md), [projective argument](../../work/Projective.md) and [verification record](../../work/Verification.md) map the evidence to the paper. The two supplements below have separate imports.
+The [English correspondence](CORRESPONDENCE.md), [Chinese account](../../work/Correspondence.md), [projective argument](../../work/Projective.md) and [verification record](../../work/Verification.md) map the evidence to the paper. The supplements below have separate imports.
 
+* [ProjectiveEmbedding](Boundary/ProjectiveEmbedding.lean) identifies the complex points with Mathlib's four-plane carrier and proves that their projective image is exactly the common zero set of explicit homogeneous quartics over the integers. The map to projective space is a closed embedding for the topology of homogeneous principal opens. See [Embedding](audit/Embedding.txt).
 * [ActualTrace](Boundary/ActualTrace.lean) proves the eight- and twelve-dimensional open patches of the same fourth interior without assuming a successful recursion. The independent [component selection](Boundary/Selection.lean) uses finite sign descriptions of the first four parents, supplied by §2.1 and P1 in the contradiction. See [Trace](audit/Trace.txt).
 * [NormalRecursion](Boundary/NormalRecursion.lean) gives an independent failure with the usual A.2 normality convention, using a [non-integrally closed local ring](../../work/Normal.md). See [Normal](audit/Normal.txt). The principal proof makes no normality assumption. Changing which real points survive regularization or passing to a normalization requires a separate analysis.
+* [Relaxation](Boundary/Relaxation.lean) checks a change to the fourth real operation alone. Retaining points on twelve-dimensional manifold subsets of the relative interior before taking closure gives a nonempty proper subset of the usual child. See [the exact comparison](audit/Relaxation.txt#L35-L42). This does not decide a modified recursive problem.
 
 ## Restoration
 

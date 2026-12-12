@@ -1,0 +1,173 @@
+def Boundary.Pivot.Plucker.delta : {K : Type} →
+  [CommRing.{0} K] → Boundary.Mat 4 8 K → Boundary.Pivot.Plucker.Label → K :=
+fun {K} [CommRing.{0} K] Y I => Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Y id.{1} I)
+def Boundary.Pivot.Plucker.reconstruct : {K : Type} →
+  (Boundary.Pivot.Plucker.Label → K) → Boundary.Pivot.Plucker.Label → Boundary.Mat 4 8 K :=
+fun {K} x I => Matrix.of.{0, 0, 0} fun i j => x (Function.update.{1, 1} I i j)
+def Boundary.Pivot.Plucker.quartic : (R : Type) →
+  [inst : CommRing.{0} R] →
+    Boundary.Pivot.Plucker.Label → Boundary.Pivot.Plucker.Label → MvPolynomial.{0, 0} Boundary.Pivot.Plucker.Label R :=
+fun R [CommRing.{0} R] I J =>
+  HSub.hSub.{0, 0, 0} (Boundary.Pivot.Plucker.delta (Boundary.Pivot.Plucker.reconstruct MvPolynomial.X.{0, 0} I) J)
+    (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} (MvPolynomial.X.{0, 0} I) 3) (MvPolynomial.X.{0, 0} J))
+def Boundary.Pivot.Plucker.framePoint : (Y : Boundary.Pivot.Plucker.CFrame) →
+  Boundary.Pivot.Plucker.Full Y → Projectivization.{0, 0} ℂ (Boundary.Pivot.Plucker.Label → ℂ) :=
+fun Y h => Projectivization.mk.{0, 0} ℂ (Boundary.Pivot.Plucker.delta Y) ⋯
+def Boundary.Pivot.Plucker.spanRowsC : Boundary.Pivot.Plucker.CFrame → Submodule.{0, 0} ℂ (Fin 8 → ℂ) :=
+fun Y => Submodule.span.{0, 0} ℂ (Set.range.{0, 1} (Matrix.row.{0, 0, 0} Y))
+@[reducible] def Boundary.Pivot.Plucker.FourSpace : Type :=
+Subtype.{1} fun W => Eq.{1} (Module.finrank.{0, 0} ℂ ↥W) 4
+def Boundary.Pivot.Plucker.ProjectivePoint.repFrame : {V : Set.{0} Boundary.Pivot.Plucker.CFrame} →
+  Boundary.Pivot.Plucker.ProjectivePoint V → Boundary.Pivot.Plucker.CFrame :=
+fun {V} x => Exists.choose.{1} ⋯
+def Boundary.Pivot.Plucker.ProjectivePoint.fourSpace : {V : Set.{0} Boundary.Pivot.Plucker.CFrame} →
+  Boundary.Pivot.Plucker.ProjectivePoint V → Boundary.Pivot.Plucker.FourSpace :=
+fun {V} x => Subtype.mk.{1} (Boundary.Pivot.Plucker.spanRowsC x.repFrame) ⋯
+@[reducible] def Boundary.Pivot.Plucker.Lines : Type :=
+Projectivization.{0, 0} ℂ (Boundary.Pivot.Plucker.Label → ℂ)
+def Boundary.Pivot.Plucker.principal : Boundary.Pivot.Plucker.HPoly → Set.{0} Boundary.Pivot.Plucker.Lines :=
+fun F => Set.ofPred.{0} fun p => Ne.{1} ((MvPolynomial.eval.{0, 0} (Projectivization.rep.{0, 0} p)) F) 0
+@[instance_reducible] def Boundary.Pivot.Plucker.zariskiLines : TopologicalSpace.{0} Boundary.Pivot.Plucker.Lines :=
+TopologicalSpace.mk.{0}
+  (fun U =>
+    ∀ (p : Boundary.Pivot.Plucker.Lines),
+      Membership.mem.{0, 0} U p →
+        ∃ d F,
+          MvPolynomial.IsHomogeneous.{0, 0} F d ∧
+            Membership.mem.{0, 0} (Boundary.Pivot.Plucker.principal F) p ∧ Boundary.Pivot.Plucker.principal F ⊆ U)
+  Boundary.Pivot.Plucker.zariskiLines._proof_1 Boundary.Pivot.Plucker.zariskiLines._proof_2
+  Boundary.Pivot.Plucker.zariskiLines._proof_3
+def Boundary.Pivot.Plucker.ProjectivePoint.line : {V : Set.{0} Boundary.Pivot.Plucker.CFrame} →
+  Boundary.Pivot.Plucker.ProjectivePoint V → Boundary.Pivot.Plucker.Lines :=
+fun {V} x => Boundary.Pivot.Plucker.framePoint x.repFrame ⋯
+@Boundary.Pivot.Plucker.reconstruct_delta : ∀ {K : Type} [inst : CommRing.{0} K] (Y : Boundary.Mat 4 8 K)
+  (I : Boundary.Pivot.Plucker.Label),
+  Eq.{1} (Boundary.Pivot.Plucker.reconstruct (Boundary.Pivot.Plucker.delta Y) I)
+    (HMul.hMul.{0, 0, 0} (Matrix.adjugate.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Y id.{1} I)) Y)
+'Boundary.Pivot.Plucker.reconstruct_delta' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.reconstructed_minors : ∀ {K : Type} [inst : CommRing.{0} K] (Y : Boundary.Mat 4 8 K)
+  (I J : Boundary.Pivot.Plucker.Label),
+  Eq.{1} (Boundary.Pivot.Plucker.delta (Boundary.Pivot.Plucker.reconstruct (Boundary.Pivot.Plucker.delta Y) I) J)
+    (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} (Boundary.Pivot.Plucker.delta Y I) 3) (Boundary.Pivot.Plucker.delta Y J))
+'Boundary.Pivot.Plucker.reconstructed_minors' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.quartic_homogeneous : ∀ (R : Type) [inst : CommRing.{0} R] (I J : Boundary.Pivot.Plucker.Label),
+  MvPolynomial.IsHomogeneous.{0, 0} (Boundary.Pivot.Plucker.quartic R I J) 4
+'Boundary.Pivot.Plucker.quartic_homogeneous' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.map_quartic : ∀ {K : Type} [inst : CommRing.{0} K] {L : Type} [inst_1 : CommRing.{0} L]
+  (f : RingHom.{0, 0} K L) (I J : Boundary.Pivot.Plucker.Label),
+  Eq.{1} ((MvPolynomial.map.{0, 0, 0} f) (Boundary.Pivot.Plucker.quartic K I J)) (Boundary.Pivot.Plucker.quartic L I J)
+'Boundary.Pivot.Plucker.map_quartic' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.eval_quartic : ∀ {K : Type} [inst : CommRing.{0} K] (x : Boundary.Pivot.Plucker.Label → K)
+  (I J : Boundary.Pivot.Plucker.Label),
+  Eq.{1} ((MvPolynomial.eval.{0, 0} x) (Boundary.Pivot.Plucker.quartic K I J))
+    (HSub.hSub.{0, 0, 0} (Boundary.Pivot.Plucker.delta (Boundary.Pivot.Plucker.reconstruct x I) J)
+      (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} (x I) 3) (x J)))
+'Boundary.Pivot.Plucker.eval_quartic' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.quartic_vanishes : ∀ {K : Type} [inst : CommRing.{0} K] (Y : Boundary.Mat 4 8 K)
+  (I J : Boundary.Pivot.Plucker.Label),
+  Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Pivot.Plucker.delta Y)) (Boundary.Pivot.Plucker.quartic K I J)) 0
+'Boundary.Pivot.Plucker.quartic_vanishes' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.framePoint_eq_iff : ∀ {Y Z : Boundary.Pivot.Plucker.CFrame} (hy : Boundary.Pivot.Plucker.Full Y)
+  (hz : Boundary.Pivot.Plucker.Full Z),
+  Eq.{1} (Boundary.Pivot.Plucker.framePoint Y hy) (Boundary.Pivot.Plucker.framePoint Z hz) ↔
+    Eq.{1} (Boundary.Pivot.Plucker.homogeneousAt Y) (Boundary.Pivot.Plucker.homogeneousAt Z)
+'Boundary.Pivot.Plucker.framePoint_eq_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.frame_image_iff : ∀ (x : Boundary.Pivot.Plucker.Label → ℂ) (hx : Ne.{1} x 0),
+  (∃ Y,
+      ∃ (h : Boundary.Pivot.Plucker.Full Y),
+        Eq.{1} (Boundary.Pivot.Plucker.framePoint Y h) (Projectivization.mk.{0, 0} ℂ x hx)) ↔
+    ∀ (I J : Boundary.Pivot.Plucker.Label),
+      Eq.{1}
+        ((MvPolynomial.eval.{0, 0} x)
+          ((MvPolynomial.map.{0, 0, 0} (Int.castRingHom.{0} ℂ)) (Boundary.Pivot.Plucker.quartic ℤ I J)))
+        0
+'Boundary.Pivot.Plucker.frame_image_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.full_iff_finrankC : ∀ (Y : Boundary.Pivot.Plucker.CFrame),
+  Boundary.Pivot.Plucker.Full Y ↔ Eq.{1} (Module.finrank.{0, 0} ℂ ↥(Boundary.Pivot.Plucker.spanRowsC Y)) 4
+'Boundary.Pivot.Plucker.full_iff_finrankC' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.spanRowsC_le_iff : ∀ {A B : Boundary.Pivot.Plucker.CFrame},
+  LE.le.{0} (Boundary.Pivot.Plucker.spanRowsC A) (Boundary.Pivot.Plucker.spanRowsC B) ↔
+    ∃ U, Eq.{1} (HMul.hMul.{0, 0, 0} U B) A
+'Boundary.Pivot.Plucker.spanRowsC_le_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.spanRowsC_iff_conditions : ∀ {Y Z : Boundary.Pivot.Plucker.CFrame},
+  Boundary.Pivot.Plucker.Full Y →
+    Boundary.Pivot.Plucker.Full Z →
+      (Eq.{1} (Boundary.Pivot.Plucker.spanRowsC Y) (Boundary.Pivot.Plucker.spanRowsC Z) ↔
+        Eq.{1} (Boundary.Pivot.Plucker.homogeneousAt Y) (Boundary.Pivot.Plucker.homogeneousAt Z))
+'Boundary.Pivot.Plucker.spanRowsC_iff_conditions' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.fourSpaceEquiv : Equiv.{1, 1} Boundary.Pivot.Plucker.FourSpace
+  (Module.Grassmannian.{0, 0} ℂ (Fin 8 → ℂ) 4)
+'Boundary.Pivot.Plucker.fourSpaceEquiv' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.ProjectivePoint.fourSpace_eq : ∀ {V : Set.{0} Boundary.Pivot.Plucker.CFrame}
+  (x : Boundary.Pivot.Plucker.ProjectivePoint V) {Y : Boundary.Pivot.Plucker.CFrame},
+  Boundary.Pivot.Plucker.Full Y →
+    Eq.{1} x.conditions (Boundary.Pivot.Plucker.homogeneousAt Y) →
+      Eq.{1} (↑x.fourSpace) (Boundary.Pivot.Plucker.spanRowsC Y)
+'Boundary.Pivot.Plucker.ProjectivePoint.fourSpace_eq' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.ProjectivePoint.fourSpace_injective : ∀ (V : Set.{0} Boundary.Pivot.Plucker.CFrame),
+  Function.Injective.{1, 1} Boundary.Pivot.Plucker.ProjectivePoint.fourSpace
+'Boundary.Pivot.Plucker.ProjectivePoint.fourSpace_injective' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Boundary.Pivot.Plucker.ProjectivePoint.fourSpace_surjective : Function.Surjective.{1, 1}
+  Boundary.Pivot.Plucker.ProjectivePoint.fourSpace
+'Boundary.Pivot.Plucker.ProjectivePoint.fourSpace_surjective' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Boundary.Pivot.Plucker.ProjectivePoint.complexGrassmannian : Equiv.{1, 1}
+  (Boundary.Pivot.Plucker.ProjectivePoint ↑Boundary.Pivot.Plucker.grass) (Module.Grassmannian.{0, 0} ℂ (Fin 8 → ℂ) 4)
+'Boundary.Pivot.Plucker.ProjectivePoint.complexGrassmannian' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Boundary.Pivot.Plucker.ProjectivePoint.complexGrassmannian_span : ∀
+  (x : Boundary.Pivot.Plucker.ProjectivePoint ↑Boundary.Pivot.Plucker.grass) {Y : Boundary.Pivot.Plucker.CFrame},
+  Boundary.Pivot.Plucker.Full Y →
+    Eq.{1} x.conditions (Boundary.Pivot.Plucker.homogeneousAt Y) →
+      Eq.{1} (Module.Grassmannian.toSubmodule.{0, 0} (Boundary.Pivot.Plucker.ProjectivePoint.complexGrassmannian x))
+        (Boundary.Pivot.Plucker.spanRowsC Y)
+'Boundary.Pivot.Plucker.ProjectivePoint.complexGrassmannian_span' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Boundary.Pivot.Plucker.framePoint_eval_zero : ∀ {d : ℕ} {F : Boundary.Pivot.Plucker.HPoly},
+  MvPolynomial.IsHomogeneous.{0, 0} F d →
+    ∀ (Y : Boundary.Pivot.Plucker.CFrame) (h : Boundary.Pivot.Plucker.Full Y),
+      Eq.{1} ((MvPolynomial.eval.{0, 0} (Projectivization.rep.{0, 0} (Boundary.Pivot.Plucker.framePoint Y h))) F) 0 ↔
+        Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Pivot.Plucker.delta Y)) F) 0
+'Boundary.Pivot.Plucker.framePoint_eval_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.ProjectivePoint.line_injective : ∀ (V : Set.{0} Boundary.Pivot.Plucker.CFrame),
+  Function.Injective.{1, 1} Boundary.Pivot.Plucker.ProjectivePoint.line
+'Boundary.Pivot.Plucker.ProjectivePoint.line_injective' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Boundary.Pivot.Plucker.ProjectivePoint.line_inducing : ∀ (V : Set.{0} Boundary.Pivot.Plucker.CFrame),
+  Topology.IsInducing.{0, 0} Boundary.Pivot.Plucker.ProjectivePoint.line
+'Boundary.Pivot.Plucker.ProjectivePoint.line_inducing' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Boundary.Pivot.Plucker.ProjectivePoint.mem_line_range : ∀ {V : Set.{0} Boundary.Pivot.Plucker.CFrame},
+  Eq.{1} (Boundary.Pivot.Plucker.projClosure V) V →
+    ∀ (p : Boundary.Pivot.Plucker.Lines),
+      Membership.mem.{0, 0} (Set.range.{0, 1} Boundary.Pivot.Plucker.ProjectivePoint.line) p ↔
+        ∀ (d : ℕ) (F : Boundary.Pivot.Plucker.HPoly),
+          MvPolynomial.IsHomogeneous.{0, 0} F d →
+            Boundary.Pivot.Plucker.Vanishes V F →
+              Eq.{1} ((MvPolynomial.eval.{0, 0} (Projectivization.rep.{0, 0} p)) F) 0
+'Boundary.Pivot.Plucker.ProjectivePoint.mem_line_range' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Boundary.Pivot.Plucker.ProjectivePoint.line_closedEmbedding : ∀ {V : Set.{0} Boundary.Pivot.Plucker.CFrame},
+  Eq.{1} (Boundary.Pivot.Plucker.projClosure V) V →
+    Topology.IsClosedEmbedding.{0, 0} Boundary.Pivot.Plucker.ProjectivePoint.line
+'Boundary.Pivot.Plucker.ProjectivePoint.line_closedEmbedding' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+Boundary.Pivot.Plucker.ProjectivePoint.grass_line_range : ∀ (p : Boundary.Pivot.Plucker.Lines),
+  Membership.mem.{0, 0} (Set.range.{0, 1} Boundary.Pivot.Plucker.ProjectivePoint.line) p ↔
+    ∀ (I J : Boundary.Pivot.Plucker.Label),
+      Eq.{1}
+        ((MvPolynomial.eval.{0, 0} (Projectivization.rep.{0, 0} p))
+          ((MvPolynomial.map.{0, 0, 0} (Int.castRingHom.{0} ℂ)) (Boundary.Pivot.Plucker.quartic ℤ I J)))
+        0
+'Boundary.Pivot.Plucker.ProjectivePoint.grass_line_range' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]

@@ -86,3 +86,9 @@
 05:31 UTC，单一根模块 `../../work/check lake build +Boundary` 返回 0。仅根模块是新构建，Lake 显示 14 秒。旧依赖的警告记录经 Lake 重报，包括传统导入风格与弃用名称提示。为避免新记录重复增长，[Lake 配置](../output/lean/lakefile.toml) 启用 `allowNonModules` 以接受传统导入语法，未更改 Lean 内核或证明选项。未经筛选的各项审计仍保留在 `audit/*.txt`。
 
 05:31 UTC，再次只读比较共享仓 `7ef5dba19eafb45ca622c236980032d7e76ab6a7` 与原固定版本。#6 所在目录、Lean 工具链和依赖清单均无差异，依然没有官方 Lean 声明可供比对。
+
+## 射影载体和放宽取集
+
+05:42 UTC，`../../work/check lake env lean audit/Embedding.lean` 返回 0。[原始输出](../output/lean/audit/Embedding.txt) 173 行，23 项公理清单。已证明齐次像的整数方程、Mathlib 四平面载体、任意齐次闭集的射影闭嵌入。所用射影空间的拓扑由多项式主开集定义。
+
+05:47 UTC，`../../work/check lake env lean audit/Relaxation.lean` 返回 0。[原始输出](../output/lean/audit/Relaxation.txt) 91 行、8 项公理清单。只改动第四步，先以流形子集过滤再闭包，导致非空真子集。两轮均逐项核对名称和类型，无警告或错误，只有三个标准公理。

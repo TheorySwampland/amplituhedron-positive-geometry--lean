@@ -50,3 +50,17 @@ $$
 3. [OrderedSigns](../output/lean/Boundary/OrderedSigns.lean) 将通常的严格递增 Plücker 标号通过变量重命名纳入计算。满秩保证至少一个有序子式非零。[A1](../output/lean/Boundary/A1.lean) 在整个实子空间内直接使用 Lean 的 `interior`、`closure`。第零维要求复点唯一、实区域是全体实点。正维要求对全部 `child` 的 `boundaryPiece` 继续递归。在此基础上遗忘额外要求才得到以前的 `GlobalRequired`。反方向没有被使用。
 
 [原始类型与公理](../output/lean/audit/Atlas6.txt)第 153–225 行列出实点规则及递归，第 345–382 行列出样本、开族、每一个非空实 Zariski 开集及全称量词传递。主定理没有额外假设。完整带定向和有理顶次形式的外部谓词仍需提供第 378–382 行的蕴涵。
+
+## 复 Grassmannian 的外部对照
+
+[PluckerEquation](../output/lean/Boundary/PluckerEquation.lean) 把所有四元组的子式记为 $x_I$，用 $M_I(x)_{ij}=x_{I[i\mapsto j]}$ 定义一个四行八列的矩阵。若 $x=\Delta(Y)$，Cramer 公式给出 $M_I(x)=\operatorname{adj}(Y_I)Y$。因此每个四元组 $J$ 都有
+$$
+\det\left(M_I(x)_J\right)-x_I^3 x_J=0.
+$$
+反之，非零向量 $x$ 若满足这些等式，取 $x_I\ne 0$，则 $M_I(x)$ 的子式向量就是 $x_I^3x$，可恢复同一个射影点。等式在整数上定义，次数为四。这里证明的是齐次方程零点集与标架射影像的相等，不涉及理想的生成元或概形结构。
+
+[ComplexPlane](../output/lean/Boundary/ComplexPlane.lean) 对满秩复标架证明，全部齐次方程相同当且仅当复行空间相同。选择任一非零主子式，上述矩阵左侧的伴随因子可逆，因此可以恢复行空间。用平面的一组基作行又能得到任意四平面。这给出主证明射影点与 Mathlib `Module.Grassmannian ℂ (Fin 8 → ℂ) 4` 的等价，且等价取到精确的行子模。
+
+[ProjectiveEmbedding](../output/lean/Boundary/ProjectiveEmbedding.lean) 将点送到 Mathlib 的 `Projectivization ℂ (Label → ℂ)`。在这一空间上使用齐次主开集给出的 Zariski 拓扑。对于任意满足 `projClosure V = V` 的集合，`line_closedEmbedding` 证明诱导拓扑与主证明所用拓扑一致且像闭。取 $V$ 为母簇时，像恰为上述整系数方程的射影零点集。这里的 Zariski 拓扑只在证明文件局部启用，与实平面上的欧氏商拓扑分开。[审计](../output/lean/audit/Embedding.txt)第 75–84 行、第 117–130 行、第 158–173 行分别核对方程、平面等价和射影闭嵌入。
+
+对照了 [GDM PluckerIdeal](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/AlgebraicGeometry/FlagVarieties/PluckerIdeal.lean#L441-L530) 的有向标号和二次关系，及 [OpenAI NormalizedGrassmannian](https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/NormalizedGrassmannian.lean) 的概形态射接口。前者采用按有限子集排序的外幂坐标，后者使用 Hilbert 构造中的商分类态射。本单元主证明用全部四元组，直接复用 Mathlib 的 [Cramer 与伴随矩阵](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/LinearAlgebra/Matrix/Adjugate.lean) 和 [Projectivization](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/LinearAlgebra/Projectivization/Basic.lean)。秩与商子模的对应沿用已移植的 Tau Ceti 对照，见[依赖和许可](../output/lean/DEPENDENCY.md)。

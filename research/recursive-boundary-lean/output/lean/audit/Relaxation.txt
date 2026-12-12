@@ -1,0 +1,91 @@
+def Boundary.Affine.ri.{u_1} : {α : Type u_1} → [TopologicalSpace.{u_1} α] → Set.{u_1} α → Set.{u_1} α → Set.{u_1} α :=
+fun {α} [TopologicalSpace.{u_1} α] A S =>
+  Set.ofPred.{u_1} fun x => Membership.mem.{u_1, u_1} A x ∧ Membership.mem.{u_1, u_1} (nhdsWithin.{u_1} x A) S
+def Boundary.Affine.induced : {ι : Type} →
+  Boundary.Affine.Variety ι →
+    Set.{0} (Boundary.Affine.Point ι) → Boundary.Affine.Variety ι → Set.{0} (Boundary.Affine.Point ι) :=
+fun {ι} P S Q =>
+  Boundary.Affine.realLocus Q ∩
+    closure.{0}
+      (Boundary.Affine.ri.{0} (Boundary.Affine.realLocus Q)
+        (Boundary.Affine.realLocus Q ∩ Boundary.Affine.boundary P S))
+def Boundary.FourStep.S₃ : Boundary.Window Boundary.Idx → Set.{0} Boundary.Coord → Set.{0} Boundary.Coord :=
+fun W S =>
+  Boundary.Affine.induced (W.face Boundary.FourStep.second) (Boundary.FourStep.S₂ W S) (W.face Boundary.FourStep.third)
+def Boundary.FourStep.S₄ : Boundary.Window Boundary.Idx → Set.{0} Boundary.Coord → Set.{0} Boundary.Coord :=
+fun W S =>
+  Boundary.Affine.induced (W.face Boundary.FourStep.third) (Boundary.FourStep.S₃ W S) (W.face Boundary.FourStep.walls)
+def Boundary.Pivot.fourthInterior : {M : Boundary.Data} →
+  Boundary.Positive M → Boundary.Pivot.InBasis M → Set.{0} Boundary.Coord :=
+fun {M} hM hi =>
+  Boundary.Affine.ri.{0} (Boundary.Affine.realLocus ((Boundary.Pivot.window hM hi).face Boundary.FourStep.walls))
+    (Boundary.FourStep.S₄ (Boundary.Pivot.window hM hi) (Boundary.Pivot.region M))
+def Boundary.Pivot.chartPoints : ℕ → Set.{0} Boundary.Coord → Set.{0} Boundary.Coord :=
+fun n S =>
+  Set.ofPred.{0} fun x => ∃ T ⊆ S, Membership.mem.{0, 0} T x ∧ Nonempty.{1} (ChartedSpace.{0, 0} (Fin n → ℝ) ↑T)
+def Boundary.Pivot.chartClosure : ℕ → Set.{0} Boundary.Coord → Set.{0} Boundary.Coord → Set.{0} Boundary.Coord :=
+fun n A S => A ∩ closure.{0} (Boundary.Pivot.chartPoints n (Boundary.Affine.ri.{0} A S))
+def Boundary.Pivot.fourthFiltered : {M : Boundary.Data} →
+  Boundary.Positive M → Boundary.Pivot.InBasis M → Set.{0} Boundary.Coord :=
+fun {M} hM hi =>
+  have W := Boundary.Pivot.window hM hi;
+  have A := Boundary.Affine.realLocus (W.face Boundary.FourStep.walls);
+  Boundary.Pivot.chartClosure 12 A
+    (A ∩ Boundary.Affine.boundary (W.face Boundary.FourStep.third) (Boundary.FourStep.S₃ W (Boundary.Pivot.region M)))
+def Boundary.Pivot.FilterDifference : Boundary.Data → Prop :=
+fun M =>
+  ∀ (hM : Boundary.Positive M) (hi : Boundary.Pivot.InBasis M),
+    Set.Nonempty.{0} (Boundary.Pivot.fourthFiltered hM hi) ∧
+      Membership.mem.{0, 0} (Boundary.Pivot.fourthInterior hM hi) Boundary.referencePoint ∧
+        Boundary.referencePoint ∉ Boundary.Pivot.fourthFiltered hM hi ∧
+          Boundary.Pivot.fourthFiltered hM hi ⊂
+            Boundary.FourStep.S₄ (Boundary.Pivot.window hM hi) (Boundary.Pivot.region M)
+Boundary.Pivot.chartPoints_subset : ∀ (n : ℕ) (S : Set.{0} Boundary.Coord), Boundary.Pivot.chartPoints n S ⊆ S
+'Boundary.Pivot.chartPoints_subset' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.chartPoints_nonempty : ∀ {S : Set.{0} Boundary.Coord} {n : ℕ},
+  Boundary.Pivot.HasPatch S n → Set.Nonempty.{0} (Boundary.Pivot.chartPoints n S)
+'Boundary.Pivot.chartPoints_nonempty' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.closed_real_boundary : ∀ {P : Boundary.Affine.Variety Boundary.Idx} {S : Set.{0} Boundary.Coord},
+  IsClosed.{0} S → S ⊆ Boundary.Affine.realLocus P → IsClosed.{0} (Boundary.Affine.boundary P S)
+'Boundary.Pivot.closed_real_boundary' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.chartClosure_nonempty : ∀ {P Q : Boundary.Affine.Variety Boundary.Idx} {S : Set.{0} Boundary.Coord}
+  {n : ℕ},
+  IsClosed.{0} S →
+    S ⊆ Boundary.Affine.realLocus P →
+      Boundary.Pivot.HasPatch (Boundary.Affine.ri.{0} (Boundary.Affine.realLocus Q) (Boundary.Affine.induced P S Q)) n →
+        Set.Nonempty.{0}
+          (Boundary.Pivot.chartClosure n (Boundary.Affine.realLocus Q)
+            (Boundary.Affine.realLocus Q ∩ Boundary.Affine.boundary P S))
+'Boundary.Pivot.chartClosure_nonempty' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.outside_chart_closure : ∀ {n : ℕ},
+  LT.lt.{0} 8 n →
+    ∀ {p : Boundary.Coord} {S : Set.{0} Boundary.Coord},
+      (∀ᶠ (y : Boundary.Coord) in nhds.{0} p, Membership.mem.{0, 0} S y → Boundary.central y) →
+        p ∉ closure.{0} (Boundary.Pivot.chartPoints n S)
+'Boundary.Pivot.outside_chart_closure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.chartClosure_ssubset : ∀ {P Q : Boundary.Affine.Variety Boundary.Idx} {S : Set.{0} Boundary.Coord}
+  {p : Boundary.Coord} {n : ℕ},
+  LT.lt.{0} 8 n →
+    Membership.mem.{0, 0} (Boundary.Affine.realLocus Q) p →
+      (∀ᶠ (y : Boundary.Affine.Point Boundary.Idx) in nhds.{0} p,
+          Membership.mem.{0, 0} (Boundary.Affine.realLocus Q) y → Boundary.central y) →
+        (∀ᶠ (y : Boundary.Coord) in nhds.{0} p,
+            Boundary.central y → Membership.mem.{0, 0} (Boundary.Affine.boundary P S) y) →
+          have A := Boundary.Affine.realLocus Q;
+          have D := A ∩ Boundary.Affine.boundary P S;
+          Membership.mem.{0, 0} (Boundary.Affine.ri.{0} A (Boundary.Affine.induced P S Q)) p ∧
+            p ∉ Boundary.Pivot.chartClosure n A D ∧ Boundary.Pivot.chartClosure n A D ⊂ Boundary.Affine.induced P S Q
+'Boundary.Pivot.chartClosure_ssubset' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.filter_difference : ∀ {M Z : Boundary.Data},
+  Boundary.Positive Z →
+    Eq.{1} M (Boundary.normalized Z) →
+      (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} Boundary.Reach.graph₀, Boundary.OpenData Z g) →
+        (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} (Boundary.Reach.graphOf Boundary.Reach.D₁),
+            Boundary.ClosedData Z g) →
+          Boundary.Pivot.FilterDifference M
+'Boundary.Pivot.filter_difference' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.open_filter_difference : ∀ᶠ (Z : Boundary.Data) in nhds.{0} Boundary.sample,
+  Boundary.Positive Z ∧
+    Boundary.Positive (Boundary.normalized Z) ∧
+      Boundary.Pivot.InBasis (Boundary.normalized Z) ∧ Boundary.Pivot.FilterDifference (Boundary.normalized Z)
+'Boundary.Pivot.open_filter_difference' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

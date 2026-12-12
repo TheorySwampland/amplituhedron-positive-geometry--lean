@@ -32,3 +32,13 @@ $$
 ## 后续核验
 
 2026-12-12 05:06 UTC，两份开片模块均已编过。[ActualTrace](../output/lean/Boundary/ActualTrace.lean) 与 [审计输出](../output/lean/audit/Trace.txt) 进一步核实，无需预设前三层构成正几何就能比较同一实内点集的两块开片。`Orthant.with_closure` 证明在窗口内对上界取原始像的闭包仍是同一局部象限，原始区域本身始终由所有非负标架的行空间像给出。闭包只用于传递排除条件。第四括号严格负的反射点甚至在该闭包外。各个 `S₁` 至 `S₄` 的定义完全沿用原输入，未用闭包替换起点。选取四个代数分量另见 [Selection](../output/lean/Boundary/Selection.lean)。
+
+## 放宽取集规则的比较
+
+[Relaxation](../output/lean/Boundary/Relaxation.lean) 只在第四步做一次对照。保持前三个实际区域、复分量和整个实点集 $A$ 不变，写 $D=A\cap\partial S_3$。通常的第四区域为 $A\cap\overline{\operatorname{int}_A D}$。改动是只保留 $\operatorname{int}_A D$ 中属于某个十二维拓扑流形子集的点，再取闭包并与 $A$ 相交。流形子集甚至不要求相对开。这一对照并未定义新的正几何。
+
+* 若参考点附近的实点全为中央点，底部八个坐标在这个邻域中分离全部实点。任何经过该邻域的十二维流形子集都违反已证的连续单射障碍。所以参考点甚至不在所有这些子集之并的闭包内。
+* 第三实区域为闭集，包含于其实簇。由相对内点的定义，真实边界也是闭集。故第四区域包含于 $D$，其自身相对内点包含在 $\operatorname{int}_A D$ 中。已有的十二维片因此保留非空点集。
+* [核验结果](../output/lean/audit/Relaxation.txt#L35-L42) 给出非空、真包含以及参考点在原内点而不在改动后的结果中。第 87–91 行给出同一外部样本附近的结论。该比较没有就改动后的递归、正规化或留数作出成败判断。
+
+**English.** Keep the first three traces fixed. At the fourth step, before taking closure, keep only points on twelve-dimensional manifold subsets of the relative interior. Even allowing subsets that need not be open, the resulting set is nonempty and strictly smaller than the A.1 child. Near the central reference point a continuous projection into eight coordinates is injective on the entire real locus. No such manifold subset meets that neighborhood. The twelve-dimensional patch supplies retained points elsewhere. This comparison concerns one change in the real operation only.
