@@ -52,3 +52,18 @@ Owner 在 03:50 UTC 将资源优先级调整至 Ising 全律唯一性。各子�
 * 仅待主线的双向有理图、物理括号因子与象限、秩方程的复延拓、真实可达极限和反射、实图汇合与回接。原先 17 份待验文件在有理图简化后共 2,389 行，含另一个十二维实片的两份补强。另在撰写全尺寸源标架秩判别，不计入该数。
 * [额外推导](../draft/README.md)保存在工程外，特别是 [TauCeti 投影接口](Projection.md)。此处区分由正几何假设保证四层选择、在没有任何正几何假设时直接识别四层选择，以及单独追踪四个指定素理想的实区域。
 * 04:19 UTC 复读了[后续纸面审稿记录](https://github.com/ACACIA0047/research-atlas-cache/blob/9004dfc00d6c69adc15428390cb2fd32b378321c/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/review.md)。自足稿 `four-wall.tex` 的 SHA-256 未改。纸面主张覆盖每个正矩阵。这里按原题的量词证明存在开放反例族，范围须分开。
+
+## 2026-12-12 04:41 UTC
+
+已过 59 个 `Boundary` 模块、7,582 行，含 56 行 OpenAI 节选，另有三个 GDM 模块 1,768 行。自上次合并验收增加已过模块 12 份、1,969 行。各批在单队列独立释放，Lake 报告的单模块耗时如下。
+
+| 通过模块 | 耗时（秒） | 对应结论 |
+| --- | --- | --- |
+| GraphMap、FamilyChart | 12、9.6 | 在两边不为零的分母域上取得双向有理图 |
+| Factor、RowOrthant、PhysicalChart | 8.8、2.3、3.4 | 实际目标行空间像在局部恰为正交象限，包括对全部原像的负侧排除 |
+| CoreLimit、ReachLimit | 16、2.6 | 开口正和开口零的两类真实源标架退化 |
+| Extension、ChartData | 11、3.0 | 三阶子式经清分母延拓，图基点与实内点冲突对接 |
+| Opposite、CenterChart | 4.6、3.3 | 反射点保留前三壁的实簇条件，两个极限都在指定坐标图中 |
+| LeafRow | 12 | 从实际四叶标架推出秩方程的生成集条件 |
+
+`Defect` 首次汇合时遇到一个闭包引理名和矩阵定义展开深度问题，已修改待验。`Main`、`AtlasChart` 和新增的全尺寸秩判别尚未完成核验。另有 `SlicePatch`、`TwelvePatch` 与 `Spectrum` 三份几何说明模块待验。主线以实际输出为准。目前直接核过的类型和传递公理仍以 04:31 的 [136 项](../output/lean/audit/Kernel.txt) 为界。04:37 UTC 读取 codex1 周余额 84%，属于共享账号。

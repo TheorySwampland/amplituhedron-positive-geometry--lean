@@ -30,7 +30,7 @@ theorem axis_of_label_one
     FirstAxis (piv (M.submatrix I id)) (free (M.submatrix I id)) := by
   have h0 (j : Fin 8) : M 0 j = if (0 : Fin 8) = j then 1 else 0 := by
     have hh := congrArg (fun T : Mat 8 8 ℝ => T 0 j) hM
-    exact hh.trans (Matrix.one_apply _ _)
+    exact hh.trans Matrix.one_apply
   constructor
   · intro j
     simp only [piv, Matrix.submatrix_apply, id_eq, hI, h0]
