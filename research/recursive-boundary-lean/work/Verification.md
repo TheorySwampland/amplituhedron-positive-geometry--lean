@@ -166,3 +166,7 @@
 ## 全尺寸初始区域
 
 [Initial](../output/projection/audit/Initial.lean) 的 [72 项审计](../output/projection/audit/Initial.txt)均已核对。`Chart.frame_pivot` 与 `Chart.frame_free` 只用 `propext`、`Quot.sound`，其余 70 项还用 `Classical.choice`。无诊断。复点空间的拓扑参数另用 `pp.explicit` 打印。初次合并时有两个同名的自动生成局部拓扑实例，已经给标架和初始对所在模块的局部实例显式命名，并在重编依赖后重新导入。详见[上游与数学对应](Initial.md)。
+
+## 初始定向
+
+[Orientation](../output/projection/audit/Orientation.lean) 对六个模块执行 [51 项审计](../output/projection/audit/Orientation.txt)。每项均只含 `propext`、`Classical.choice` 和 `Quot.sound`，无诊断。共同枢轴、开嵌入、浸入、光滑定向及[所有定向下的否定](../output/projection/audit/Orientation.txt#L426-L465)已在同一导入环境中核对。见[逐步对应](Orientation.md)。

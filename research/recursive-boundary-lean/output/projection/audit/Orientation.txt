@@ -1,0 +1,465 @@
+def Boundary.Projective.Orient.stack : {n m : ℕ} →
+  Boundary.Mat n (HAdd.hAdd.{0, 0, 0} m 1) ℝ →
+    (Fin m → Fin n) →
+      (Fin (HAdd.hAdd.{0, 0, 0} m 1) → ℝ) → Boundary.Mat (HAdd.hAdd.{0, 0, 0} m 1) (HAdd.hAdd.{0, 0, 0} m 1) ℝ :=
+fun {n m} Z s r => Matrix.of.{0, 0, 0} (Fin.cons.{1} r fun i => Z (s i))
+def Boundary.Projective.Orient.extra : {n m : ℕ} →
+  Boundary.Mat n (HAdd.hAdd.{0, 0, 0} m 1) ℝ → ℝ → Fin (HAdd.hAdd.{0, 0, 0} m 1) → ℝ :=
+fun {n m} Z t =>
+  ∑ i,
+    HSMul.hSMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} t ↑i)
+      (HSMul.hSMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} (-1) ↑i) (Matrix.row.{0, 0, 0} Z i))
+def Boundary.Projective.Orient.tailBlock : {m n : ℕ} →
+  Boundary.Mat n (HAdd.hAdd.{0, 0, 0} m 1) ℝ → Boundary.Mat n m ℝ :=
+fun {m n} Z => Matrix.submatrix.{0, 0, 0, 0, 0} Z id.{1} Fin.succ
+def Boundary.Projective.Orient.action : {k : ℕ} →
+  Boundary.Projective.Orient.Basis k →
+    Boundary.Projective.Labels k → MvPolynomial.{0, 0} (Boundary.Projective.Labels k) ℝ :=
+fun {k} B I => ∑ s ∈ Finset.powersetCard.{0} k Finset.univ.{0}, Boundary.Projective.Orient.term B I s
+def Boundary.Projective.Orient.toVector : {k : ℕ} →
+  Boundary.Projective.Orient.Basis k →
+    Boundary.Positions k → (Boundary.Index k → ℝ) → Boundary.Projective.Orient.Vec k :=
+fun {k} B e y => Boundary.Projective.minors (HMul.hMul.{0, 0, 0} (Boundary.Projective.Chart.frame e y) (Inv.inv.{0} B))
+def Boundary.Projective.Orient.planeAt : {k : ℕ} →
+  {B : Boundary.Projective.Orient.Basis k} →
+    Ne.{1} (Matrix.det.{0, 0} B) 0 →
+      Boundary.Positions k → (Boundary.Index k → ℝ) → Boundary.Projective.RLine (Boundary.Projective.Labels k) :=
+fun {k} {B} hB e y => Projectivization.mk.{0, 0} ℝ (Boundary.Projective.Orient.toVector B e y) ⋯
+def Boundary.Projective.Orient.ratios : {k : ℕ} →
+  Boundary.Projective.Orient.Basis k → Boundary.Positions k → Boundary.Projective.Orient.Vec k → Boundary.Index k → ℝ :=
+fun {k} B e v i =>
+  HDiv.hDiv.{0, 0, 0} (Boundary.Projective.Orient.act B v (Boundary.Projective.Chart.entry e i))
+    (Boundary.Projective.Orient.act B v (Boundary.Projective.Chart.pivot e))
+def Boundary.Projective.Orient.domain : {k : ℕ} →
+  Boundary.Projective.Orient.Basis k →
+    Boundary.Positions k → Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels k)) :=
+fun {k} B e =>
+  Set.ofPred.{0} fun p =>
+    Ne.{1} (Boundary.Projective.Orient.act B (Projectivization.rep.{0, 0} p) (Boundary.Projective.Chart.pivot e)) 0
+def Boundary.Projective.Orient.position : {k : ℕ} →
+  {S : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels k))} →
+    Boundary.Projective.Orient.Basis k →
+      Boundary.Positions k → ↑(Boundary.Projective.inside (Boundary.Projective.grass k) S) → Boundary.Index k → ℝ :=
+fun {k} {S} B e x => Boundary.Projective.Orient.inverse B e ↑x
+def Boundary.Projective.Orient.reorder : (k : ℕ) →
+  (K : Type) →
+    [inst : NontriviallyNormedField.{0} K] →
+      ContinuousLinearEquiv.{0, 0, 0, 0} (RingHom.id.{0} K) (Boundary.Index k → K)
+        (Boundary.Canonical.Parameter K (HMul.hMul.{0, 0, 0} 4 k)) :=
+fun k K [NontriviallyNormedField.{0} K] =>
+  ContinuousLinearEquiv.piCongrLeft.{0, 0, 0, 0} K (fun x => K) (Fintype.equivOfCardEq.{0, 0} ⋯)
+def Boundary.Projective.Orient.parametrization : {k : ℕ} →
+  {B : Boundary.Projective.Orient.Basis k} →
+    Ne.{1} (Matrix.det.{0, 0} B) 0 →
+      Boundary.Positions k →
+        Boundary.Projective.Orient.Params k → Boundary.Projective.RLine (Boundary.Projective.Labels k) :=
+fun {k} {B} hB e u =>
+  Boundary.Projective.Orient.planeAt hB e
+    ((ContinuousLinearEquiv.symm.{0, 0, 0, 0} (Boundary.Projective.Orient.reorder k ℝ)) u)
+def Boundary.Projective.Orient.normalizedAt : {k : ℕ} →
+  {B : Boundary.Projective.Orient.Basis k} →
+    Ne.{1} (Matrix.det.{0, 0} B) 0 →
+      Boundary.Positions k →
+        Boundary.Projective.Labels k → Boundary.Projective.Orient.Params k → Boundary.Projective.Orient.Vec k :=
+fun {k} {B} hB e i u => Boundary.Canonical.affine i (Boundary.Projective.Orient.parametrization hB e u)
+def Boundary.Projective.Orient.readBack : {k : ℕ} →
+  Boundary.Projective.Orient.Basis k →
+    Boundary.Positions k → Boundary.Projective.Orient.Vec k → Boundary.Projective.Orient.Params k :=
+fun {k} B e v => (Boundary.Projective.Orient.reorder k ℝ) (Boundary.Projective.Orient.ratios B e v)
+def Boundary.Projective.Orient.preferred : {k : ℕ} →
+  {B : Boundary.Projective.Orient.Basis k} →
+    {e : Boundary.Positions k} →
+      {S : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels k))} →
+        LE.le.{0} 1 k →
+          Ne.{1} (Matrix.det.{0, 0} B) 0 →
+            S ⊆ Boundary.Projective.Orient.domain B e →
+              Set.Nonempty.{0} (Boundary.Projective.Orient.Interior S) →
+                OpenPartialHomeomorph.{0, 0} (↑(Boundary.Projective.Orient.Interior S))
+                  (Boundary.Projective.Orient.Params k) :=
+fun {k} {B} {e} {S} hk hB hs hS =>
+  have x := ⋯;
+  Topology.IsOpenEmbedding.toOpenPartialHomeomorph.{0, 0} (Boundary.Projective.Orient.parameter B e) ⋯
+def Boundary.Canonical.ImmersionAt : {ι : Type} →
+  [Fintype.{0} ι] →
+    {d : ℕ} →
+      (Boundary.Canonical.Parameter ℝ d → Boundary.Projective.RLine ι) → Boundary.Canonical.Parameter ℝ d → Prop :=
+fun {ι} [Fintype.{0} ι] {d} g a =>
+  ∃ i,
+    Membership.mem.{0, 0} (Projectivization.affineOpen.{0, 0} i) (g a) ∧
+      ContDiffAt.{0, 0, 0} ℝ (↑Top.top.{0}) (Function.comp.{1, 1, 1} (Boundary.Canonical.affine i) g) a ∧
+        Function.Injective.{1, 1} ⇑(fderiv.{0, 0, 0} ℝ (Function.comp.{1, 1, 1} (Boundary.Canonical.affine i) g) a)
+structure Boundary.Canonical.Oriented {ι : Type} [Fintype.{0} ι] (d : ℕ) (M : Set.{0} (Boundary.Projective.RLine ι)) :
+  Type
+number of parameters: 4
+fields:
+  Boundary.Canonical.Oriented.charts : ChartedSpace.{0, 0} (Boundary.Canonical.Parameter ℝ d) ↑M
+  Boundary.Canonical.Oriented.manifold : let x := self.charts;
+    IsManifold.{0, 0, 0, 0} (modelWithCornersSelf.{0, 0} ℝ (Boundary.Canonical.Parameter ℝ d)) ↑Top.top.{0} ↑M
+  Boundary.Canonical.Oriented.embedded : ∀ (p : ↑M) (a : Boundary.Canonical.Parameter ℝ d),
+      Membership.mem.{0, 0}
+          (PartialEquiv.target.{0, 0}
+            (PartialHomeomorph.toPartialEquiv.{0, 0}
+              (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} (ChartedSpace.chartAt.{0, 0} p))))
+          a →
+        Boundary.Canonical.ImmersionAt
+          (fun v => ↑(↑(OpenPartialHomeomorph.symm.{0, 0} (ChartedSpace.chartAt.{0, 0} p)) v)) a
+  Boundary.Canonical.Oriented.lift : let x := self.charts;
+    TauCeti.Manifold.OrientationLift.{0, 0, 0, 0} (modelWithCornersSelf.{0, 0} ℝ (Boundary.Canonical.Parameter ℝ d))
+      (↑M) (Fin d)
+constructor:
+  Boundary.Canonical.Oriented.mk {ι : Type} [Fintype.{0} ι] {d : ℕ} {M : Set.{0} (Boundary.Projective.RLine ι)}
+    (charts : ChartedSpace.{0, 0} (Boundary.Canonical.Parameter ℝ d) ↑M)
+    (manifold :
+      let x := charts;
+      IsManifold.{0, 0, 0, 0} (modelWithCornersSelf.{0, 0} ℝ (Boundary.Canonical.Parameter ℝ d)) ↑Top.top.{0} ↑M)
+    (embedded :
+      ∀ (p : ↑M) (a : Boundary.Canonical.Parameter ℝ d),
+        Membership.mem.{0, 0}
+            (PartialEquiv.target.{0, 0}
+              (PartialHomeomorph.toPartialEquiv.{0, 0}
+                (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} (ChartedSpace.chartAt.{0, 0} p))))
+            a →
+          Boundary.Canonical.ImmersionAt
+            (fun v => ↑(↑(OpenPartialHomeomorph.symm.{0, 0} (ChartedSpace.chartAt.{0, 0} p)) v)) a)
+    (lift :
+      let x := charts;
+      TauCeti.Manifold.OrientationLift.{0, 0, 0, 0} (modelWithCornersSelf.{0, 0} ℝ (Boundary.Canonical.Parameter ℝ d))
+        (↑M) (Fin d)) :
+    Boundary.Canonical.Oriented d M
+@Boundary.Projective.Orient.leading_positive : ∀ {n : ℕ} {a : Fin n → ℝ} {d : Fin n},
+  LT.lt.{0} 0 (a d) →
+    (∀ (i : Fin n), LT.lt.{0} i d → Eq.{1} (a i) 0) →
+      ∀ᶠ (t : ℝ) in nhdsWithin.{0} 0 (Set.Ioi.{0} 0),
+        LT.lt.{0} 0 (∑ i, HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} t ↑i) (a i))
+'Boundary.Projective.Orient.leading_positive' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.first_missing : ∀ {n m : ℕ} {s : Fin m → Fin n},
+  StrictMono.{0, 0} s →
+    LT.lt.{0} m n →
+      ∃ d,
+        (∀ (i : Fin n), LT.lt.{0} i d → Membership.mem.{0, 0} (Set.range.{0, 1} s) i) ∧
+          ∃ u,
+            StrictMono.{0, 0} u ∧ ∃ j, Eq.{1} (u j) d ∧ Eq.{1} (Function.comp.{1, 1, 1} u j.succAbove) s ∧ Eq.{1} ↑j ↑d
+'Boundary.Projective.Orient.first_missing' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.stack_det : ∀ {n m : ℕ} (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} m 1) ℝ) (s : Fin m → Fin n)
+  (r : Fin (HAdd.hAdd.{0, 0, 0} m 1) → ℝ),
+  Eq.{1} (Matrix.det.{0, 0} (Boundary.Projective.Orient.stack Z s r))
+    (∑ j,
+      HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} (-1) ↑j) (r j))
+        (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s j.succAbove)))
+'Boundary.Projective.Orient.stack_det' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.extra_positive : ∀ {n m : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} m 1) ℝ},
+  Boundary.Positive Z →
+    LT.lt.{0} m n →
+      ∀ {s : Fin m → Fin n},
+        StrictMono.{0, 0} s →
+          ∀ᶠ (t : ℝ) in nhdsWithin.{0} 0 (Set.Ioi.{0} 0),
+            LT.lt.{0} 0
+              (Matrix.det.{0, 0} (Boundary.Projective.Orient.stack Z s (Boundary.Projective.Orient.extra Z t)))
+'Boundary.Projective.Orient.extra_positive' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.common_row : ∀ {n m : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} m 1) ℝ},
+  Boundary.Positive Z →
+    LT.lt.{0} m n →
+      ∃ r,
+        ∀ (s : Fin m → Fin n),
+          StrictMono.{0, 0} s → LT.lt.{0} 0 (Matrix.det.{0, 0} (Boundary.Projective.Orient.stack Z s r))
+'Boundary.Projective.Orient.common_row' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.remove_first : ∀ {m : ℕ}
+  (A : Boundary.Mat (HAdd.hAdd.{0, 0, 0} m 1) (HAdd.hAdd.{0, 0, 0} m 1) ℝ),
+  (∀ (j : Fin (HAdd.hAdd.{0, 0, 0} m 1)), Eq.{1} (A 0 j) (ite.{1} (Eq.{1} 0 j) 1 0)) →
+    Eq.{1} (Matrix.det.{0, 0} A) (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} A Fin.succ Fin.succ))
+'Boundary.Projective.Orient.remove_first' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.reduce_one : ∀ {m n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} m 1) ℝ},
+  Boundary.Positive Z →
+    LE.le.{0} (HAdd.hAdd.{0, 0, 0} m 1) n →
+      ∃ B,
+        Ne.{1} (Matrix.det.{0, 0} B) 0 ∧
+          Boundary.Positive (Boundary.Projective.Orient.tailBlock (HMul.hMul.{0, 0, 0} Z B))
+'Boundary.Projective.Orient.reduce_one' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.augment_det : ∀ {m : ℕ} (C : Boundary.Mat m m ℝ),
+  Eq.{1} (Matrix.det.{0, 0} (Boundary.Projective.Orient.augment C)) (Matrix.det.{0, 0} C)
+'Boundary.Projective.Orient.augment_det' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.tailBlock_mul : ∀ {m n : ℕ} (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} m 1) ℝ)
+  (C : Boundary.Mat m m ℝ),
+  Eq.{1} (Boundary.Projective.Orient.tailBlock (HMul.hMul.{0, 0, 0} Z (Boundary.Projective.Orient.augment C)))
+    (HMul.hMul.{0, 0, 0} (Boundary.Projective.Orient.tailBlock Z) C)
+'Boundary.Projective.Orient.tailBlock_mul' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.positive_projection : ∀ {k m n : ℕ},
+  LE.le.{0} k m →
+    LE.le.{0} m n →
+      ∀ {Z : Boundary.Mat n m ℝ},
+        Boundary.Positive Z →
+          ∃ B s,
+            Ne.{1} (Matrix.det.{0, 0} B) 0 ∧
+              Function.Injective.{1, 1} s ∧
+                Boundary.Positive (Matrix.submatrix.{0, 0, 0, 0, 0} (HMul.hMul.{0, 0, 0} Z B) id.{1} s)
+'Boundary.Projective.Orient.positive_projection' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.common_pivot : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ},
+  LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+    Boundary.Positive Z →
+      ∃ B e,
+        Ne.{1} (Matrix.det.{0, 0} B) 0 ∧
+          ∀ (C : Boundary.Mat k n ℝ),
+            Boundary.SourceFrame C →
+              LT.lt.{0} 0
+                (Boundary.Projective.minors (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} C Z) B)
+                  (Boundary.Projective.Chart.pivot e))
+'Boundary.Projective.Orient.common_pivot' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.action_linear : ∀ {k : ℕ} (B : Boundary.Projective.Orient.Basis k)
+  (I : Boundary.Projective.Labels k), MvPolynomial.IsHomogeneous.{0, 0} (Boundary.Projective.Orient.action B I) 1
+'Boundary.Projective.Orient.action_linear' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.eval_action : ∀ {k : ℕ} (B : Boundary.Projective.Orient.Basis k)
+  (Y : Boundary.Mat k (HAdd.hAdd.{0, 0, 0} k 4) ℝ) (I : Boundary.Projective.Labels k),
+  Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Projective.minors Y)) (Boundary.Projective.Orient.action B I))
+    (Boundary.Projective.minors (HMul.hMul.{0, 0, 0} Y B) I)
+'Boundary.Projective.Orient.eval_action' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.act_smul : ∀ {k : ℕ} (B : Boundary.Projective.Orient.Basis k) (r : ℝ)
+  (x : Boundary.Projective.Orient.Vec k),
+  Eq.{1} (Boundary.Projective.Orient.act B (HSMul.hSMul.{0, 0, 0} r x))
+    (HSMul.hSMul.{0, 0, 0} r (Boundary.Projective.Orient.act B x))
+'Boundary.Projective.Orient.act_smul' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.act_minors : ∀ {k : ℕ} (B : Boundary.Projective.Orient.Basis k)
+  (Y : Boundary.Mat k (HAdd.hAdd.{0, 0, 0} k 4) ℝ),
+  Eq.{1} (Boundary.Projective.Orient.act B (Boundary.Projective.minors Y))
+    (Boundary.Projective.minors (HMul.hMul.{0, 0, 0} Y B))
+'Boundary.Projective.Orient.act_minors' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.toVector_act : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k},
+  Ne.{1} (Matrix.det.{0, 0} B) 0 →
+    ∀ (e : Boundary.Positions k) (y : Boundary.Index k → ℝ),
+      Eq.{1} (Boundary.Projective.Orient.act B (Boundary.Projective.Orient.toVector B e y))
+        (Boundary.Projective.minors (Boundary.Projective.Chart.frame e y))
+'Boundary.Projective.Orient.toVector_act' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.toVector_poly : ∀ {k : ℕ} (B : Boundary.Projective.Orient.Basis k)
+  (e : Boundary.Positions k) (i : Boundary.Projective.Labels k),
+  ∃ f,
+    ∀ (x : Boundary.Index k → ℝ), Eq.{1} (Boundary.Projective.Orient.toVector B e x i) ((MvPolynomial.eval.{0, 0} x) f)
+'Boundary.Projective.Orient.toVector_poly' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.toVector_ne : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k},
+  Ne.{1} (Matrix.det.{0, 0} B) 0 →
+    ∀ (e : Boundary.Positions k) (y : Boundary.Index k → ℝ), Ne.{1} (Boundary.Projective.Orient.toVector B e y) 0
+'Boundary.Projective.Orient.toVector_ne' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.ratios_smul : ∀ {k : ℕ} (B : Boundary.Projective.Orient.Basis k) (e : Boundary.Positions k)
+  {r : ℝ},
+  Ne.{1} r 0 →
+    ∀ (v : Boundary.Projective.Orient.Vec k),
+      Eq.{1} (Boundary.Projective.Orient.ratios B e (HSMul.hSMul.{0, 0, 0} r v))
+        (Boundary.Projective.Orient.ratios B e v)
+'Boundary.Projective.Orient.ratios_smul' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.act_one : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k},
+  Ne.{1} (Matrix.det.{0, 0} B) 0 →
+    ∀ (e : Boundary.Positions k) (y : Boundary.Index k → ℝ),
+      Eq.{1}
+        (Boundary.Projective.Orient.act B (Boundary.Projective.Orient.toVector B e y)
+          (Boundary.Projective.Chart.pivot e))
+        1
+'Boundary.Projective.Orient.act_one' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.ratios_inverse : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k},
+  Ne.{1} (Matrix.det.{0, 0} B) 0 →
+    ∀ (e : Boundary.Positions k) (y : Boundary.Index k → ℝ),
+      Eq.{1} (Boundary.Projective.Orient.ratios B e (Boundary.Projective.Orient.toVector B e y)) y
+'Boundary.Projective.Orient.ratios_inverse' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.domain_mk : ∀ {k : ℕ} (B : Boundary.Projective.Orient.Basis k) (e : Boundary.Positions k)
+  (v : Boundary.Projective.Orient.Vec k) (hv : Ne.{1} v 0),
+  Membership.mem.{0, 0} (Boundary.Projective.Orient.domain B e) (Projectivization.mk.{0, 0} ℝ v hv) ↔
+    Ne.{1} (Boundary.Projective.Orient.act B v (Boundary.Projective.Chart.pivot e)) 0
+'Boundary.Projective.Orient.domain_mk' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.inverse_mk : ∀ {k : ℕ} (B : Boundary.Projective.Orient.Basis k) (e : Boundary.Positions k)
+  (v : Boundary.Projective.Orient.Vec k) (hv : Ne.{1} v 0),
+  Eq.{1} (Boundary.Projective.Orient.inverse B e (Projectivization.mk.{0, 0} ℝ v hv))
+    (Boundary.Projective.Orient.ratios B e v)
+'Boundary.Projective.Orient.inverse_mk' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.left_inv : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k}
+  (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) (e : Boundary.Positions k) (y : Boundary.Index k → ℝ),
+  Eq.{1} (Boundary.Projective.Orient.inverse B e (Boundary.Projective.Orient.planeAt hB e y)) y
+'Boundary.Projective.Orient.left_inv' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.planeAt_domain : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k}
+  (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) (e : Boundary.Positions k) (y : Boundary.Index k → ℝ),
+  Membership.mem.{0, 0} (Boundary.Projective.Orient.domain B e) (Boundary.Projective.Orient.planeAt hB e y)
+'Boundary.Projective.Orient.planeAt_domain' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.tree_domain : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ},
+  LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+    Boundary.Positive Z →
+      ∃ B e, Ne.{1} (Matrix.det.{0, 0} B) 0 ∧ Boundary.Projective.tree Z ⊆ Boundary.Projective.Orient.domain B e
+'Boundary.Projective.Orient.tree_domain' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.continuous_vector : ∀ {k : ℕ} (B : Boundary.Projective.Orient.Basis k)
+  (e : Boundary.Positions k), Continuous.{0, 0} (Boundary.Projective.Orient.toVector B e)
+'Boundary.Projective.Orient.continuous_vector' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.continuous_plane : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k}
+  (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) (e : Boundary.Positions k),
+  Continuous.{0, 0} (Boundary.Projective.Orient.planeAt hB e)
+'Boundary.Projective.Orient.continuous_plane' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.plane_mem : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k}
+  (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) (e : Boundary.Positions k),
+  LE.le.{0} 1 k →
+    ∀ (y : Boundary.Index k → ℝ),
+      Membership.mem.{0, 0} (Boundary.Projective.real (Boundary.Projective.grass k))
+        (Boundary.Projective.Orient.planeAt hB e y)
+'Boundary.Projective.Orient.plane_mem' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.covered : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k} (e : Boundary.Positions k)
+  {x : Boundary.Projective.RLine (Boundary.Projective.Labels k)},
+  LE.le.{0} 1 k →
+    ∀ (hB : Ne.{1} (Matrix.det.{0, 0} B) 0),
+      Membership.mem.{0, 0} (Boundary.Projective.real (Boundary.Projective.grass k)) x →
+        Membership.mem.{0, 0} (Boundary.Projective.Orient.domain B e) x →
+          Membership.mem.{0, 0} (Set.range.{0, 1} (Boundary.Projective.Orient.planeAt hB e)) x
+'Boundary.Projective.Orient.covered' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.open_coordinates : ∀ {k : ℕ} (B : Boundary.Projective.Orient.Basis k)
+  (e : Boundary.Positions k) {U : Set.{0} (Boundary.Index k → ℝ)},
+  IsOpen.{0} U →
+    IsOpen.{0} (Boundary.Projective.Orient.domain B e ∩ Set.preimage.{0, 0} (Boundary.Projective.Orient.inverse B e) U)
+'Boundary.Projective.Orient.open_coordinates' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.open_chart : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k} (hk : LE.le.{0} 1 k)
+  (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) (e : Boundary.Positions k),
+  Topology.IsOpenEmbedding.{0, 0} (Boundary.Projective.Orient.chart hk hB e)
+'Boundary.Projective.Orient.open_chart' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.include_open : ∀ {k : ℕ}
+  (S : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels k))),
+  Topology.IsOpenEmbedding.{0, 0} (Boundary.Projective.Orient.includeInside S)
+'Boundary.Projective.Orient.include_open' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.position_inverse : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k}
+  (e : Boundary.Positions k) {S : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels k))},
+  LE.le.{0} 1 k →
+    ∀ (hB : Ne.{1} (Matrix.det.{0, 0} B) 0),
+      S ⊆ Boundary.Projective.Orient.domain B e →
+        ∀ (x : ↑(Boundary.Projective.inside (Boundary.Projective.grass k) S)),
+          Eq.{1} (Boundary.Projective.Orient.planeAt hB e (Boundary.Projective.Orient.position B e x)) ↑x
+'Boundary.Projective.Orient.position_inverse' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.position_open : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k}
+  (e : Boundary.Positions k) {S : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels k))},
+  LE.le.{0} 1 k →
+    Ne.{1} (Matrix.det.{0, 0} B) 0 →
+      S ⊆ Boundary.Projective.Orient.domain B e →
+        Topology.IsOpenEmbedding.{0, 0} (Boundary.Projective.Orient.position B e)
+'Boundary.Projective.Orient.position_open' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.injective_derivative : ∀ {K E F : Type} [inst : NontriviallyNormedField.{0} K]
+  [inst_1 : NormedAddCommGroup.{0} E] [inst_2 : NormedSpace.{0, 0} K E] [inst_3 : NormedAddCommGroup.{0} F]
+  [inst_4 : NormedSpace.{0, 0} K F] {f : E → F} {g : F → E} {x : E},
+  DifferentiableAt.{0, 0, 0} K f x →
+    DifferentiableAt.{0, 0, 0} K g (f x) →
+      Filter.EventuallyEq.{0, 0} (nhds.{0} x) (Function.comp.{1, 1, 1} g f) id.{1} →
+        Function.Injective.{1, 1} ⇑(fderiv.{0, 0, 0} K f x)
+'Boundary.Projective.Orient.injective_derivative' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.normalized_eq : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k}
+  (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) (e : Boundary.Positions k) (i : Boundary.Projective.Labels k)
+  (u : Boundary.Projective.Orient.Params k),
+  Eq.{1} (Boundary.Projective.Orient.normalizedAt hB e i u)
+    (HSMul.hSMul.{0, 0, 0} (Inv.inv.{0} (Boundary.Projective.Orient.evalVector B e u i))
+      (Boundary.Projective.Orient.evalVector B e u))
+'Boundary.Projective.Orient.normalized_eq' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.analytic_vector : ∀ {k : ℕ} (B : Boundary.Projective.Orient.Basis k)
+  (e : Boundary.Positions k) (u : Boundary.Projective.Orient.Params k) (i : Boundary.Projective.Labels k),
+  AnalyticAt.{0, 0, 0} ℝ (fun x => Boundary.Projective.Orient.evalVector B e x i) u
+'Boundary.Projective.Orient.analytic_vector' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.analytic_normalized : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k}
+  (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) (e : Boundary.Positions k) {u : Boundary.Projective.Orient.Params k}
+  {i : Boundary.Projective.Labels k},
+  Ne.{1} (Boundary.Projective.Orient.evalVector B e u i) 0 →
+    AnalyticAt.{0, 0, 0} ℝ (Boundary.Projective.Orient.normalizedAt hB e i) u
+'Boundary.Projective.Orient.analytic_normalized' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.analytic_ratios : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k}
+  (e : Boundary.Positions k) {v : Boundary.Projective.Orient.Vec k},
+  Ne.{1} (Boundary.Projective.Orient.act B v (Boundary.Projective.Chart.pivot e)) 0 →
+    AnalyticAt.{0, 0, 0} ℝ (Boundary.Projective.Orient.ratios B e) v
+'Boundary.Projective.Orient.analytic_ratios' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.readBack_eq : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k}
+  (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) (e : Boundary.Positions k) {u : Boundary.Projective.Orient.Params k}
+  {i : Boundary.Projective.Labels k},
+  Ne.{1} (Boundary.Projective.Orient.evalVector B e u i) 0 →
+    Eq.{1} (Boundary.Projective.Orient.readBack B e (Boundary.Projective.Orient.normalizedAt hB e i u)) u
+'Boundary.Projective.Orient.readBack_eq' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.normalized_rank : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k}
+  (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) (e : Boundary.Positions k) {u : Boundary.Projective.Orient.Params k}
+  {i : Boundary.Projective.Labels k},
+  Ne.{1} (Boundary.Projective.Orient.evalVector B e u i) 0 →
+    Function.Injective.{1, 1} ⇑(fderiv.{0, 0, 0} ℝ (Boundary.Projective.Orient.normalizedAt hB e i) u)
+'Boundary.Projective.Orient.normalized_rank' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.immersion : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k}
+  (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) (e : Boundary.Positions k) (u : Boundary.Projective.Orient.Params k),
+  Boundary.Canonical.ImmersionAt (Boundary.Projective.Orient.parametrization hB e) u
+'Boundary.Projective.Orient.immersion' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.parameter_open : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k}
+  {e : Boundary.Positions k} {S : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels k))},
+  LE.le.{0} 1 k →
+    Ne.{1} (Matrix.det.{0, 0} B) 0 →
+      S ⊆ Boundary.Projective.Orient.domain B e →
+        Topology.IsOpenEmbedding.{0, 0} (Boundary.Projective.Orient.parameter B e)
+'Boundary.Projective.Orient.parameter_open' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.preferred_all : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k}
+  {e : Boundary.Positions k} {S : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels k))}
+  (hk : LE.le.{0} 1 k) (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) (hs : S ⊆ Boundary.Projective.Orient.domain B e)
+  (hS : Set.Nonempty.{0} (Boundary.Projective.Orient.Interior S)),
+  Eq.{1}
+    (PartialEquiv.source.{0, 0}
+      (PartialHomeomorph.toPartialEquiv.{0, 0}
+        (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} (Boundary.Projective.Orient.preferred hk hB hs hS))))
+    Set.univ.{0}
+'Boundary.Projective.Orient.preferred_all' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.preferred_inverse : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k}
+  {e : Boundary.Positions k} {S : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels k))}
+  (hk : LE.le.{0} 1 k) (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) (hs : S ⊆ Boundary.Projective.Orient.domain B e)
+  (hS : Set.Nonempty.{0} (Boundary.Projective.Orient.Interior S)) {u : Boundary.Projective.Orient.Params k},
+  Membership.mem.{0, 0}
+      (PartialEquiv.target.{0, 0}
+        (PartialHomeomorph.toPartialEquiv.{0, 0}
+          (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} (Boundary.Projective.Orient.preferred hk hB hs hS))))
+      u →
+    Eq.{1} (↑(↑(OpenPartialHomeomorph.symm.{0, 0} (Boundary.Projective.Orient.preferred hk hB hs hS)) u))
+      (Boundary.Projective.Orient.parametrization hB e u)
+'Boundary.Projective.Orient.preferred_inverse' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.preferred_immersive : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k}
+  {e : Boundary.Positions k} {S : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels k))}
+  (hk : LE.le.{0} 1 k) (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) (hs : S ⊆ Boundary.Projective.Orient.domain B e)
+  (hS : Set.Nonempty.{0} (Boundary.Projective.Orient.Interior S)) (u : Boundary.Projective.Orient.Params k),
+  Membership.mem.{0, 0}
+      (PartialEquiv.target.{0, 0}
+        (PartialHomeomorph.toPartialEquiv.{0, 0}
+          (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} (Boundary.Projective.Orient.preferred hk hB hs hS))))
+      u →
+    Boundary.Canonical.ImmersionAt
+      (fun v => ↑(↑(OpenPartialHomeomorph.symm.{0, 0} (Boundary.Projective.Orient.preferred hk hB hs hS)) v)) u
+'Boundary.Projective.Orient.preferred_immersive' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.orientation_sign : ∀ {k : ℕ} {B : Boundary.Projective.Orient.Basis k}
+  {e : Boundary.Positions k} {S : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels k))}
+  (hk : LE.le.{0} 1 k) (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) (hs : S ⊆ Boundary.Projective.Orient.domain B e)
+  (hS : Set.Nonempty.{0} (Boundary.Projective.Orient.Interior S)) (p x : ↑(Boundary.Projective.Orient.Interior S)),
+  Eq.{1} ((Boundary.Projective.Orient.orientation hk hB hs hS).chartSign p x) 1
+'Boundary.Projective.Orient.orientation_sign' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.tree_oriented : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ},
+  LE.le.{0} 1 k →
+    LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+      Boundary.Positive Z →
+        ∃ o,
+          ∀ (p x : ↑(Boundary.Projective.inside (Boundary.Projective.grass k) (Boundary.Projective.tree Z))),
+            Eq.{1} (o.chartSign p x) 1 ∧ Eq.{1} (o.reverse.chartSign p x) (-1)
+'Boundary.Projective.Orient.tree_oriented' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.Orient.every_oriented : ∀ (k n : ℕ),
+  LE.le.{0} 1 k →
+    ∀ (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n) (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ)
+      (hp :
+        ∀ (s : Fin (HAdd.hAdd.{0, 0, 0} k 4) → Fin n),
+          StrictMono.{0, 0} s → LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))),
+      have X := Set.range.{0, 1} Boundary.Projective.pluckerPoint;
+      have S :=
+        Set.image.{0, 0} Boundary.Projective.pluckerPoint (Set.range.{0, 1} (Boundary.Projective.project hn hp));
+      Boundary.Canonical.Geometry Bool.true (HMul.hMul.{0, 0, 0} 4 k) X S ∧
+        Nonempty.{1} (Boundary.Canonical.Oriented (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.inside X S))
+'Boundary.Projective.Orient.every_oriented' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Orient.fails_for_all_orientations : ∀ {U : Set.{0} (Boundary.Mat 10 8 ℝ)},
+  Boundary.RealZariskiOpen U →
+    Set.Nonempty.{0} U →
+      ∃ Z,
+        Membership.mem.{0, 0} U Z ∧
+          Boundary.Positive Z ∧
+            Boundary.Canonical.Geometry Bool.true 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) ∧
+              Nonempty.{1}
+                  (Boundary.Canonical.Oriented 16
+                    (Boundary.Projective.inside (Boundary.Projective.grass 4) (Boundary.Projective.tree Z))) ∧
+                ∀ (normal : Bool)
+                  (o :
+                    Boundary.Canonical.Oriented 16
+                      (Boundary.Projective.inside (Boundary.Projective.grass 4) (Boundary.Projective.tree Z)))
+                  (η : Boundary.Canonical.RationalForm 16 (Boundary.Projective.grass 4)),
+                  ¬Boundary.Canonical.IsCanonical normal 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) o
+                      η
+'Boundary.Projective.Orient.fails_for_all_orientations' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
