@@ -51,6 +51,7 @@ lake build Projection.Chain
 lake build Projection.Flag
 lake build Projection.AllSizes
 lake build Projection.Answer
+lake build Projection.SignedExample Projection.AnalyticPull
 lake env lean audit/Joint.lean
 lake env lean audit/Ordered.lean
 lake env lean audit/Continuous.lean
@@ -60,6 +61,9 @@ lake env lean audit/Flag.lean
 lake env lean audit/AllSizes.lean
 lake env lean audit/Form.lean
 lake env lean audit/Answer.lean
+lake env lean audit/Reversal.lean
+lake env lean audit/Point.lean
+lake env lean audit/Analytic.lean
 ```
 
 The topology and local-ring extensions have separate entry points. On the shared workstation follow [the unit resource instructions](../../ENTRY.md). No whole package build or replay is required to read the saved reports.

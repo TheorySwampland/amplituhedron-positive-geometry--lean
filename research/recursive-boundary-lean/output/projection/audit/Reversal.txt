@@ -1,0 +1,95 @@
+def Boundary.Canonical.TopForm.opposite : {ι : Type} →
+  {d : ℕ} → Boundary.Canonical.TopForm ι d → Boundary.Canonical.TopForm ι d :=
+fun {ι} {d} a => { pivot := a.pivot, numerator := fun I => Neg.neg.{0} (a.numerator I), denominator := a.denominator }
+def Boundary.Canonical.oppositeExpr : {ι : Type} →
+  {d : ℕ} →
+    [inst : Fintype.{0} ι] →
+      {X : Set.{0} (Boundary.Projective.CLine ι)} →
+        Boundary.Canonical.Expression d X → Boundary.Canonical.Expression d X :=
+fun {ι} {d} [Fintype.{0} ι] {X} a => Subtype.mk.{1} (↑a).opposite ⋯
+def Boundary.Canonical.opposite : {ι : Type} →
+  {d : ℕ} →
+    [inst : Fintype.{0} ι] →
+      {X : Set.{0} (Boundary.Projective.CLine ι)} →
+        Boundary.Canonical.RationalForm d X → Boundary.Canonical.RationalForm d X :=
+fun {ι} {d} [Fintype.{0} ι] {X} ω => Quotient.map.{1, 1} Boundary.Canonical.oppositeExpr ⋯ ω
+@Boundary.Canonical.TopForm.opposite_domain : ∀ {ι : Type} {d : ℕ} (a : Boundary.Canonical.TopForm ι d),
+  Eq.{1} a.opposite.domain a.domain
+'Boundary.Canonical.TopForm.opposite_domain' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.TopForm.opposite_opposite : ∀ {ι : Type} {d : ℕ} (a : Boundary.Canonical.TopForm ι d),
+  Eq.{1} a.opposite.opposite a
+'Boundary.Canonical.TopForm.opposite_opposite' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.TopForm.opposite_coefficient : ∀ {ι : Type} {d : ℕ} (a : Boundary.Canonical.TopForm ι d)
+  (x : Boundary.Projective.CLine ι) (I : Fin d → ι),
+  Eq.{1} (a.opposite.coefficient x I) (Neg.neg.{0} (a.coefficient x I))
+'Boundary.Canonical.TopForm.opposite_coefficient' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.TopForm.opposite_pull : ∀ {ι : Type} {d : ℕ} [inst : Fintype.{0} ι]
+  (a : Boundary.Canonical.TopForm ι d) (g : Boundary.Canonical.Parameter ℂ d → Boundary.Projective.CLine ι)
+  (u : Boundary.Canonical.Parameter ℂ d), Eq.{1} (a.opposite.pull g u) (Neg.neg.{0} (a.pull g u))
+'Boundary.Canonical.TopForm.opposite_pull' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.TopForm.Same.opposite : ∀ {ι : Type} {d : ℕ} [inst : Fintype.{0} ι]
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {a b : Boundary.Canonical.TopForm ι d},
+  a.Same b X → a.opposite.Same b.opposite X
+'Boundary.Canonical.TopForm.Same.opposite' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.opposite_form : ∀ {ι : Type} {d : ℕ} [inst : Fintype.{0} ι]
+  {X : Set.{0} (Boundary.Projective.CLine ι)} (a : Boundary.Canonical.Expression d X),
+  Eq.{1} (Boundary.Canonical.opposite (Boundary.Canonical.form a))
+    (Boundary.Canonical.form (Boundary.Canonical.oppositeExpr a))
+'Boundary.Canonical.opposite_form' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.opposite_twice : ∀ {ι : Type} {d : ℕ} [inst : Fintype.{0} ι]
+  {X : Set.{0} (Boundary.Projective.CLine ι)} (ω : Boundary.Canonical.RationalForm d X),
+  Eq.{1} (Boundary.Canonical.opposite (Boundary.Canonical.opposite ω)) ω
+'Boundary.Canonical.opposite_twice' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.TopForm.NonzeroOn.opposite : ∀ {ι : Type} {d : ℕ} [inst : Fintype.{0} ι]
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {a : Boundary.Canonical.TopForm ι d},
+  a.NonzeroOn X → a.opposite.NonzeroOn X
+'Boundary.Canonical.TopForm.NonzeroOn.opposite' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.RegularAt.opposite : ∀ {ι : Type} {d : ℕ} [inst : Fintype.{0} ι]
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {a : Boundary.Canonical.TopForm ι d} {p : Boundary.Projective.CLine ι},
+  Boundary.Canonical.RegularAt a X p → Boundary.Canonical.RegularAt a.opposite X p
+'Boundary.Canonical.RegularAt.opposite' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.NoOtherPoles.opposite : ∀ {ι : Type} {d : ℕ} [inst : Fintype.{0} ι]
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)}
+  {a : Boundary.Canonical.TopForm ι (HAdd.hAdd.{0, 0, 0} d 1)},
+  Boundary.Canonical.NoOtherPoles a X S → Boundary.Canonical.NoOtherPoles a.opposite X S
+'Boundary.Canonical.NoOtherPoles.opposite' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.SimpleAt.opposite : ∀ {ι : Type} {d : ℕ} [inst : Fintype.{0} ι]
+  {X Y : Set.{0} (Boundary.Projective.CLine ι)} {a : Boundary.Canonical.TopForm ι (HAdd.hAdd.{0, 0, 0} d 1)}
+  {b : Boundary.Canonical.TopForm ι d} {p : Boundary.Projective.CLine ι} {c : Boundary.Canonical.Adapted d X Y p},
+  Boundary.Canonical.SimpleAt a b c → Boundary.Canonical.SimpleAt a.opposite b.opposite c
+'Boundary.Canonical.SimpleAt.opposite' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Residue.opposite : ∀ {ι : Type} {d : ℕ} [inst : Fintype.{0} ι]
+  {X Y : Set.{0} (Boundary.Projective.CLine ι)} {a : Boundary.Canonical.TopForm ι (HAdd.hAdd.{0, 0, 0} d 1)}
+  {b : Boundary.Canonical.TopForm ι d},
+  Boundary.Canonical.Residue a b X Y → Boundary.Canonical.Residue a.opposite b.opposite X Y
+'Boundary.Canonical.Residue.opposite' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Oriented.reverse_reverse : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {M : Set.{0} (Boundary.Projective.RLine ι)} (o : Boundary.Canonical.Oriented d M), Eq.{1} o.reverse.reverse o
+'Boundary.Canonical.Oriented.reverse_reverse' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.SignedPoint.reverse : ∀ {ι : Type} [inst : Fintype.{0} ι]
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)}
+  {o : Boundary.Canonical.Oriented 0 (Boundary.Projective.inside X S)} {ω : Boundary.Canonical.RationalForm 0 X},
+  Boundary.Canonical.SignedPoint o ω → Boundary.Canonical.SignedPoint o.reverse (Boundary.Canonical.opposite ω)
+'Boundary.Canonical.SignedPoint.reverse' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Prescribed.reverse : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)}
+  {P : Boundary.Canonical.Level ι d},
+  (∀ (Y : Set.{0} (Boundary.Projective.CLine ι)) (T : Set.{0} (Boundary.Projective.RLine ι))
+      (b : Boundary.Canonical.Oriented d (Boundary.Projective.inside Y T)) (η : Boundary.Canonical.RationalForm d Y),
+      P Y T b η → P Y T b.reverse (Boundary.Canonical.opposite η)) →
+    ∀ {o : Boundary.Canonical.Oriented (HAdd.hAdd.{0, 0, 0} d 1) (Boundary.Projective.inside X S)}
+      {ω : Boundary.Canonical.RationalForm (HAdd.hAdd.{0, 0, 0} d 1) X},
+      Boundary.Canonical.Prescribed P o ω → Boundary.Canonical.Prescribed P o.reverse (Boundary.Canonical.opposite ω)
+'Boundary.Canonical.Prescribed.reverse' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.IsCanonical.reverse : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ} {normal : Bool}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)}
+  {o : Boundary.Canonical.Oriented d (Boundary.Projective.inside X S)} {ω : Boundary.Canonical.RationalForm d X},
+  Boundary.Canonical.IsCanonical normal d X S o ω →
+    Boundary.Canonical.IsCanonical normal d X S o.reverse (Boundary.Canonical.opposite ω)
+'Boundary.Canonical.IsCanonical.reverse' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.IsCanonical.reversed_iff : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ} {normal : Bool}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)}
+  {o : Boundary.Canonical.Oriented d (Boundary.Projective.inside X S)} {ω η : Boundary.Canonical.RationalForm d X},
+  Boundary.Canonical.IsCanonical normal d X S o ω →
+    (Boundary.Canonical.IsCanonical normal d X S o.reverse η ↔ Eq.{1} η (Boundary.Canonical.opposite ω))
+'Boundary.Canonical.IsCanonical.reversed_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

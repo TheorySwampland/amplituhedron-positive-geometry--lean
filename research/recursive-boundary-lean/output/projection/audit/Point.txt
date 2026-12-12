@@ -1,0 +1,150 @@
+def Boundary.Canonical.pointEquation : {ι K : Type} →
+  [inst : Field.{0} K] → (ι → K) → ι → ι → MvPolynomial.{0, 0} ι K :=
+fun {ι K} [Field.{0} K] v i j =>
+  HSub.hSub.{0, 0, 0} (MvPolynomial.X.{0, 0} j)
+    (HMul.hMul.{0, 0, 0} (MvPolynomial.C.{0, 0} (HDiv.hDiv.{0, 0, 0} (v j) (v i))) (MvPolynomial.X.{0, 0} i))
+def Boundary.Canonical.positiveLift : (M : Type) →
+  [inst : TopologicalSpace.{0} M] →
+    [inst_1 : ChartedSpace.{0, 0} (Boundary.Canonical.Parameter ℝ 0) M] →
+      TauCeti.Manifold.OrientationLift.{0, 0, 0, 0} (modelWithCornersSelf.{0, 0} ℝ (Boundary.Canonical.Parameter ℝ 0)) M
+        (Fin 0) :=
+fun M [TopologicalSpace.{0} M] [ChartedSpace.{0, 0} (Boundary.Canonical.Parameter ℝ 0) M] =>
+  TauCeti.Manifold.OrientationLift.mk.{0, 0, 0, 0} (Module.Basis.orientation.{0, 0, 0} (Pi.basisFun.{0, 0} ℝ (Fin 0)))
+    Boundary.Canonical.positiveLift._proof_3 (fun x x_1 => 1) ⋯ ⋯
+def Boundary.Canonical.orientPoint : {ι : Type} →
+  [inst : Fintype.{0} ι] →
+    (M : Set.{0} (Boundary.Projective.RLine ι)) → [Unique.{1} ↑M] → Boundary.Canonical.Oriented 0 M :=
+fun {ι} [Fintype.{0} ι] M [Unique.{1} ↑M] =>
+  let e := Homeomorph.homeomorphOfUnique.{0, 0} (↑M) (Boundary.Canonical.Parameter ℝ 0);
+  let charts := Topology.IsOpenEmbedding.singletonChartedSpace.{0, 0} ⋯;
+  { charts := charts, manifold := ⋯, embedded := ⋯, lift := Boundary.Canonical.positiveLift ↑M }
+def Boundary.Canonical.pointChart : {ι : Type} →
+  [inst : Fintype.{0} ι] →
+    (x : Boundary.Projective.CLine ι) → Boundary.Canonical.HolChart 0 (Singleton.singleton.{0, 0} x) :=
+fun {ι} [Fintype.{0} ι] x =>
+  {
+    chart :=
+      Homeomorph.toOpenPartialHomeomorph.{0, 0}
+        (Homeomorph.homeomorphOfUnique.{0, 0} (↑(Singleton.singleton.{0, 0} x)) (Boundary.Canonical.Parameter ℂ 0)),
+    pivot := Exists.choose.{1} ⋯, in_chart := ⋯, analytic := ⋯, immersion := ⋯ }
+def Boundary.Canonical.constantForm : {ι : Type} → ι → ℂ → Boundary.Canonical.TopForm ι 0 :=
+fun {ι} i a => { pivot := i, numerator := fun x => MvPolynomial.C.{0, 0} a, denominator := 1 }
+def Boundary.Canonical.pointExpression : {ι : Type} →
+  [inst : Fintype.{0} ι] →
+    (p : Boundary.Projective.RLine ι) →
+      ℂ → Boundary.Canonical.Expression 0 (Singleton.singleton.{0, 0} (Boundary.Projective.inclusion p)) :=
+fun {ι} [Fintype.{0} ι] p a => Subtype.mk.{1} (Boundary.Canonical.constantForm (Exists.choose.{1} ⋯) a) ⋯
+@Boundary.Canonical.pointEquation_homogeneous : ∀ {ι K : Type} [inst : Field.{0} K] (v : ι → K) (i j : ι),
+  MvPolynomial.IsHomogeneous.{0, 0} (Boundary.Canonical.pointEquation v i j) 1
+'Boundary.Canonical.pointEquation_homogeneous' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.pointEquation_iff : ∀ {ι K : Type} [inst : Field.{0} K] {v : ι → K} (hv : Ne.{1} v 0) {i : ι},
+  Ne.{1} (v i) 0 →
+    ∀ {x : ι → K} (hx : Ne.{1} x 0),
+      Eq.{1} (Projectivization.mk.{0, 0} K x hx) (Projectivization.mk.{0, 0} K v hv) ↔
+        ∀ (j : ι), Eq.{1} ((MvPolynomial.eval.{0, 0} x) (Boundary.Canonical.pointEquation v i j)) 0
+'Boundary.Canonical.pointEquation_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.real_point : ∀ {ι : Type} (p : Boundary.Projective.RLine ι),
+  Eq.{1} (Boundary.Projective.real (Singleton.singleton.{0, 0} (Boundary.Projective.inclusion p)))
+    (Singleton.singleton.{0, 0} p)
+'Boundary.Canonical.real_point' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.point_inside : ∀ {ι : Type} (p : Boundary.Projective.RLine ι),
+  Eq.{1}
+    (Boundary.Projective.inside (Singleton.singleton.{0, 0} (Boundary.Projective.inclusion p))
+      (Singleton.singleton.{0, 0} p))
+    (Singleton.singleton.{0, 0} p)
+'Boundary.Canonical.point_inside' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.point_regularize : ∀ {ι : Type} (p : Boundary.Projective.RLine ι),
+  Eq.{1}
+    (Boundary.Projective.regularize (Singleton.singleton.{0, 0} (Boundary.Projective.inclusion p))
+      (Singleton.singleton.{0, 0} p))
+    (Singleton.singleton.{0, 0} p)
+'Boundary.Canonical.point_regularize' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.point_ring : ∀ {ι : Type} (v : ι → ℂ),
+  Nonempty.{1}
+    (RingEquiv.{0, 0}
+      (HasQuotient.Quotient.{0, 0} (MvPolynomial.{0, 0} ι ℂ)
+        (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ (Singleton.singleton.{0, 0} v)))
+      ℂ)
+'Boundary.Canonical.point_ring' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.normal_point : ∀ {ι : Type} (x : Boundary.Projective.CLine ι),
+  Boundary.Canonical.Normal (Singleton.singleton.{0, 0} x)
+'Boundary.Canonical.normal_point' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.closed_of_real_equations : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)},
+  Boundary.Projective.definedOverReal X → IsClosed.{0} X
+'Boundary.Canonical.closed_of_real_equations' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.dimension_point : ∀ {ι : Type} (x : Boundary.Projective.CLine ι),
+  Eq.{1} (topologicalKrullDim.{0} ↑(Singleton.singleton.{0, 0} x)) 0
+'Boundary.Canonical.dimension_point' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.point_defined : ∀ {ι : Type} [Fintype.{0} ι] (p : Boundary.Projective.RLine ι),
+  Boundary.Projective.definedOverReal (Singleton.singleton.{0, 0} (Boundary.Projective.inclusion p))
+'Boundary.Canonical.point_defined' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.point_signs : ∀ {ι : Type} [Fintype.{0} ι] (p : Boundary.Projective.RLine ι),
+  Boundary.Projective.signs (Singleton.singleton.{0, 0} p)
+'Boundary.Canonical.point_signs' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.point_geometry : ∀ {ι : Type} [Fintype.{0} ι] (normal : Bool) (p : Boundary.Projective.RLine ι),
+  Boundary.Canonical.Geometry normal 0 (Singleton.singleton.{0, 0} (Boundary.Projective.inclusion p))
+    (Singleton.singleton.{0, 0} p)
+'Boundary.Canonical.point_geometry' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.immersion_zero : ∀ {ι : Type} [inst : Fintype.{0} ι]
+  (g : Boundary.Canonical.Parameter ℝ 0 → Boundary.Projective.RLine ι) (a : Boundary.Canonical.Parameter ℝ 0),
+  Boundary.Canonical.ImmersionAt g a
+'Boundary.Canonical.immersion_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.orientPoint_positive : ∀ {ι : Type} [inst : Fintype.{0} ι]
+  (M : Set.{0} (Boundary.Projective.RLine ι)) [inst_1 : Unique.{1} ↑M] (x : ↑M),
+  Eq.{1} (Boundary.Canonical.pointSign (Boundary.Canonical.orientPoint M) x) 1
+'Boundary.Canonical.orientPoint_positive' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.orientPoint_negative : ∀ {ι : Type} [inst : Fintype.{0} ι]
+  (M : Set.{0} (Boundary.Projective.RLine ι)) [inst_1 : Unique.{1} ↑M] (x : ↑M),
+  Eq.{1} (Boundary.Canonical.pointSign (Boundary.Canonical.orientPoint M).reverse x) (-1)
+'Boundary.Canonical.orientPoint_negative' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.smooth_point : ∀ {ι : Type} [inst : Fintype.{0} ι] (x : Boundary.Projective.CLine ι),
+  Boundary.Canonical.Smooth 0 (Singleton.singleton.{0, 0} x) x
+'Boundary.Canonical.smooth_point' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.constant_pull : ∀ {ι : Type} [inst : Fintype.{0} ι] (i : ι) (a : ℂ)
+  (g : Boundary.Canonical.Parameter ℂ 0 → Boundary.Projective.CLine ι) (u : Boundary.Canonical.Parameter ℂ 0),
+  Eq.{1} ((Boundary.Canonical.constantForm i a).pull g u) a
+'Boundary.Canonical.constant_pull' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.constant_rational : ∀ {ι : Type} [inst : Fintype.{0} ι] (p : Boundary.Projective.RLine ι) (a : ℂ)
+  {i : ι},
+  Membership.mem.{0, 0} (Projectivization.affineOpen.{0, 0} i) (Boundary.Projective.inclusion p) →
+    (Boundary.Canonical.constantForm i a).RationalOn (Singleton.singleton.{0, 0} (Boundary.Projective.inclusion p))
+'Boundary.Canonical.constant_rational' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.pointExpression_domain : ∀ {ι : Type} [inst : Fintype.{0} ι] (p : Boundary.Projective.RLine ι)
+  (a : ℂ), Membership.mem.{0, 0} (↑(Boundary.Canonical.pointExpression p a)).domain (Boundary.Projective.inclusion p)
+'Boundary.Canonical.pointExpression_domain' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.pointExpression_pull : ∀ {ι : Type} [inst : Fintype.{0} ι] (p : Boundary.Projective.RLine ι) (a : ℂ)
+  (g : Boundary.Canonical.Parameter ℂ 0 → Boundary.Projective.CLine ι) (u : Boundary.Canonical.Parameter ℂ 0),
+  Eq.{1} ((↑(Boundary.Canonical.pointExpression p a)).pull g u) a
+'Boundary.Canonical.pointExpression_pull' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.pointForm_injective : ∀ {ι : Type} [inst : Fintype.{0} ι] (p : Boundary.Projective.RLine ι),
+  Function.Injective.{1, 1} fun a => Boundary.Canonical.form (Boundary.Canonical.pointExpression p a)
+'Boundary.Canonical.pointForm_injective' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.point_canonical : ∀ {ι : Type} [inst : Fintype.{0} ι] (normal : Bool)
+  (p : Boundary.Projective.RLine ι)
+  (o :
+    Boundary.Canonical.Oriented 0
+      (Boundary.Projective.inside (Singleton.singleton.{0, 0} (Boundary.Projective.inclusion p))
+        (Singleton.singleton.{0, 0} p)))
+  (x :
+    ↑(Boundary.Projective.inside (Singleton.singleton.{0, 0} (Boundary.Projective.inclusion p))
+        (Singleton.singleton.{0, 0} p))),
+  Boundary.Canonical.IsCanonical normal 0 (Singleton.singleton.{0, 0} (Boundary.Projective.inclusion p))
+    (Singleton.singleton.{0, 0} p) o
+    (Boundary.Canonical.form (Boundary.Canonical.pointExpression p (Boundary.Canonical.pointSign o x)))
+'Boundary.Canonical.point_canonical' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.both_point_orientations : ∀ {ι : Type} [inst : Fintype.{0} ι] (normal : Bool)
+  (p : Boundary.Projective.RLine ι),
+  ∃ o,
+    Boundary.Canonical.IsCanonical normal 0 (Singleton.singleton.{0, 0} (Boundary.Projective.inclusion p))
+        (Singleton.singleton.{0, 0} p) o (Boundary.Canonical.form (Boundary.Canonical.pointExpression p 1)) ∧
+      Boundary.Canonical.IsCanonical normal 0 (Singleton.singleton.{0, 0} (Boundary.Projective.inclusion p))
+          (Singleton.singleton.{0, 0} p) o.reverse
+          (Boundary.Canonical.form (Boundary.Canonical.pointExpression p (-1))) ∧
+        Ne.{1} (Boundary.Canonical.form (Boundary.Canonical.pointExpression p 1))
+          (Boundary.Canonical.form (Boundary.Canonical.pointExpression p (-1)))
+'Boundary.Canonical.both_point_orientations' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.positive_point : ∀ {ι : Type} [inst : Fintype.{0} ι] (normal : Bool)
+  (p : Boundary.Projective.RLine ι),
+  Boundary.Canonical.PositiveGeometry normal 0 (Singleton.singleton.{0, 0} (Boundary.Projective.inclusion p))
+    (Singleton.singleton.{0, 0} p)
+'Boundary.Canonical.positive_point' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

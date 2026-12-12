@@ -27,3 +27,7 @@ The [complex charts](Projection/Coordinate.lean) use ordinary analytic topology 
 ## Review boundary
 
 The coordinate interpretation and its equivalence to external conventions remain for mathematical review. In particular, there is no Lean equivalence theorem with a scheme-theoretic smooth locus, the exterior power of Kähler differentials of a function field or an intrinsic residue map. The real dimension requirement is implemented by a dense manifold interior of the stated dimension in a closed semialgebraic set. A separate general theory of semialgebraic dimension is not assumed or proved here. The [forgetful implication](audit/Answer.txt#L226-L229) is proved internally. The entire negative argument passes through the [weaker atlas-only result](audit/AllSizes.txt#L440-L455). Definitions changing the interior or replacing a component by its normalization require a separate comparison.
+
+## Consistency checks
+
+[Orientation reversal](audit/Reversal.txt#L84-L95) takes the rational form to its negative throughout the recursion, including the uniqueness clause. [Every real projective point](audit/Point.txt#L136-L150) supports both orientations with distinct classes of the two constant forms. This holds with normality imposed. [Analytic pullback](audit/Analytic.txt) proves holomorphicity on the usable domain even when the expression and the parametrization use different pivots. It also verifies the Jacobian formula for a differentiable change of parameters and excludes genuine simple poles from that domain.

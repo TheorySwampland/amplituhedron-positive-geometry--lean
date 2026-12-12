@@ -1,0 +1,77 @@
+@Boundary.Canonical.HolChart.analytic_coordinate : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {u : Boundary.Canonical.Parameter ℂ d}
+  (c : Boundary.Canonical.HolChart d X),
+  Membership.mem.{0, 0}
+      (PartialEquiv.target.{0, 0}
+        (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+      u →
+    ∀ {i : ι},
+      Membership.mem.{0, 0} (Projectivization.affineOpen.{0, 0} i) (c.point u) →
+        ∀ (j : ι), AnalyticAt.{0, 0, 0} ℂ (fun v => Boundary.Canonical.affine i (c.point v) j) u
+'Boundary.Canonical.HolChart.analytic_coordinate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.HolChart.analytic_affine : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {u : Boundary.Canonical.Parameter ℂ d}
+  (c : Boundary.Canonical.HolChart d X),
+  Membership.mem.{0, 0}
+      (PartialEquiv.target.{0, 0}
+        (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+      u →
+    ∀ {i : ι},
+      Membership.mem.{0, 0} (Projectivization.affineOpen.{0, 0} i) (c.point u) →
+        AnalyticAt.{0, 0, 0} ℂ (Function.comp.{1, 1, 1} (Boundary.Canonical.affine i) c.point) u
+'Boundary.Canonical.HolChart.analytic_affine' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.TopForm.analytic_selected : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {u : Boundary.Canonical.Parameter ℂ d}
+  (a : Boundary.Canonical.TopForm ι d) (c : Boundary.Canonical.HolChart d X),
+  Membership.mem.{0, 0}
+      (PartialEquiv.target.{0, 0}
+        (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+      u →
+    Membership.mem.{0, 0} a.domain (c.point u) → ∀ (I : Fin d → ι), AnalyticAt.{0, 0, 0} ℂ (a.selected c.point I) u
+'Boundary.Canonical.TopForm.analytic_selected' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.TopForm.analytic_coefficient : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {u : Boundary.Canonical.Parameter ℂ d}
+  (a : Boundary.Canonical.TopForm ι d) (c : Boundary.Canonical.HolChart d X),
+  Membership.mem.{0, 0}
+      (PartialEquiv.target.{0, 0}
+        (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+      u →
+    Membership.mem.{0, 0} a.domain (c.point u) →
+      ∀ (I : Fin d → ι), AnalyticAt.{0, 0, 0} ℂ (fun v => a.coefficient (c.point v) I) u
+'Boundary.Canonical.TopForm.analytic_coefficient' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.analytic_jacobian : ∀ {d : ℕ} {u : Boundary.Canonical.Parameter ℂ d}
+  {f : Boundary.Canonical.Parameter ℂ d → Boundary.Canonical.Parameter ℂ d},
+  AnalyticAt.{0, 0, 0} ℂ f u →
+    AnalyticAt.{0, 0, 0} ℂ (fun v => ContinuousLinearMap.det.{0, 0} (fderiv.{0, 0, 0} ℂ f v)) u
+'Boundary.Canonical.analytic_jacobian' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.TopForm.analytic_pull : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {u : Boundary.Canonical.Parameter ℂ d}
+  (a : Boundary.Canonical.TopForm ι d) (c : Boundary.Canonical.HolChart d X),
+  Membership.mem.{0, 0}
+      (PartialEquiv.target.{0, 0}
+        (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+      u →
+    Membership.mem.{0, 0} a.domain (c.point u) → AnalyticAt.{0, 0, 0} ℂ (a.pull c.point) u
+'Boundary.Canonical.TopForm.analytic_pull' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.TopForm.regular : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {a : Boundary.Canonical.TopForm ι d} {p : Boundary.Projective.CLine ι},
+  Membership.mem.{0, 0} a.domain p → Boundary.Canonical.RegularAt a X p
+'Boundary.Canonical.TopForm.regular' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.TopForm.pull_change : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {u : Boundary.Canonical.Parameter ℂ d}
+  (a : Boundary.Canonical.TopForm ι d) (c : Boundary.Canonical.HolChart d X)
+  {f : Boundary.Canonical.Parameter ℂ d → Boundary.Canonical.Parameter ℂ d},
+  DifferentiableAt.{0, 0, 0} ℂ f u →
+    Membership.mem.{0, 0}
+        (PartialEquiv.target.{0, 0}
+          (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+        (f u) →
+      Membership.mem.{0, 0} a.domain (c.point (f u)) →
+        Eq.{1} (a.pull (Function.comp.{1, 1, 1} c.point f) u)
+          (HMul.hMul.{0, 0, 0} (a.pull c.point (f u)) (ContinuousLinearMap.det.{0, 0} (fderiv.{0, 0, 0} ℂ f u)))
+'Boundary.Canonical.TopForm.pull_change' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.SimpleAt.outside_domain : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {X Y : Set.{0} (Boundary.Projective.CLine ι)} {p : Boundary.Projective.CLine ι}
+  {a : Boundary.Canonical.TopForm ι (HAdd.hAdd.{0, 0, 0} d 1)} {b : Boundary.Canonical.TopForm ι d}
+  {c : Boundary.Canonical.Adapted d X Y p}, Boundary.Canonical.SimpleAt a b c → a.RationalOn X → p ∉ a.domain
+'Boundary.Canonical.SimpleAt.outside_domain' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

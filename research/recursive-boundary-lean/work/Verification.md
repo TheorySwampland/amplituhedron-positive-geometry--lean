@@ -138,3 +138,7 @@
 * [Form](../output/projection/audit/Form.txt) 689 行，28 项。`face_last` 只列 `propext`，其余 27 项只列标准三个公理。前 514 行包含实际导入的 Tau Ceti 定向结构、光滑及解析图、诱导定向、商形式、正则性和留数的定义。
 * [Answer](../output/projection/audit/Answer.txt) 375 行，24 项均只用标准三个公理。第 85–176 行列出区域和 P2 约束，第 186–202 行用定义归约核查零维和后继式，第 213–281 行给出每个真实除子上的递归、遗忘蕴涵、唯一性、一般点极点和定向末端值。第 315–375 行是两种正规性约定和原始全部尺寸量词的结论。
 * 已在同一固定版本的公开缓存恢复另十个 Tau Ceti 模块，共 3,055 行。五个分段以 `--no-build` 运行，每次两项，均为 `Fetched`。现在[上游核查表](../output/projection/audit/Upstream.tsv)共 186 项、44,927 行，含定向。已比较输入散列、归档和输出及来源。无本机大型重编或外部重放。
+
+## 方向反转与点例
+
+07:23、07:27、07:29 UTC，按补充工程逐项方式核验 [Reversal](../output/projection/audit/Reversal.txt) 95 行 17 项、[Point](../output/projection/audit/Point.txt) 150 行 24 项、[Analytic](../output/projection/audit/Analytic.txt) 77 行 9 项。三次均退出 0，无诊断。每项完整名称依次匹配，传递公理均为标准三个。
