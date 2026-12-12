@@ -1,0 +1,124 @@
+@[reducible] def Boundary.Normal.CoordinateRing : {ι : Type} → Boundary.Affine.Variety ι → Type :=
+fun {ι} P => HasQuotient.Quotient.{0, 0} (Boundary.Affine.Poly ι) (PrimeSpectrum.asIdeal.{0} P)
+def Boundary.Normal.atRealPoint : {ι : Type} →
+  {P : Boundary.Affine.Variety ι} →
+    {p : Boundary.Affine.Point ι} →
+      Membership.mem.{0, 0} (Boundary.Affine.realLocus P) p → RingHom.{0, 0} (Boundary.Normal.CoordinateRing P) ℂ :=
+fun {ι} {P} {p} hp =>
+  Ideal.Quotient.lift.{0, 0} (PrimeSpectrum.asIdeal.{0} P) (MvPolynomial.eval.{0, 0} (Boundary.Affine.cx p)) ⋯
+@[reducible] def Boundary.Normal.LocalRingAt : {ι : Type} →
+  {P : Boundary.Affine.Variety ι} →
+    {p : Boundary.Affine.Point ι} → Membership.mem.{0, 0} (Boundary.Affine.realLocus P) p → Type :=
+fun {ι} {P} {p} hp => Localization.AtPrime.{0} (RingHom.ker.{0, 0, 0} (Boundary.Normal.atRealPoint hp))
+def Boundary.Normal.NonNormalAt : Boundary.Affine.Variety Boundary.Idx → Boundary.Coord → Prop :=
+fun P p =>
+  ∃ (hp : Membership.mem.{0, 0} (Boundary.Affine.realLocus P) p),
+    ¬IsIntegrallyClosed.{0} (Boundary.Normal.LocalRingAt hp)
+structure Boundary.ABL.ChartTrace (B : Boundary.Mat 8 8 ℝ) (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) (n : ℕ)
+  (X : Boundary.Pivot.Plucker.Cone) (S : Set.{0} Boundary.Pivot.Plane) (P : Boundary.Affine.Variety Boundary.Idx)
+  (T : Set.{0} Boundary.Coord) : Prop
+number of parameters: 7
+fields:
+  Boundary.ABL.ChartTrace.geometry : ∃ V,
+      Boundary.Pivot.Plucker.Restriction B hB n V P ∧ Eq.{1} X (Boundary.Pivot.Plucker.moveCone ⋯ V)
+  Boundary.ABL.ChartTrace.trace : Eq.{1} (Set.preimage.{0, 0} (Boundary.Pivot.graphPoint B hB) S) T
+  Boundary.ABL.ChartTrace.contained : T ⊆ Boundary.Affine.realLocus P
+constructor:
+  Boundary.ABL.ChartTrace.mk {B : Boundary.Mat 8 8 ℝ} {hB : Ne.{1} (Matrix.det.{0, 0} B) 0} {n : ℕ}
+    {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane} {P : Boundary.Affine.Variety Boundary.Idx}
+    {T : Set.{0} Boundary.Coord}
+    (geometry : ∃ V, Boundary.Pivot.Plucker.Restriction B hB n V P ∧ Eq.{1} X (Boundary.Pivot.Plucker.moveCone ⋯ V))
+    (trace : Eq.{1} (Set.preimage.{0, 0} (Boundary.Pivot.graphPoint B hB) S) T)
+    (contained : T ⊆ Boundary.Affine.realLocus P) : Boundary.ABL.ChartTrace B hB n X S P T
+structure Boundary.ABL.Obstruction (X : Boundary.Pivot.Plucker.Cone) (S : Set.{0} Boundary.Pivot.Plane)
+  (Y : Boundary.Pivot.Plucker.Cone) (T : Set.{0} Boundary.Pivot.Plane) : Prop
+number of parameters: 4
+fields:
+  Boundary.ABL.Obstruction.reached : ∃ p,
+      Membership.mem.{0, 0} (Boundary.ABL.boundarySet X S) p ∧
+        Membership.mem.{0, 0} (Boundary.ABL.inside (Boundary.ABL.real Y) T) p ∧
+          Membership.mem.{0, 0} (closure.{0} (Boundary.ABL.inside (Boundary.ABL.real X) S)) p ∧
+            Membership.mem.{0, 0} (closure.{0} (SDiff.sdiff.{0} (Boundary.ABL.real X) S)) p
+  Boundary.ABL.Obstruction.eight : Boundary.ABL.Patch (Boundary.ABL.inside (Boundary.ABL.real Y) T) 8
+  Boundary.ABL.Obstruction.twelve : Boundary.ABL.Patch (Boundary.ABL.inside (Boundary.ABL.real Y) T) 12
+  Boundary.ABL.Obstruction.no_atlas : ¬Nonempty.{1}
+        (ChartedSpace.{0, 0} (EuclideanSpace.{0, 0} ℝ (Fin 12)) ↑(Boundary.ABL.inside (Boundary.ABL.real Y) T))
+constructor:
+  Boundary.ABL.Obstruction.mk {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane}
+    {Y : Boundary.Pivot.Plucker.Cone} {T : Set.{0} Boundary.Pivot.Plane}
+    (reached :
+      ∃ p,
+        Membership.mem.{0, 0} (Boundary.ABL.boundarySet X S) p ∧
+          Membership.mem.{0, 0} (Boundary.ABL.inside (Boundary.ABL.real Y) T) p ∧
+            Membership.mem.{0, 0} (closure.{0} (Boundary.ABL.inside (Boundary.ABL.real X) S)) p ∧
+              Membership.mem.{0, 0} (closure.{0} (SDiff.sdiff.{0} (Boundary.ABL.real X) S)) p)
+    (eight : Boundary.ABL.Patch (Boundary.ABL.inside (Boundary.ABL.real Y) T) 8)
+    (twelve : Boundary.ABL.Patch (Boundary.ABL.inside (Boundary.ABL.real Y) T) 12)
+    (no_atlas :
+      ¬Nonempty.{1}
+          (ChartedSpace.{0, 0} (EuclideanSpace.{0, 0} ℝ (Fin 12)) ↑(Boundary.ABL.inside (Boundary.ABL.real Y) T))) :
+    Boundary.ABL.Obstruction X S Y T
+def Boundary.ABL.BadLocalRing : Boundary.Pivot.Plucker.Cone → Set.{0} Boundary.Pivot.Plane → Prop :=
+fun Y T =>
+  ∃ B,
+    ∃ (hB : Ne.{1} (Matrix.det.{0, 0} B) 0),
+      ∃ P D,
+        Boundary.ABL.ChartTrace B hB 12 Y T P D ∧
+          Membership.mem.{0, 0} (Boundary.ABL.inside (Boundary.ABL.real Y) T)
+              (Boundary.Pivot.graphPoint B hB Boundary.referencePoint) ∧
+            Boundary.Normal.NonNormalAt P Boundary.referencePoint
+def Boundary.ABL.JointFailure : Boundary.Data → Prop :=
+fun Z =>
+  ∃ X₁ S₁ X₂ S₂ X₃ S₃ X₄ S₄,
+    Boundary.ABL.Step 15 Boundary.Pivot.Plucker.grass (Boundary.ABL.tree Z) X₁ S₁ ∧
+      Boundary.ABL.Step 14 X₁ S₁ X₂ S₂ ∧
+        Boundary.ABL.Step 13 X₂ S₂ X₃ S₃ ∧
+          Boundary.ABL.Step 12 X₃ S₃ X₄ S₄ ∧ Boundary.ABL.Obstruction X₃ S₃ X₄ S₄ ∧ Boundary.ABL.BadLocalRing X₄ S₄
+@Boundary.Normal.maximal_atRealPoint : ∀ {ι : Type} {P : Boundary.Affine.Variety ι} {p : Boundary.Affine.Point ι}
+  (hp : Membership.mem.{0, 0} (Boundary.Affine.realLocus P) p),
+  Ideal.IsMaximal.{0} (RingHom.ker.{0, 0, 0} (Boundary.Normal.atRealPoint hp))
+'Boundary.Normal.maximal_atRealPoint' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Normal.fourth_non_normal : ∀ {Z : Boundary.Data} (hZ : Boundary.Positive Z),
+  Boundary.OpenData Z Boundary.Reach.graph₀ →
+    (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} (Boundary.Reach.graphOf Boundary.Reach.D₁), Boundary.ClosedData Z g) →
+      Boundary.Normal.NonNormalAt ((Boundary.Pivot.physicalWindow hZ).face Boundary.FourStep.walls)
+        Boundary.referencePoint
+'Boundary.Normal.fourth_non_normal' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.joint_of_selection : ∀ {Z : Boundary.Data} {B : Boundary.Mat 8 8 ℝ} {hB : Ne.{1} (Matrix.det.{0, 0} B) 0}
+  {W : Boundary.Window Boundary.Idx} {R : Set.{0} Boundary.Coord},
+  Boundary.ABL.ChartTrace B hB 16 Boundary.Pivot.Plucker.grass (Boundary.ABL.tree Z) (Boundary.ambient Boundary.Idx) R →
+    Boundary.FourStep.Selected W R →
+      Membership.mem.{0, 0} (Boundary.Affine.boundary (W.face Boundary.FourStep.third) (Boundary.FourStep.S₃ W R))
+          Boundary.referencePoint →
+        Membership.mem.{0, 0}
+            (Boundary.Affine.ri.{0} (Boundary.Affine.realLocus (W.face Boundary.FourStep.walls))
+              (Boundary.FourStep.S₄ W R))
+            Boundary.referencePoint →
+          Boundary.Pivot.HasPatch
+              (Boundary.Affine.ri.{0} (Boundary.Affine.realLocus (W.face Boundary.FourStep.walls))
+                (Boundary.FourStep.S₄ W R))
+              8 →
+            Boundary.Pivot.HasPatch
+                (Boundary.Affine.ri.{0} (Boundary.Affine.realLocus (W.face Boundary.FourStep.walls))
+                  (Boundary.FourStep.S₄ W R))
+                12 →
+              ¬Nonempty.{1}
+                    (ChartedSpace.{0, 0} (Fin 12 → ℝ)
+                      ↑(Boundary.Affine.ri.{0} (Boundary.Affine.realLocus (W.face Boundary.FourStep.walls))
+                          (Boundary.FourStep.S₄ W R))) →
+                Boundary.Normal.NonNormalAt (W.face Boundary.FourStep.walls) Boundary.referencePoint →
+                  Boundary.ABL.JointFailure Z
+'Boundary.ABL.joint_of_selection' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.joint_of_data : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z →
+    (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} Boundary.Reach.graph₀, Boundary.OpenData Z g) →
+      (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} (Boundary.Reach.graphOf Boundary.Reach.D₁), Boundary.ClosedData Z g) →
+        Boundary.ABL.JointFailure Z
+'Boundary.ABL.joint_of_data' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.joint_near : ∀ᶠ (Z : Boundary.Data) in nhds.{0} Boundary.sample,
+  Boundary.Positive Z ∧ Boundary.ABL.JointFailure Z
+'Boundary.ABL.joint_near' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.joint_in_every_open : ∀ {U : Set.{0} Boundary.Data},
+  Boundary.RealZariskiOpen U →
+    Set.Nonempty.{0} U → ∃ Z, Membership.mem.{0, 0} U Z ∧ Boundary.Positive Z ∧ Boundary.ABL.JointFailure Z
+'Boundary.ABL.joint_in_every_open' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

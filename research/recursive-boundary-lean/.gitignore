@@ -9,3 +9,5 @@
 .DS_Store
 /draft/**/*.log
 /draft/**/*.trace
+
+/output/projection/.lake/

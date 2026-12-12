@@ -1,0 +1,17 @@
+name = "four_boundary"
+version = "0.1.0"
+defaultTargets = ["Projection"]
+allowNonModules = true
+
+[[require]]
+name = "recursive_boundary"
+path = "../lean"
+
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti.git"
+rev = "e0e414ce57522ba17560057ad0d7f2edab91bf0c"
+
+[[lean_lib]]
+name = "Projection"
+leanOptions.autoImplicit = false

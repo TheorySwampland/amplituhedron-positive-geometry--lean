@@ -96,3 +96,15 @@
 ## 全体源平面
 
 05:59 UTC，`../../work/check lake env lean audit/TotalImage.lean` 返回 0。[输出](../output/lean/audit/TotalImage.txt) 138 行，17 项公理清单全部匹配，仅三个标准公理。拓展、一般保秩和映射主体通过 Lake 增量构建。最后的单模块 `TotalImage` 直接调用 `../../work/check lake env lean -DautoImplicit=false -o .lake/build/lib/lean/Boundary/TotalImage.olean Boundary/TotalImage.lean` 编译，通过后由审计进程导入。这样可以避免再读一批早期 Lake 追踪文件中重复记录的导入风格警告。没有对已编译文件或追踪文件作手工修改。
+
+## 不假设任一父区通过的四步
+
+工作目录仍为 `output/lean`。独立 [projection](../output/projection/) 工程的 `lake -d ../projection env` 使用现有 Mathlib 与本单元缓存中的 Tau Ceti。为避免早期 Lake 追踪文件重复输出数百 MB 的导入风格提示，逐个模块直接运行该环境中的 `lean -DautoImplicit=false -R <包根> -o <包根>/.lake/build/lib/lean/Projection/<模块>.olean <包根>/Projection/<模块>.lean`。只向审计进程导入已编过的模块。每次由 [check](check) 进入低优先级单队列，未重建大库，未在一个命令里打包多轮验收。以下查询统一为 `lake -d ../projection env lean -R <包根> <包根>/audit/<名称>.lean`。每条均返回 0，无错误和警告，按声明名逐项比对，只出现 `propext`、`Classical.choice` 与 `Quot.sound`。
+
+| 时间 UTC | 记录 | 项数 | 核验范围 |
+| --- | --- | ---: | --- |
+| 06:15 | [Image](../output/projection/audit/Image.txt) 158 行 | 19 | 实数消元实例、闭包、有限符号、所有非负源的精确公式及四个实际仿射分量。 |
+| 06:15 | [Four](../output/projection/audit/Four.txt) 279 行 | 23 | 固定母簇上的全部四个子对，第三层实际内外逼近、同一第四内点集的两种维数及最小流形要求的否证。 |
+| 06:16 | [Joint](../output/projection/audit/Joint.txt) 124 行 | 6 | **同一条链**第四个分量的实内点障碍及特定实点处的复局部环不整闭。 |
+
+[Four 第 60–124 行](../output/projection/audit/Four.txt#L60-L124)可直接复核 `Step`、`Obstruction`、`FourCuts`、`HasFlag` 和 `ManifoldAtFour`。后者仅要求每条按 A.1 取出的四步链在终点容许与复维数一致的欧氏图册。它不含有限符号、初始闭性、原题先前各层成立、正规性或微分形式的假设。第 243–244 行的 `positive_flag` 覆盖每个正矩阵。第 250–262 行的双开片障碍只覆盖一个欧氏开族及其与每个非空实 Zariski 开集的交。第 263–279 行从完整区域必要递归推出该单一图册条件，形式化其否定，并精确展示从外部完整谓词传递所需的前提。

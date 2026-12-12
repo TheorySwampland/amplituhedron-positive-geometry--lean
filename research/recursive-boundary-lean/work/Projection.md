@@ -17,3 +17,16 @@ A.1 与 P1 的否证只需要假设正几何成立时，父对有半代数描述
 [源像草稿](../draft/semialgebraic/Image.lean)使用图坐标 $x$ 和四十个源标架条目 $u$。以 $C$ 表示源标架，$P,F$ 为 $CM$ 的两块。约束为全部有序四阶子式非负，至少一个严格正，$\det P\ne0$，以及 $Px=F$。后两项合起来恰是目标行空间在图中的坐标条件。只消去 $u$，保留任意固定的 $M$。
 
 [闭包草稿](../draft/semialgebraic/Closure.lean)用 Noether 性把复消失理想换成有限生成元。每个复系数多项式在实点的实部和虚部分开测试。相对内点满足 $\operatorname{int}_A S=A\setminus\overline{A\setminus S}$，所以欧氏闭包定理与布尔运算即可传播到四个真实区域。最后调用 [Selection](../draft/trace/Selection.lean)。这是独立几何补强，主证明不使用这些草稿作为前提。
+
+## 与锁定版本匹配的上游
+
+再次沿 Tau Ceti 的 `lake-manifest.json` 历史查找，找到介于上述两个版本之间的[提交 e0e414ce](https://github.com/TauCetiProject/TauCeti/commit/e0e414ce57522ba17560057ad0d7f2edab91bf0c)。此时已具备实数柱形代数分解和半代数投影，Lean 和 Mathlib 恰好与题面仓一致。实际核对了全部九个 Lean 包的名称与提交。此提交的 [Apache-2.0](../output/lean/license/TauCeti-LICENSE) 与原先移植所存许可逐字节相同。故保留主工程依赖不变，另在 [output/projection](../output/projection/) 以相对路径引用主工程并直接引用此版 Tau Ceti。原先两份草稿仍保持当时的版本说明。
+
+| 用途 | 上游直接调用 |
+| --- | --- |
+| 符号标准形 | [Semialgebraic.Basic](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/Geometry/RealAlgebraic/Semialgebraic/Basic.lean#L441-L449) 按有限个多项式在实输入上的符号决定成员资格。 |
+| 实投影 | [CAD.Existence](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/Geometry/RealAlgebraic/CAD/Existence.lean#L90-L108) 的实例供 [Image](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/Geometry/RealAlgebraic/Semialgebraic/Image.lean#L154-L164) 调用。消去有限个坐标，系数是实数。 |
+| 欧氏闭包 | [Semialgebraic.Topology](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/Geometry/RealAlgebraic/Semialgebraic/Topology.lean#L141-L179) 使用有限变量和实数的通常拓扑。 |
+| Grassmannian 的拓扑 | [Basic](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/Topology/Grassmannian/Basic.lean#L239-L276) 的开商映射，[Plucker](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/Topology/Grassmannian/Plucker.lean#L73-L94) 的 Hausdorff 性和 [Orthonormal](https://github.com/TauCetiProject/TauCeti/blob/e0e414ce57522ba17560057ad0d7f2edab91bf0c/TauCeti/Topology/Grassmannian/Orthonormal.lean#L349-L376) 的紧性。 |
+
+上游文件仅随本机 `work/.cache` 取用，不把绝对路径列入正式依赖清单。导入闭包中投影部分有 128 个 Tau Ceti 模块，Grassmannian 部分另有 48 个。后者的 `admit` 一次文本命中是英文注释中的动词。以上是依赖核对，实际验收另见 [Verification](Verification.md)。

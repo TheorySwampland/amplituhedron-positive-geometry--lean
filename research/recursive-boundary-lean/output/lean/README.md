@@ -9,6 +9,8 @@ The [principal theorem](Boundary/Atlas6.lean) rules out a necessary consequence 
 
 The proof forgets orientation and P2. Any positive geometry with the stated real-region and P1 requirements must pass the test before one can impose a canonical form. A formal definition of oriented positive geometry with rational top forms, uniqueness and residues remains outside the project. [Comparator 6](../../input/README.md) has status `Blocked`. No comparison against an official Lean declaration was possible.
 
+The separate [projection package](../projection/README.md) removes the need to extract finite signs from a putative positive geometry. It verifies that all four cuts are components independently and rules out just the atlas requirement on the fourth child. It uses a previously published Tau Ceti revision matching this toolchain and every entry of the original dependency graph.
+
 ## Proof and audit
 
 The [English correspondence](CORRESPONDENCE.md), [Chinese account](../../work/Correspondence.md), [projective argument](../../work/Projective.md) and [verification record](../../work/Verification.md) map the evidence to the paper. The supplements below have separate imports.

@@ -124,3 +124,11 @@ Owner 在 03:50 UTC 将资源优先级调整至 Ising 全律唯一性。各子�
 [保秩证明](Product.md) 一般化到任意 $k\le m\le n$，把本题的实区域确认为整个非负源 Grassmannian 在子模线性像映射下的值域。新增 304 行。`ExtendFrame` 2.1 秒、`ProductRank` 7.2 秒、`TreeMap` 2.1 秒，`TotalImage` 以直接单模块命令编过。[17 项审计](../output/lean/audit/TotalImage.txt) 全部通过。当前 `Boundary/` 共 108 个模块、12,871 行，另有两行根模块和三个 GDM 模块。05:59 UTC 共享 codex1 周余额 53%。
 
 独立补强已通过 `Projection.Lift` 和 `Projection.Path` 的增量编译，尚待半代数性以解除 `Selected` 前提。它们不在上述主工程统计内。
+
+## 2026-12-12 06:16 UTC
+
+**四步真实分量的选择已不依赖父区通过任何正几何条件。** [补充入口](../output/projection/README.md) 按原始实平面、射影闭包、不可约分量和全局维数直接量化每条四步链。[Minimal](../output/projection/Projection/Minimal.lean) 的局部导入含八个新增文件 625 行，另有 [Joint](../output/projection/Projection/Joint.lean) 80 行，同一射影第四分量同时有 A.1 障碍与 A.2 局部环失败。未把主工程的公共模块重复计入。05:50 至 06:16 UTC 分别通过单模块编译，06:15 至 06:16 UTC 的三次独立类型和公理查询共 48 项，见[详细结果](Verification.md#不假设任一父区通过的四步)。Tau Ceti 的投影闭包为 128 个源码、27,503 行，均经原版本公开缓存恢复，按已有依赖处理，不计作本端新增。06:08 UTC 共享周余额为 50%。
+
+* `positive_flag` 给出每个正矩阵的射影四步与十二维开片。
+* `four_in_every_open` 给出每个非空实 Zariski 开集中的正矩阵及有八维、十二维开片和第三层内外逼近的真实链。`no_open_at_four` 不再需要主证明中从正几何假设取出的有限符号条件。它没有附加前提。
+* `joint_in_every_open` 在同一条链中印证独立 A.2 路线。A.1 否证的 `Minimal` 没有导入 `Joint`、`NonNormal` 或放宽定义的比较。纸稿中更强的逐个正矩阵双开片主张没有由此核验。完整带定向和留数的 P2 题面仍受原有 Comparator 空缺所限。

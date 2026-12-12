@@ -1,0 +1,158 @@
+class TauCeti.HasSemialgebraicProjections.{u_3} (R : Type u_3) [CommRing.{u_3} R] [LinearOrder.{u_3} R] : Prop
+number of parameters: 3
+fields:
+  TauCeti.HasSemialgebraicProjections.isSemialgebraic_image_tail.{u_3} : ∀ {n : ℕ}
+      {s : Set.{u_3} (Fin (HAdd.hAdd.{0, 0, 0} n 1) → R)},
+      TauCeti.IsSemialgebraic.{0, u_3} s → TauCeti.IsSemialgebraic.{0, u_3} (Set.image.{u_3, u_3} Fin.tail.{u_3 + 1} s)
+constructor:
+  TauCeti.HasSemialgebraicProjections.mk.{u_3} {R : Type u_3} [CommRing.{u_3} R] [LinearOrder.{u_3} R]
+    (isSemialgebraic_image_tail :
+      ∀ {n : ℕ} {s : Set.{u_3} (Fin (HAdd.hAdd.{0, 0, 0} n 1) → R)},
+        TauCeti.IsSemialgebraic.{0, u_3} s →
+          TauCeti.IsSemialgebraic.{0, u_3} (Set.image.{u_3, u_3} Fin.tail.{u_3 + 1} s)) :
+    TauCeti.HasSemialgebraicProjections.{u_3} R
+def TauCeti.IsSemialgebraic.{u_1, u_3} : {σ : Type u_1} →
+  {R : Type u_3} → [CommRing.{u_3} R] → [LinearOrder.{u_3} R] → Set.{max u_1 u_3} (σ → R) → Prop :=
+fun {σ} {R} [CommRing.{u_3} R] [LinearOrder.{u_3} R] s =>
+  Membership.mem.{max u_1 u_3, max u_1 u_3}
+    (MeasureTheory.generateSetAlgebra.{max u_1 u_3}
+      ((Set.range.{max u_1 u_3, max (u_1 + 1) (u_3 + 1)} fun p =>
+          Set.ofPred.{max u_1 u_3} fun x => Eq.{u_3 + 1} ((MvPolynomial.eval.{u_3, u_1} x) p) 0) ∪
+        Set.range.{max u_1 u_3, max (u_1 + 1) (u_3 + 1)} fun p =>
+          Set.ofPred.{max u_1 u_3} fun x => LT.lt.{u_3} 0 ((MvPolynomial.eval.{u_3, u_1} x) p)))
+    s
+def Boundary.Affine.FiniteSigns : {ι : Type} → Set.{0} (Boundary.Affine.Point ι) → Prop :=
+fun {ι} S =>
+  ∃ L,
+    ∀ (x y : Boundary.Affine.Point ι),
+      (∀ (p : MvPolynomial.{0, 0} ι ℝ),
+          Membership.mem.{0, 0} L p →
+            (LT.lt.{0} 0 ((MvPolynomial.eval.{0, 0} x) p) ↔ LT.lt.{0} 0 ((MvPolynomial.eval.{0, 0} y) p)) ∧
+              (LT.lt.{0} ((MvPolynomial.eval.{0, 0} x) p) 0 ↔ LT.lt.{0} ((MvPolynomial.eval.{0, 0} y) p) 0)) →
+        (Membership.mem.{0, 0} S x ↔ Membership.mem.{0, 0} S y)
+def Boundary.Pivot.region : Boundary.Data → Set.{0} Boundary.Coord :=
+fun M =>
+  Set.ofPred.{0} fun y =>
+    ∃ C,
+      Boundary.SourceFrame C ∧
+        Eq.{1} (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} C M))
+          (Boundary.Pivot.rowSpace (Boundary.Pivot.lift (Boundary.Pivot.unflatten y)))
+def Boundary.Pivot.Projection.formula : Boundary.Data →
+  Set.{0} (Boundary.Affine.Point Boundary.Pivot.Projection.Variables) :=
+fun M =>
+  ((⋂ s, Set.ofPred.{0} fun v => LE.le.{0} 0 ((MvPolynomial.eval.{0, 0} v) (Boundary.Pivot.Projection.minorP s))) ∩
+      ⋃ s, Set.ofPred.{0} fun v => LT.lt.{0} 0 ((MvPolynomial.eval.{0, 0} v) (Boundary.Pivot.Projection.minorP s))) ∩
+    ((Set.ofPred.{0} fun v =>
+        Ne.{1} ((MvPolynomial.eval.{0, 0} v) (Matrix.det.{0, 0} (Boundary.Pivot.Projection.pivotP M))) 0) ∩
+      ⋂ i, Set.ofPred.{0} fun v => Eq.{1} ((MvPolynomial.eval.{0, 0} v) (Boundary.Pivot.Projection.formP M i)) 0)
+def Boundary.Affine.Component : {ι : Type} →
+  Boundary.Affine.Variety ι → Set.{0} (Boundary.Affine.Point ι) → Boundary.Affine.Variety ι → Prop :=
+fun {ι} P S Q =>
+  Ideal.IsMinimalPrime.{0} (Boundary.Affine.equations (Boundary.Affine.boundary P S)) (PrimeSpectrum.asIdeal.{0} Q) ∧
+    Eq.{1} (HAdd.hAdd.{0, 0, 0} (Boundary.Affine.dim Q) 1) (Boundary.Affine.dim P)
+structure Boundary.FourStep.Selected (W : Boundary.Window Boundary.Idx) (S : Set.{0} Boundary.Coord) : Prop
+number of parameters: 2
+fields:
+  Boundary.FourStep.Selected.one : Boundary.Affine.Component (Boundary.ambient Boundary.Idx) S
+      (W.face Boundary.FourStep.first)
+  Boundary.FourStep.Selected.two : Boundary.Affine.Component (W.face Boundary.FourStep.first) (Boundary.FourStep.S₁ W S)
+      (W.face Boundary.FourStep.second)
+  Boundary.FourStep.Selected.three : Boundary.Affine.Component (W.face Boundary.FourStep.second)
+      (Boundary.FourStep.S₂ W S) (W.face Boundary.FourStep.third)
+  Boundary.FourStep.Selected.four : Boundary.Affine.Component (W.face Boundary.FourStep.third)
+      (Boundary.FourStep.S₃ W S) (W.face Boundary.FourStep.walls)
+constructor:
+  Boundary.FourStep.Selected.mk {W : Boundary.Window Boundary.Idx} {S : Set.{0} Boundary.Coord}
+    (one : Boundary.Affine.Component (Boundary.ambient Boundary.Idx) S (W.face Boundary.FourStep.first))
+    (two :
+      Boundary.Affine.Component (W.face Boundary.FourStep.first) (Boundary.FourStep.S₁ W S)
+        (W.face Boundary.FourStep.second))
+    (three :
+      Boundary.Affine.Component (W.face Boundary.FourStep.second) (Boundary.FourStep.S₂ W S)
+        (W.face Boundary.FourStep.third))
+    (four :
+      Boundary.Affine.Component (W.face Boundary.FourStep.third) (Boundary.FourStep.S₃ W S)
+        (W.face Boundary.FourStep.walls)) :
+    Boundary.FourStep.Selected W S
+Audit.projections : TauCeti.HasSemialgebraicProjections.{0} ℝ
+'Audit.projections' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@TauCeti.exists_isCAD_signInvariant : ∀ {n : ℕ} (F : Finset.{0} (MvPolynomial.{0, 0} (Fin n) ℝ)),
+  ∃ 𝒞,
+    TauCeti.IsCAD n 𝒞 ∧
+      ∀ (f : MvPolynomial.{0, 0} (Fin n) ℝ),
+        Membership.mem.{0, 0} F f →
+          ∀ (E : Set.{0} (Fin n → ℝ)),
+            Membership.mem.{0, 0} 𝒞 E → TauCeti.SignInvariant.{0, 0} (fun x => (MvPolynomial.eval.{0, 0} x) f) E
+'TauCeti.exists_isCAD_signInvariant' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@TauCeti.IsSemialgebraic.setOf_exists_sumElim.{u_1, u_2,
+    u_3} : ∀ {σ : Type u_1} {τ : Type u_2} {R : Type u_3} [inst : CommRing.{u_3} R] [inst_1 : LinearOrder.{u_3} R]
+  [TauCeti.HasSemialgebraicProjections.{u_3} R] [Finite.{u_2 + 1} τ]
+  {s : Set.{max (max u_1 u_2) u_3} (Sum.{u_1, u_2} σ τ → R)},
+  TauCeti.IsSemialgebraic.{max u_1 u_2, u_3} s →
+    TauCeti.IsSemialgebraic.{u_1, u_3}
+      (Set.ofPred.{max u_3 u_1} fun x =>
+        ∃ y, Membership.mem.{max (max u_1 u_2) u_3, max (max u_1 u_2) u_3} s (Sum.elim.{u_1, u_2, u_3 + 1} x y))
+'TauCeti.IsSemialgebraic.setOf_exists_sumElim' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@TauCeti.IsSemialgebraic.closure.{u_1} : ∀ {σ : Type u_1} [Finite.{u_1 + 1} σ] {s : Set.{u_1} (σ → ℝ)},
+  TauCeti.IsSemialgebraic.{u_1, 0} s → TauCeti.IsSemialgebraic.{u_1, 0} (closure.{u_1} s)
+'TauCeti.IsSemialgebraic.closure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@TauCeti.IsSemialgebraic.exists_eq_setOf_sign_eval.{u_1,
+    u_2} : ∀ {σ : Type u_1} {R : Type u_2} [inst : CommRing.{u_2} R] [inst_1 : LinearOrder.{u_2} R]
+  {s : Set.{max u_1 u_2} (σ → R)},
+  TauCeti.IsSemialgebraic.{u_1, u_2} s →
+    ∃ m p Φ,
+      Eq.{max (u_1 + 1) (u_2 + 1)} s
+        (Set.ofPred.{max u_1 u_2} fun x => Φ fun i => SignType.sign.{u_2} ((MvPolynomial.eval.{u_2, u_1} x) (p i)))
+'TauCeti.IsSemialgebraic.exists_eq_setOf_sign_eval' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.finiteSigns_of_semialgebraic : ∀ {ι : Type} {S : Set.{0} (Boundary.Affine.Point ι)},
+  TauCeti.IsSemialgebraic.{0, 0} S → Boundary.Affine.FiniteSigns S
+'Boundary.Affine.finiteSigns_of_semialgebraic' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.semialgebraic_zero : ∀ {ι : Type} {f : Boundary.Affine.Point ι → ℝ},
+  Boundary.Affine.RatOn Set.univ.{0} f → TauCeti.IsSemialgebraic.{0, 0} (Set.ofPred.{0} fun x => Eq.{1} (f x) 0)
+'Boundary.Affine.semialgebraic_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.semialgebraic_complex_zero : ∀ {ι : Type} (p : Boundary.Affine.Poly ι),
+  TauCeti.IsSemialgebraic.{0, 0}
+    (Set.ofPred.{0} fun x => Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Affine.cx x)) p) 0)
+'Boundary.Affine.semialgebraic_complex_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.semialgebraic_realLocus : ∀ {ι : Type} [Finite.{1} ι] (P : Boundary.Affine.Variety ι),
+  TauCeti.IsSemialgebraic.{0, 0} (Boundary.Affine.realLocus P)
+'Boundary.Affine.semialgebraic_realLocus' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.ri_as_difference : ∀ {ι : Type} (A S : Set.{0} (Boundary.Affine.Point ι)),
+  Eq.{1} (Boundary.Affine.ri.{0} A S) (SDiff.sdiff.{0} A (closure.{0} (SDiff.sdiff.{0} A S)))
+'Boundary.Affine.ri_as_difference' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.semialgebraic_ri : ∀ {ι : Type} [Finite.{1} ι] {A S : Set.{0} (Boundary.Affine.Point ι)},
+  TauCeti.IsSemialgebraic.{0, 0} A →
+    TauCeti.IsSemialgebraic.{0, 0} S → TauCeti.IsSemialgebraic.{0, 0} (Boundary.Affine.ri.{0} A S)
+'Boundary.Affine.semialgebraic_ri' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.semialgebraic_induced : ∀ {ι : Type} [Finite.{1} ι] (P Q : Boundary.Affine.Variety ι)
+  {S : Set.{0} (Boundary.Affine.Point ι)},
+  TauCeti.IsSemialgebraic.{0, 0} S → TauCeti.IsSemialgebraic.{0, 0} (Boundary.Affine.induced P S Q)
+'Boundary.Affine.semialgebraic_induced' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.selected_of_semialgebraic : ∀ {W : Boundary.Window Boundary.Idx} {S : Set.{0} Boundary.Coord},
+  Boundary.Orthant W Boundary.FourStep.walls S → TauCeti.IsSemialgebraic.{0, 0} S → Boundary.FourStep.Selected W S
+'Boundary.Affine.selected_of_semialgebraic' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Projection.formula_semialgebraic : ∀ (M : Boundary.Data),
+  TauCeti.IsSemialgebraic.{0, 0} (Boundary.Pivot.Projection.formula M)
+'Boundary.Pivot.Projection.formula_semialgebraic' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Projection.eval_pivot_det : ∀ (M : Boundary.Data) (x : Boundary.Coord)
+  (u : Boundary.Affine.Point Boundary.Pivot.Projection.Entries),
+  Eq.{1} ((MvPolynomial.eval.{0, 0} (Sum.elim.{0, 0, 1} x u)) (Matrix.det.{0, 0} (Boundary.Pivot.Projection.pivotP M)))
+    (Matrix.det.{0, 0} (Boundary.Pivot.piv (HMul.hMul.{0, 0, 0} (Boundary.Pivot.Projection.frame u) M)))
+'Boundary.Pivot.Projection.eval_pivot_det' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Projection.formula_iff : ∀ (M : Boundary.Data) (x : Boundary.Coord)
+  (u : Boundary.Affine.Point Boundary.Pivot.Projection.Entries),
+  Membership.mem.{0, 0} (Boundary.Pivot.Projection.formula M) (Sum.elim.{0, 0, 1} x u) ↔
+    Boundary.SourceFrame (Boundary.Pivot.Projection.frame u) ∧
+      Ne.{1} (Matrix.det.{0, 0} (Boundary.Pivot.piv (HMul.hMul.{0, 0, 0} (Boundary.Pivot.Projection.frame u) M))) 0 ∧
+        Eq.{1} (Boundary.Pivot.coord (HMul.hMul.{0, 0, 0} (Boundary.Pivot.Projection.frame u) M))
+          (Boundary.Pivot.unflatten x)
+'Boundary.Pivot.Projection.formula_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Projection.region_projection : ∀ (M : Boundary.Data),
+  Eq.{1} (Boundary.Pivot.region M)
+    (Set.ofPred.{0} fun x => ∃ u, Membership.mem.{0, 0} (Boundary.Pivot.Projection.formula M) (Sum.elim.{0, 0, 1} x u))
+'Boundary.Pivot.Projection.region_projection' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Projection.actual_image : ∀ (M : Boundary.Data), TauCeti.IsSemialgebraic.{0, 0} (Boundary.Pivot.region M)
+'Boundary.Pivot.Projection.actual_image' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Projection.actual_four : ∀ {Z : Boundary.Data} (hZ : Boundary.Positive Z),
+  Boundary.FourStep.Selected (Boundary.Pivot.physicalWindow hZ) (Boundary.Pivot.region (Boundary.normalized Z))
+'Boundary.Pivot.Projection.actual_four' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
