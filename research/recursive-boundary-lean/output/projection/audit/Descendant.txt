@@ -1,0 +1,317 @@
+def Boundary.Pivot.Plucker.orderedDelta : Boundary.Pivot.Plucker.CFrame → Boundary.Pivot.Plucker.Ordered → ℂ :=
+fun Y i => Boundary.Pivot.Plucker.delta Y ↑i
+def Boundary.Pivot.Plucker.orderedClosure : Set.{0} Boundary.Pivot.Plucker.CFrame →
+  Set.{0} Boundary.Pivot.Plucker.CFrame :=
+fun S =>
+  Set.ofPred.{0} fun Y =>
+    ∀ (d : ℕ) (p : MvPolynomial.{0, 0} Boundary.Pivot.Plucker.Ordered ℂ),
+      MvPolynomial.IsHomogeneous.{0, 0} p d →
+        (∀ (A : Boundary.Pivot.Plucker.CFrame),
+            Membership.mem.{0, 0} S A →
+              Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Pivot.Plucker.orderedDelta A)) p) 0) →
+          Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Pivot.Plucker.orderedDelta Y)) p) 0
+def Boundary.Pivot.Plucker.DefinedOverReal : Set.{0} Boundary.Pivot.Plucker.CFrame → Prop :=
+fun V =>
+  ∃ E,
+    (∀ (p : Boundary.Pivot.Plucker.RealForm), Membership.mem.{0, 0} E p → ∃ d, MvPolynomial.IsHomogeneous.{0, 0} p d) ∧
+      ∀ (Y : Boundary.Pivot.Plucker.CFrame),
+        Membership.mem.{0, 0} V Y ↔
+          ∀ (p : Boundary.Pivot.Plucker.RealForm),
+            Membership.mem.{0, 0} E p →
+              Eq.{1}
+                ((MvPolynomial.eval.{0, 0} (Boundary.Pivot.Plucker.orderedDelta Y))
+                  (Boundary.Pivot.Plucker.extendScalars p))
+                0
+def Boundary.ABL.generatedByInterior : Boundary.Pivot.Plucker.Cone → Set.{0} Boundary.Pivot.Plane → Prop :=
+fun X S =>
+  Eq.{1}
+    (Boundary.Pivot.Plucker.projClosure
+      (Set.image.{0, 0} Boundary.Pivot.Plucker.toComplex
+        (Boundary.Pivot.Plucker.ambientFrames 1 (Boundary.ABL.inside (Boundary.ABL.real X) S))))
+    ↑X
+structure Boundary.ABL.RealFace (n : ℕ) (X : Boundary.Pivot.Plucker.Cone) (S : Set.{0} Boundary.Pivot.Plane) : Prop
+number of parameters: 3
+fields:
+  Boundary.ABL.RealFace.dimension : Eq.{1} (topologicalKrullDim.{0} (Boundary.Pivot.Plucker.ProjectivePoint ↑X)) ↑n
+  Boundary.ABL.RealFace.real_equations : Boundary.Pivot.Plucker.DefinedOverReal ↑X
+  Boundary.ABL.RealFace.generated : Boundary.ABL.generatedByInterior X S
+  Boundary.ABL.RealFace.patch : Boundary.ABL.Patch (Boundary.ABL.inside (Boundary.ABL.real X) S) n
+constructor:
+  Boundary.ABL.RealFace.mk {n : ℕ} {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane}
+    (dimension : Eq.{1} (topologicalKrullDim.{0} (Boundary.Pivot.Plucker.ProjectivePoint ↑X)) ↑n)
+    (real_equations : Boundary.Pivot.Plucker.DefinedOverReal ↑X) (generated : Boundary.ABL.generatedByInterior X S)
+    (patch : Boundary.ABL.Patch (Boundary.ABL.inside (Boundary.ABL.real X) S) n) : Boundary.ABL.RealFace n X S
+def Boundary.ABL.representatives : Set.{0} Boundary.Pivot.Plane → Set.{0} Boundary.ABL.Values :=
+fun S => Set.image.{0, 0} Boundary.ABL.coefficients (Set.preimage.{0, 0} Boundary.Pivot.plane S)
+def Boundary.ABL.frameMinors : Boundary.ABL.Values → Boundary.Affine.Point Boundary.Pivot.Plucker.Ordered :=
+fun x => Boundary.Pivot.Plucker.orderedMinors ((Homeomorph.symm.{0, 0} Boundary.ABL.unpack) x)
+def Boundary.ABL.coordinates : Set.{0} Boundary.Pivot.Plane →
+  Set.{0} (Boundary.Affine.Point Boundary.Pivot.Plucker.Ordered) :=
+fun S => Set.image.{0, 0} Boundary.ABL.frameMinors (Boundary.ABL.representatives S)
+structure Boundary.ABL.Stable (X : Boundary.Pivot.Plucker.Cone) (S : Set.{0} Boundary.Pivot.Plane) : Prop
+number of parameters: 2
+fields:
+  Boundary.ABL.Stable.equations : Boundary.Pivot.Plucker.DefinedOverReal ↑X
+  Boundary.ABL.Stable.subset : S ⊆ Boundary.ABL.real X
+  Boundary.ABL.Stable.closed : IsClosed.{0} S
+  Boundary.ABL.Stable.semi : TauCeti.IsSemialgebraic.{0, 0} (Boundary.ABL.representatives S)
+  Boundary.ABL.Stable.regular : Eq.{1} (Boundary.ABL.regularize (Boundary.ABL.real X) S) S
+constructor:
+  Boundary.ABL.Stable.mk {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane}
+    (equations : Boundary.Pivot.Plucker.DefinedOverReal ↑X) (subset : S ⊆ Boundary.ABL.real X) (closed : IsClosed.{0} S)
+    (semi : TauCeti.IsSemialgebraic.{0, 0} (Boundary.ABL.representatives S))
+    (regular : Eq.{1} (Boundary.ABL.regularize (Boundary.ABL.real X) S) S) : Boundary.ABL.Stable X S
+Boundary.Pivot.Plucker.label_polynomial : ∀ (I : Boundary.Pivot.Plucker.Label),
+  ∃ p,
+    MvPolynomial.IsHomogeneous.{0, 0} p 1 ∧
+      ∀ (Y : Boundary.Pivot.Plucker.CFrame),
+        Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Pivot.Plucker.orderedDelta Y)) p) (Boundary.Pivot.Plucker.delta Y I)
+'Boundary.Pivot.Plucker.label_polynomial' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.ordered_polynomial : ∀ {d : ℕ} {F : Boundary.Pivot.Plucker.HPoly},
+  MvPolynomial.IsHomogeneous.{0, 0} F d →
+    ∃ p,
+      MvPolynomial.IsHomogeneous.{0, 0} p d ∧
+        ∀ (Y : Boundary.Pivot.Plucker.CFrame),
+          Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Pivot.Plucker.orderedDelta Y)) p)
+            ((MvPolynomial.eval.{0, 0} (Boundary.Pivot.Plucker.delta Y)) F)
+'Boundary.Pivot.Plucker.ordered_polynomial' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.projClosure_eq_ordered : ∀ (S : Set.{0} Boundary.Pivot.Plucker.CFrame),
+  Eq.{1} (Boundary.Pivot.Plucker.projClosure S) (Boundary.Pivot.Plucker.orderedClosure S)
+'Boundary.Pivot.Plucker.projClosure_eq_ordered' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.ProjectivePoint.basic_ordered : ∀ {V : Set.{0} Boundary.Pivot.Plucker.CFrame} {d : ℕ}
+  {F : Boundary.Pivot.Plucker.HPoly},
+  MvPolynomial.IsHomogeneous.{0, 0} F d →
+    ∃ p,
+      MvPolynomial.IsHomogeneous.{0, 0} p d ∧
+        Eq.{1} (Boundary.Pivot.Plucker.ProjectivePoint.basic V F)
+          (Boundary.Pivot.Plucker.ProjectivePoint.basic V ((MvPolynomial.rename.{0, 0, 0} Subtype.val.{1}) p))
+'Boundary.Pivot.Plucker.ProjectivePoint.basic_ordered' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Boundary.Pivot.Plucker.split_coefficients : ∀ {ι : Type} {d : ℕ} {F : MvPolynomial.{0, 0} ι ℂ},
+  MvPolynomial.IsHomogeneous.{0, 0} F d →
+    ∃ p q,
+      MvPolynomial.IsHomogeneous.{0, 0} p d ∧
+        MvPolynomial.IsHomogeneous.{0, 0} q d ∧
+          Eq.{1} F
+            (HAdd.hAdd.{0, 0, 0} ((MvPolynomial.map.{0, 0, 0} Complex.ofRealHom) p)
+              (HMul.hMul.{0, 0, 0} (MvPolynomial.C.{0, 0} Complex.I)
+                ((MvPolynomial.map.{0, 0, 0} Complex.ofRealHom) q)))
+'Boundary.Pivot.Plucker.split_coefficients' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.finite_vanishing : ∀ {R : Type} [inst : CommRing.{0} R] [IsNoetherianRing.{0} R]
+  (E : Set.{0} R),
+  ∃ U,
+    ↑U ⊆ E ∧
+      ∀ (f : RingHom.{0, 0} R ℂ),
+        (∀ (p : R), Membership.mem.{0, 0} E p → Eq.{1} (f p) 0) ↔ ∀ (p : R), Membership.mem.{0, 0} U p → Eq.{1} (f p) 0
+'Boundary.Pivot.Plucker.finite_vanishing' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.extend_eval : ∀ (A : Boundary.Frame) (p : Boundary.Pivot.Plucker.RealForm),
+  Eq.{1}
+    ((MvPolynomial.eval.{0, 0} (Boundary.Pivot.Plucker.orderedDelta (Boundary.Pivot.Plucker.toComplex A)))
+      (Boundary.Pivot.Plucker.extendScalars p))
+    ↑((MvPolynomial.eval.{0, 0} (Boundary.Pivot.Plucker.orderedMinors A)) p)
+'Boundary.Pivot.Plucker.extend_eval' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.real_closure_iff : ∀ (S : Set.{0} Boundary.Frame) (Y : Boundary.Pivot.Plucker.CFrame),
+  Membership.mem.{0, 0} (Boundary.Pivot.Plucker.projClosure (Set.image.{0, 0} Boundary.Pivot.Plucker.toComplex S)) Y ↔
+    ∀ (p : Boundary.Pivot.Plucker.RealForm),
+      Membership.mem.{0, 0} (Boundary.Pivot.Plucker.realVanishing S) p →
+        Eq.{1}
+          ((MvPolynomial.eval.{0, 0} (Boundary.Pivot.Plucker.orderedDelta Y)) (Boundary.Pivot.Plucker.extendScalars p))
+          0
+'Boundary.Pivot.Plucker.real_closure_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.real_closure_defined : ∀ (S : Set.{0} Boundary.Frame),
+  Boundary.Pivot.Plucker.DefinedOverReal
+    (Boundary.Pivot.Plucker.projClosure (Set.image.{0, 0} Boundary.Pivot.Plucker.toComplex S))
+'Boundary.Pivot.Plucker.real_closure_defined' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Orthant.active_inside : ∀ {W : Boundary.Window Boundary.Idx} {J K : Finset.{0} Boundary.Idx}
+  {S T : Set.{0} Boundary.Coord},
+  Boundary.Orthant W K S →
+    Boundary.Follows W K S J (W.face J) T →
+      ∀ {u : Boundary.Coord},
+        Membership.mem.{0, 0} (Boundary.Orthant.active W K J) u →
+          Membership.mem.{0, 0} (Boundary.Affine.slice W.base J) u →
+            Membership.mem.{0, 0} (Boundary.Affine.ri.{0} (Boundary.Affine.realLocus (W.face J)) T) (↑W.e u)
+'Boundary.Orthant.active_inside' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Orthant.face_generated : ∀ {W : Boundary.Window Boundary.Idx} {J K : Finset.{0} Boundary.Idx}
+  {S T : Set.{0} Boundary.Coord},
+  Boundary.Orthant W K S →
+    Boundary.Follows W K S J (W.face J) T →
+      Eq.{1} (PrimeSpectrum.asIdeal.{0} (W.face J))
+        (Boundary.Affine.equations (Boundary.Affine.ri.{0} (Boundary.Affine.realLocus (W.face J)) T))
+'Boundary.Orthant.face_generated' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Orthant.active_patch : ∀ {W : Boundary.Window Boundary.Idx} {J K : Finset.{0} Boundary.Idx}
+  {S T : Set.{0} Boundary.Coord},
+  Boundary.Orthant W K S →
+    Boundary.Follows W K S J (W.face J) T →
+      ∀ {n : ℕ},
+        Eq.{1} (Boundary.Affine.dim (W.face J)) ↑n →
+          Boundary.Pivot.HasPatch (Boundary.Affine.ri.{0} (Boundary.Affine.realLocus (W.face J)) T) n
+'Boundary.Orthant.active_patch' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.frame_mem : ∀ (X : Boundary.Pivot.Plucker.Cone) (A : Boundary.Frame) {p : Boundary.Pivot.Plane},
+  Membership.mem.{0, 0} (Boundary.ABL.real X) p →
+    Eq.{1} (Boundary.Pivot.rowSpace A) p.space → Membership.mem.{0, 0} (↑X) (Boundary.Pivot.Plucker.toComplex A)
+'Boundary.ABL.frame_mem' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.real_interior_subset : ∀ (X : Boundary.Pivot.Plucker.Cone) (S : Set.{0} Boundary.Pivot.Plane),
+  Boundary.Pivot.Plucker.projClosure
+      (Set.image.{0, 0} Boundary.Pivot.Plucker.toComplex
+        (Boundary.Pivot.Plucker.ambientFrames 1 (Boundary.ABL.inside (Boundary.ABL.real X) S))) ⊆
+    ↑X
+'Boundary.ABL.real_interior_subset' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.ChartTrace.generated : ∀ {B : Boundary.Mat 8 8 ℝ} {hB : Ne.{1} (Matrix.det.{0, 0} B) 0} {n : ℕ}
+  {P : Boundary.Affine.Variety Boundary.Idx} {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane}
+  {T : Set.{0} Boundary.Coord},
+  Boundary.ABL.ChartTrace B hB n X S P T →
+    Eq.{1} (PrimeSpectrum.asIdeal.{0} P)
+        (Boundary.Affine.equations (Boundary.Affine.ri.{0} (Boundary.Affine.realLocus P) T)) →
+      Boundary.ABL.generatedByInterior X S
+'Boundary.ABL.ChartTrace.generated' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.generatedByInterior.real_equations : ∀ {X : Boundary.Pivot.Plucker.Cone}
+  {S : Set.{0} Boundary.Pivot.Plane}, Boundary.ABL.generatedByInterior X S → Boundary.Pivot.Plucker.DefinedOverReal ↑X
+'Boundary.ABL.generatedByInterior.real_equations' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.ChartTrace.real_face : ∀ {B : Boundary.Mat 8 8 ℝ} {hB : Ne.{1} (Matrix.det.{0, 0} B) 0} {n : ℕ}
+  {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane} {T : Set.{0} Boundary.Coord}
+  {W : Boundary.Window Boundary.Idx} {K J : Finset.{0} Boundary.Idx} {R : Set.{0} Boundary.Coord},
+  Boundary.ABL.ChartTrace B hB n X S (W.face J) T →
+    Boundary.Orthant W K R → Boundary.Follows W K R J (W.face J) T → Boundary.ABL.RealFace n X S
+'Boundary.ABL.ChartTrace.real_face' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.plane_open_quotient : IsOpenQuotientMap.{0, 0} Boundary.Pivot.plane
+'Boundary.ABL.plane_open_quotient' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.coefficients_embedding : Topology.IsEmbedding.{0, 0} Boundary.ABL.coefficients
+'Boundary.ABL.coefficients_embedding' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.mem_representatives : ∀ {S : Set.{0} Boundary.Pivot.Plane} {x : Boundary.ABL.Values},
+  Membership.mem.{0, 0} (Boundary.ABL.representatives S) x ↔
+    ∃ p,
+      Membership.mem.{0, 0} S p ∧
+        Eq.{1} (Boundary.Pivot.rowSpace ((Homeomorph.symm.{0, 0} Boundary.ABL.unpack) x)) p.space
+'Boundary.ABL.mem_representatives' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.representatives_inter : ∀ (A S : Set.{0} Boundary.Pivot.Plane),
+  Eq.{1} (Boundary.ABL.representatives (A ∩ S)) (Boundary.ABL.representatives A ∩ Boundary.ABL.representatives S)
+'Boundary.ABL.representatives_inter' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.representatives_sdiff : ∀ (A S : Set.{0} Boundary.Pivot.Plane),
+  Eq.{1} (Boundary.ABL.representatives (SDiff.sdiff.{0} A S))
+    (SDiff.sdiff.{0} (Boundary.ABL.representatives A) (Boundary.ABL.representatives S))
+'Boundary.ABL.representatives_sdiff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.representatives_closed_in : ∀ (A S : Set.{0} Boundary.Pivot.Plane),
+  Eq.{1} (Boundary.ABL.representatives (A ∩ closure.{0} S))
+    (Boundary.ABL.representatives A ∩ closure.{0} (Boundary.ABL.representatives S))
+'Boundary.ABL.representatives_closed_in' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.relative_complement : ∀ {α : Type} [inst : TopologicalSpace.{0} α] (A S : Set.{0} α),
+  Eq.{1} (Boundary.Affine.ri.{0} A S) (SDiff.sdiff.{0} A (A ∩ closure.{0} (SDiff.sdiff.{0} A S)))
+'Boundary.ABL.relative_complement' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.representatives_inside : ∀ (A S : Set.{0} Boundary.Pivot.Plane),
+  Eq.{1} (Boundary.ABL.representatives (Boundary.ABL.inside A S))
+    (Boundary.Affine.ri.{0} (Boundary.ABL.representatives A) (Boundary.ABL.representatives S))
+'Boundary.ABL.representatives_inside' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.representatives_regularize : ∀ (A S : Set.{0} Boundary.Pivot.Plane),
+  Eq.{1} (Boundary.ABL.representatives (Boundary.ABL.regularize A S))
+    (Boundary.ABL.representatives A ∩
+      closure.{0} (Boundary.Affine.ri.{0} (Boundary.ABL.representatives A) (Boundary.ABL.representatives S)))
+'Boundary.ABL.representatives_regularize' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.frameMinors_eval : Eq.{1} Boundary.ABL.frameMinors fun x i =>
+  (MvPolynomial.eval.{0, 0} x) (Boundary.ABL.framePolynomial i)
+'Boundary.ABL.frameMinors_eval' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.full_frame_iff : ∀ (x : Boundary.ABL.Values),
+  Eq.{1} (Module.finrank.{0, 0} ℝ ↥(Boundary.Pivot.rowSpace ((Homeomorph.symm.{0, 0} Boundary.ABL.unpack) x))) 4 ↔
+    Ne.{1} (Boundary.ABL.frameMinors x) 0
+'Boundary.ABL.full_frame_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.frameMinors_preimage : ∀ {D : Set.{0} (Boundary.Affine.Point Boundary.Pivot.Plucker.Ordered)},
+  TauCeti.IsSemialgebraic.{0, 0} D → TauCeti.IsSemialgebraic.{0, 0} (Set.preimage.{0, 0} Boundary.ABL.frameMinors D)
+'Boundary.ABL.frameMinors_preimage' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.frameMinors_image : ∀ {D : Set.{0} Boundary.ABL.Values},
+  TauCeti.IsSemialgebraic.{0, 0} D → TauCeti.IsSemialgebraic.{0, 0} (Set.image.{0, 0} Boundary.ABL.frameMinors D)
+'Boundary.ABL.frameMinors_image' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.full_semialgebraic : TauCeti.IsSemialgebraic.{0, 0}
+  (Set.ofPred.{0} fun x => Ne.{1} (Boundary.ABL.frameMinors x) 0)
+'Boundary.ABL.full_semialgebraic' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.tree_semialgebraic : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z → TauCeti.IsSemialgebraic.{0, 0} (Boundary.ABL.representatives (Boundary.ABL.tree Z))
+'Boundary.ABL.tree_semialgebraic' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.real_frame_iff : ∀ {X : Boundary.Pivot.Plucker.Cone} {A : Boundary.Frame} {p : Boundary.Pivot.Plane},
+  Eq.{1} (Boundary.Pivot.rowSpace A) p.space →
+    (Membership.mem.{0, 0} (Boundary.ABL.real X) p ↔ Membership.mem.{0, 0} (↑X) (Boundary.Pivot.Plucker.toComplex A))
+'Boundary.ABL.real_frame_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.real_equations_iff : ∀ {X : Boundary.Pivot.Plucker.Cone} {E : Finset.{0} Boundary.Pivot.Plucker.RealForm},
+  (∀ (Y : Boundary.Pivot.Plucker.CFrame),
+      Membership.mem.{0, 0} (↑X) Y ↔
+        ∀ (p : Boundary.Pivot.Plucker.RealForm),
+          Membership.mem.{0, 0} E p →
+            Eq.{1}
+              ((MvPolynomial.eval.{0, 0} (Boundary.Pivot.Plucker.orderedDelta Y))
+                (Boundary.Pivot.Plucker.extendScalars p))
+              0) →
+    ∀ (A : Boundary.Frame),
+      Membership.mem.{0, 0} (↑X) (Boundary.Pivot.Plucker.toComplex A) ↔
+        ∀ (p : Boundary.Pivot.Plucker.RealForm),
+          Membership.mem.{0, 0} E p → Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Pivot.Plucker.orderedMinors A)) p) 0
+'Boundary.ABL.real_equations_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.real_semialgebraic : ∀ {X : Boundary.Pivot.Plucker.Cone},
+  Boundary.Pivot.Plucker.DefinedOverReal ↑X →
+    TauCeti.IsSemialgebraic.{0, 0} (Boundary.ABL.representatives (Boundary.ABL.real X))
+'Boundary.ABL.real_semialgebraic' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.real_closed : ∀ {X : Boundary.Pivot.Plucker.Cone},
+  Boundary.Pivot.Plucker.DefinedOverReal ↑X → IsClosed.{0} (Boundary.ABL.real X)
+'Boundary.ABL.real_closed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.coordinates_iff : ∀ (S : Set.{0} Boundary.Pivot.Plane) {A : Boundary.Frame} {p : Boundary.Pivot.Plane},
+  Eq.{1} (Boundary.Pivot.rowSpace A) p.space →
+    (Membership.mem.{0, 0} S p ↔
+      Membership.mem.{0, 0} (Boundary.ABL.coordinates S) (Boundary.Pivot.Plucker.orderedMinors A))
+'Boundary.ABL.coordinates_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.coordinates_smul : ∀ (S : Set.{0} Boundary.Pivot.Plane) {t : ℝ},
+  Ne.{1} t 0 →
+    ∀ {y : Boundary.Affine.Point Boundary.Pivot.Plucker.Ordered},
+      Membership.mem.{0, 0} (Boundary.ABL.coordinates S) y →
+        Membership.mem.{0, 0} (Boundary.ABL.coordinates S) (HSMul.hSMul.{0, 0, 0} t y)
+'Boundary.ABL.coordinates_smul' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.coordinates_scaling : ∀ (S : Set.{0} Boundary.Pivot.Plane) (t : ℝ),
+  Ne.{1} t 0 →
+    ∀ (y : Boundary.Affine.Point Boundary.Pivot.Plucker.Ordered),
+      Membership.mem.{0, 0} (Boundary.ABL.coordinates S) (HSMul.hSMul.{0, 0, 0} t y) ↔
+        Membership.mem.{0, 0} (Boundary.ABL.coordinates S) y
+'Boundary.ABL.coordinates_scaling' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.signs_of_representatives : ∀ {S : Set.{0} Boundary.Pivot.Plane},
+  TauCeti.IsSemialgebraic.{0, 0} (Boundary.ABL.representatives S) → Boundary.Pivot.Plucker.OrderedSigns S
+'Boundary.ABL.signs_of_representatives' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.tree_stable : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z → Boundary.ABL.Stable Boundary.Pivot.Plucker.grass (Boundary.ABL.tree Z)
+'Boundary.ABL.tree_stable' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.inside_subset : ∀ (A D : Set.{0} Boundary.Pivot.Plane), Boundary.ABL.inside A D ⊆ D
+'Boundary.ABL.inside_subset' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.Stable.dense : ∀ {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane},
+  Boundary.ABL.Stable X S → S ⊆ closure.{0} (Boundary.ABL.inside (Boundary.ABL.real X) S)
+'Boundary.ABL.Stable.dense' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.Stable.boundary : ∀ {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane},
+  Boundary.ABL.Stable X S →
+    Eq.{1} (Boundary.ABL.boundarySet X S) (S ∩ closure.{0} (SDiff.sdiff.{0} (Boundary.ABL.real X) S))
+'Boundary.ABL.Stable.boundary' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.Stable.two_sided : ∀ {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane},
+  Boundary.ABL.Stable X S →
+    Eq.{1} (Boundary.ABL.boundarySet X S)
+      (closure.{0} (Boundary.ABL.inside (Boundary.ABL.real X) S) ∩
+        closure.{0} (SDiff.sdiff.{0} (Boundary.ABL.real X) S))
+'Boundary.ABL.Stable.two_sided' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.Stable.boundary_closed : ∀ {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane},
+  Boundary.ABL.Stable X S → IsClosed.{0} (Boundary.ABL.boundarySet X S)
+'Boundary.ABL.Stable.boundary_closed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.Stable.boundary_semi : ∀ {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane},
+  Boundary.ABL.Stable X S → TauCeti.IsSemialgebraic.{0, 0} (Boundary.ABL.representatives (Boundary.ABL.boundarySet X S))
+'Boundary.ABL.Stable.boundary_semi' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.Stable.algebraic_subset : ∀ {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane},
+  Boundary.ABL.Stable X S → Boundary.ABL.algebraicSet X S ⊆ ↑X
+'Boundary.ABL.Stable.algebraic_subset' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.Stable.included : ∀ {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane},
+  Boundary.ABL.Stable X S →
+    ∀ (Y : Boundary.Pivot.Plucker.Cone), Boundary.ABL.boundaryPiece X S Y ⊆ Boundary.ABL.boundarySet X S
+'Boundary.ABL.Stable.included' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.Stable.next : ∀ {X Y : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane},
+  Boundary.ABL.Stable X S →
+    Boundary.Pivot.Plucker.DefinedOverReal ↑Y → Boundary.ABL.Stable Y (Boundary.ABL.boundaryPiece X S Y)
+'Boundary.ABL.Stable.next' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.Patch.nonempty : ∀ {n : ℕ} {S : Set.{0} Boundary.Pivot.Plane}, Boundary.ABL.Patch S n → Set.Nonempty.{0} S
+'Boundary.ABL.Patch.nonempty' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.Stable.region_iff : ∀ {n : ℕ} {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane},
+  Boundary.ABL.Stable X S →
+    Boundary.ABL.RealFace n X S →
+      (Boundary.ABL.Region n X S ↔
+        Nonempty.{1}
+          (ChartedSpace.{0, 0} (EuclideanSpace.{0, 0} ℝ (Fin n)) ↑(Boundary.ABL.inside (Boundary.ABL.real X) S)))
+'Boundary.ABL.Stable.region_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

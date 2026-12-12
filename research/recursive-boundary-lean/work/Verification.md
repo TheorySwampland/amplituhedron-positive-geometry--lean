@@ -120,3 +120,9 @@
 本机从[官方版本索引](https://cache.taucetiproject.org/revisions/TauCetiProject/TauCeti/tc/leanprover--lean4---v4.37.0-rc1/e0e414ce57522ba17560057ad0d7f2edab91bf0c.jsonl)读取匹配提交的输入到归档映射。该索引 SHA-256 为 `cbedbedc11535d053541dc2aadebf832f68e3d676f8163fbe451d88ec6ce6e74`。本单元隔离的 Lake 缓存以 `cache add` 登记映射，全部恢复命令以 `--no-build` 运行。低优先级队列每次只取一或两个所需依赖。日志有 176 次 Tau Ceti `Fetched`，没有 `Built`。未对上游工程发起编译。原始依赖源由[固定提交](https://github.com/TauCetiProject/TauCeti/tree/e0e414ce57522ba17560057ad0d7f2edab91bf0c)按需读取，九个 Mathlib 及传递包与主清单逐一比对通过。
 
 [上游核查表](../output/projection/audit/Upstream.tsv)列出 176 个模块、41,872 行上游文件及各自 SHA-256、Lake 的输入散列、归档名与实取归档 SHA-256、输出 `olean` 散列。输入散列从 Lake 的 `.trace` 读取，在上述官方映射中逐一取到归档名。每项输出散列与本机 `.olean.hash` 对应，文件均在。这里使用发行缓存和 Lean 内的传递公理查询，没有进行外部内核重放。
+
+## 逐层实方程和边界逼近
+
+06:48 UTC 的 [Descendant](../output/projection/audit/Descendant.txt) 共 317 行、52 项。06:51 UTC 的 [Flag](../output/projection/audit/Flag.txt) 共 282 行、22 项。两次都在独立进程按补充工程方式导入增量编过的模块，核验完整类型及 `#print axioms`。返回码均为 0，无诊断，声明名称按顺序全匹配，74 项均只列 `propext`、`Classical.choice`、`Quot.sound`。首次编译 `Flag` 时局部不可约的 `Positive` 不能直接用作逐项量词。只在应用处展开它，保留原定理类型，重核通过。[最后 12 行](../output/projection/audit/Flag.txt#L271-L282) 直接写出各子式上的条件。
+
+06:49 UTC，再次只读比较 Comparator `1c4585fa33eaed3cd1955143309871a7c79c22c9` 和锁定版本。#6、工具链和依赖清单均未改变。没有官方完整题面可进行 Comparator 比对。

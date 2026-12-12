@@ -10,6 +10,8 @@
 
 ### 核验入口
 
+[四层实子区](work/Flag.md)和[实测类型](output/projection/audit/Flag.txt#L172-L282)给出每个正矩阵上的真实链、各层实方程、射影半代数性及边界两侧的逼近。双维开片的结论用正数据开族。
+
 [实际四步的最小流形要求](output/projection/Projection/Minimal.lean)及[实测结果](output/projection/audit/Four.txt#L243-L279)直接排除了原题的非空实 Zariski 开集，不需要预先假设父区满足正几何公理。另见[独立恢复](output/projection/README.md)和[同一分量的 A.2 证据](output/projection/audit/Joint.txt)。
 
 [固定坐标的必要递归否证](output/lean/Boundary/Atlas6.lean) 与[实测类型和传递公理](output/lean/audit/Atlas6.txt#L345-L382)是主交付。另见[恢复命令](output/lean/README.md)、[与 ABL 原文的对应](work/Correspondence.md)、[全局分量及维数](work/Projective.md)和[单独的 A.2 结论](work/Normal.md)。完整带定向与留数的原题没有官方 Lean 声明。

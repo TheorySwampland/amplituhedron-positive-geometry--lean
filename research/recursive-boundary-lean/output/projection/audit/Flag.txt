@@ -1,0 +1,282 @@
+def Boundary.ABL.tree : Boundary.Mat 10 8 ℝ → Set.{0} Boundary.Pivot.Plane :=
+fun Z =>
+  Set.ofPred.{0} fun Y =>
+    ∃ C,
+      (∀ (s : Fin 4 → Fin 10),
+          StrictMono.{0, 0} s → LE.le.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} C id.{1} s))) ∧
+        Eq.{1} (Module.finrank.{0, 0} ℝ ↥(Boundary.Pivot.rowSpace C)) 4 ∧
+          Eq.{1} (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} C Z)) Y.space
+def Boundary.ABL.real : Boundary.Pivot.Plucker.Cone → Set.{0} Boundary.Pivot.Plane :=
+fun X => Boundary.Pivot.Plucker.realPart 1 ↑X
+def Boundary.ABL.inside : Set.{0} Boundary.Pivot.Plane → Set.{0} Boundary.Pivot.Plane → Set.{0} Boundary.Pivot.Plane :=
+fun A S => Set.image.{0, 0} Subtype.val.{1} (interior.{0} (Set.preimage.{0, 0} Subtype.val.{1} S))
+def Boundary.ABL.regularize : Set.{0} Boundary.Pivot.Plane →
+  Set.{0} Boundary.Pivot.Plane → Set.{0} Boundary.Pivot.Plane :=
+fun A S => Set.image.{0, 0} Subtype.val.{1} (closure.{0} (interior.{0} (Set.preimage.{0, 0} Subtype.val.{1} S)))
+def Boundary.ABL.boundarySet : Boundary.Pivot.Plucker.Cone →
+  Set.{0} Boundary.Pivot.Plane → Set.{0} Boundary.Pivot.Plane :=
+fun X S => SDiff.sdiff.{0} S (Boundary.ABL.inside (Boundary.ABL.real X) S)
+def Boundary.ABL.algebraicSet : Boundary.Pivot.Plucker.Cone →
+  Set.{0} Boundary.Pivot.Plane → Set.{0} Boundary.Pivot.Plucker.CFrame :=
+fun X S =>
+  Boundary.Pivot.Plucker.projClosure
+    (Set.image.{0, 0} Boundary.Pivot.Plucker.toComplex
+      (Set.ofPred.{0} fun A =>
+        ∃ p, Membership.mem.{0, 0} (Boundary.ABL.boundarySet X S) p ∧ Eq.{1} (Boundary.Pivot.rowSpace A) p.space))
+def Boundary.ABL.child : Boundary.Pivot.Plucker.Cone →
+  Set.{0} Boundary.Pivot.Plane → Boundary.Pivot.Plucker.Cone → ℕ → Prop :=
+fun X S Y n =>
+  ↑Y ⊆ Boundary.ABL.algebraicSet X S ∧
+    Membership.mem.{0, 0}
+        (irreducibleComponents.{0} (Boundary.Pivot.Plucker.ProjectivePoint (Boundary.ABL.algebraicSet X S)))
+        (Boundary.Pivot.Plucker.ProjectivePoint.points (Boundary.ABL.algebraicSet X S) ↑Y) ∧
+      Eq.{1} (topologicalKrullDim.{0} (Boundary.Pivot.Plucker.ProjectivePoint ↑Y)) ↑n
+def Boundary.ABL.boundaryPiece : Boundary.Pivot.Plucker.Cone →
+  Set.{0} Boundary.Pivot.Plane → Boundary.Pivot.Plucker.Cone → Set.{0} Boundary.Pivot.Plane :=
+fun X S Y => Boundary.ABL.regularize (Boundary.ABL.real Y) (Boundary.ABL.real Y ∩ Boundary.ABL.boundarySet X S)
+structure Boundary.ABL.Region (n : ℕ) (X : Boundary.Pivot.Plucker.Cone) (S : Set.{0} Boundary.Pivot.Plane) : Prop
+number of parameters: 3
+fields:
+  Boundary.ABL.Region.dimension : Eq.{1} (topologicalKrullDim.{0} (Boundary.Pivot.Plucker.ProjectivePoint ↑X)) ↑n
+  Boundary.ABL.Region.nonempty : Set.Nonempty.{0} S
+  Boundary.ABL.Region.subset : S ⊆ Boundary.ABL.real X
+  Boundary.ABL.Region.closed : IsClosed.{0} S
+  Boundary.ABL.Region.signs : Boundary.Pivot.Plucker.OrderedSigns S
+  Boundary.ABL.Region.closure_interior : Eq.{1} (Boundary.ABL.regularize (Boundary.ABL.real X) S) S
+  Boundary.ABL.Region.atlas : Nonempty.{1}
+      (ChartedSpace.{0, 0} (EuclideanSpace.{0, 0} ℝ (Fin n)) ↑(Boundary.ABL.inside (Boundary.ABL.real X) S))
+constructor:
+  Boundary.ABL.Region.mk {n : ℕ} {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane}
+    (dimension : Eq.{1} (topologicalKrullDim.{0} (Boundary.Pivot.Plucker.ProjectivePoint ↑X)) ↑n)
+    (nonempty : Set.Nonempty.{0} S) (subset : S ⊆ Boundary.ABL.real X) (closed : IsClosed.{0} S)
+    (signs : Boundary.Pivot.Plucker.OrderedSigns S)
+    (closure_interior : Eq.{1} (Boundary.ABL.regularize (Boundary.ABL.real X) S) S)
+    (atlas :
+      Nonempty.{1}
+        (ChartedSpace.{0, 0} (EuclideanSpace.{0, 0} ℝ (Fin n)) ↑(Boundary.ABL.inside (Boundary.ABL.real X) S))) :
+    Boundary.ABL.Region n X S
+structure Boundary.ABL.Step (n : ℕ) (X : Boundary.Pivot.Plucker.Cone) (S : Set.{0} Boundary.Pivot.Plane)
+  (Y : Boundary.Pivot.Plucker.Cone) (T : Set.{0} Boundary.Pivot.Plane) : Prop
+number of parameters: 5
+fields:
+  Boundary.ABL.Step.component : Boundary.ABL.child X S Y n
+  Boundary.ABL.Step.part : Eq.{1} T (Boundary.ABL.boundaryPiece X S Y)
+constructor:
+  Boundary.ABL.Step.mk {n : ℕ} {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane}
+    {Y : Boundary.Pivot.Plucker.Cone} {T : Set.{0} Boundary.Pivot.Plane} (component : Boundary.ABL.child X S Y n)
+    (part : Eq.{1} T (Boundary.ABL.boundaryPiece X S Y)) : Boundary.ABL.Step n X S Y T
+structure Boundary.ABL.Stable (X : Boundary.Pivot.Plucker.Cone) (S : Set.{0} Boundary.Pivot.Plane) : Prop
+number of parameters: 2
+fields:
+  Boundary.ABL.Stable.equations : Boundary.Pivot.Plucker.DefinedOverReal ↑X
+  Boundary.ABL.Stable.subset : S ⊆ Boundary.ABL.real X
+  Boundary.ABL.Stable.closed : IsClosed.{0} S
+  Boundary.ABL.Stable.semi : TauCeti.IsSemialgebraic.{0, 0} (Boundary.ABL.representatives S)
+  Boundary.ABL.Stable.regular : Eq.{1} (Boundary.ABL.regularize (Boundary.ABL.real X) S) S
+constructor:
+  Boundary.ABL.Stable.mk {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane}
+    (equations : Boundary.Pivot.Plucker.DefinedOverReal ↑X) (subset : S ⊆ Boundary.ABL.real X) (closed : IsClosed.{0} S)
+    (semi : TauCeti.IsSemialgebraic.{0, 0} (Boundary.ABL.representatives S))
+    (regular : Eq.{1} (Boundary.ABL.regularize (Boundary.ABL.real X) S) S) : Boundary.ABL.Stable X S
+structure Boundary.ABL.RealFace (n : ℕ) (X : Boundary.Pivot.Plucker.Cone) (S : Set.{0} Boundary.Pivot.Plane) : Prop
+number of parameters: 3
+fields:
+  Boundary.ABL.RealFace.dimension : Eq.{1} (topologicalKrullDim.{0} (Boundary.Pivot.Plucker.ProjectivePoint ↑X)) ↑n
+  Boundary.ABL.RealFace.real_equations : Boundary.Pivot.Plucker.DefinedOverReal ↑X
+  Boundary.ABL.RealFace.generated : Boundary.ABL.generatedByInterior X S
+  Boundary.ABL.RealFace.patch : Boundary.ABL.Patch (Boundary.ABL.inside (Boundary.ABL.real X) S) n
+constructor:
+  Boundary.ABL.RealFace.mk {n : ℕ} {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane}
+    (dimension : Eq.{1} (topologicalKrullDim.{0} (Boundary.Pivot.Plucker.ProjectivePoint ↑X)) ↑n)
+    (real_equations : Boundary.Pivot.Plucker.DefinedOverReal ↑X) (generated : Boundary.ABL.generatedByInterior X S)
+    (patch : Boundary.ABL.Patch (Boundary.ABL.inside (Boundary.ABL.real X) S) n) : Boundary.ABL.RealFace n X S
+structure Boundary.ABL.Assigned (n : ℕ) (X : Boundary.Pivot.Plucker.Cone) (S : Set.{0} Boundary.Pivot.Plane)
+  (Y : Boundary.Pivot.Plucker.Cone) (T : Set.{0} Boundary.Pivot.Plane) : Prop
+number of parameters: 5
+parents:
+  Boundary.ABL.Assigned.toStep : Boundary.ABL.Step n X S Y T
+fields:
+  Boundary.ABL.Step.component : Boundary.ABL.child X S Y n
+  Boundary.ABL.Step.part : Eq.{1} T (Boundary.ABL.boundaryPiece X S Y)
+  Boundary.ABL.Assigned.parent : Boundary.ABL.Stable X S
+  Boundary.ABL.Assigned.parent_dim : Eq.{1} (topologicalKrullDim.{0} (Boundary.Pivot.Plucker.ProjectivePoint ↑X))
+      ↑(HAdd.hAdd.{0, 0, 0} n 1)
+  Boundary.ABL.Assigned.stable : Boundary.ABL.Stable Y T
+  Boundary.ABL.Assigned.shape : Boundary.ABL.RealFace n Y T
+constructor:
+  Boundary.ABL.Assigned.mk {n : ℕ} {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane}
+    {Y : Boundary.Pivot.Plucker.Cone} {T : Set.{0} Boundary.Pivot.Plane} (toStep : Boundary.ABL.Step n X S Y T)
+    (parent : Boundary.ABL.Stable X S)
+    (parent_dim :
+      Eq.{1} (topologicalKrullDim.{0} (Boundary.Pivot.Plucker.ProjectivePoint ↑X)) ↑(HAdd.hAdd.{0, 0, 0} n 1))
+    (stable : Boundary.ABL.Stable Y T) (shape : Boundary.ABL.RealFace n Y T) : Boundary.ABL.Assigned n X S Y T
+field notation resolution order:
+  Boundary.ABL.Assigned, Boundary.ABL.Step
+structure Boundary.ABL.FullFlag (Z : Boundary.Data) : Type
+number of parameters: 1
+fields:
+  Boundary.ABL.FullFlag.X₁ : Boundary.Pivot.Plucker.Cone
+  Boundary.ABL.FullFlag.S₁ : Set.{0} Boundary.Pivot.Plane
+  Boundary.ABL.FullFlag.X₂ : Boundary.Pivot.Plucker.Cone
+  Boundary.ABL.FullFlag.S₂ : Set.{0} Boundary.Pivot.Plane
+  Boundary.ABL.FullFlag.X₃ : Boundary.Pivot.Plucker.Cone
+  Boundary.ABL.FullFlag.S₃ : Set.{0} Boundary.Pivot.Plane
+  Boundary.ABL.FullFlag.X₄ : Boundary.Pivot.Plucker.Cone
+  Boundary.ABL.FullFlag.S₄ : Set.{0} Boundary.Pivot.Plane
+  Boundary.ABL.FullFlag.start : Boundary.ABL.Region 16 Boundary.Pivot.Plucker.grass (Boundary.ABL.tree Z)
+  Boundary.ABL.FullFlag.initial : Boundary.ABL.RealFace 16 Boundary.Pivot.Plucker.grass (Boundary.ABL.tree Z)
+  Boundary.ABL.FullFlag.first : Boundary.ABL.Assigned 15 Boundary.Pivot.Plucker.grass (Boundary.ABL.tree Z) self.X₁
+      self.S₁
+  Boundary.ABL.FullFlag.second : Boundary.ABL.Assigned 14 self.X₁ self.S₁ self.X₂ self.S₂
+  Boundary.ABL.FullFlag.third : Boundary.ABL.Assigned 13 self.X₂ self.S₂ self.X₃ self.S₃
+  Boundary.ABL.FullFlag.fourth : Boundary.ABL.Assigned 12 self.X₃ self.S₃ self.X₄ self.S₄
+constructor:
+  Boundary.ABL.FullFlag.mk {Z : Boundary.Data} (X₁ : Boundary.Pivot.Plucker.Cone) (S₁ : Set.{0} Boundary.Pivot.Plane)
+    (X₂ : Boundary.Pivot.Plucker.Cone) (S₂ : Set.{0} Boundary.Pivot.Plane) (X₃ : Boundary.Pivot.Plucker.Cone)
+    (S₃ : Set.{0} Boundary.Pivot.Plane) (X₄ : Boundary.Pivot.Plucker.Cone) (S₄ : Set.{0} Boundary.Pivot.Plane)
+    (start : Boundary.ABL.Region 16 Boundary.Pivot.Plucker.grass (Boundary.ABL.tree Z))
+    (initial : Boundary.ABL.RealFace 16 Boundary.Pivot.Plucker.grass (Boundary.ABL.tree Z))
+    (first : Boundary.ABL.Assigned 15 Boundary.Pivot.Plucker.grass (Boundary.ABL.tree Z) X₁ S₁)
+    (second : Boundary.ABL.Assigned 14 X₁ S₁ X₂ S₂) (third : Boundary.ABL.Assigned 13 X₂ S₂ X₃ S₃)
+    (fourth : Boundary.ABL.Assigned 12 X₃ S₃ X₄ S₄) : Boundary.ABL.FullFlag Z
+structure Boundary.ABL.Obstruction (X : Boundary.Pivot.Plucker.Cone) (S : Set.{0} Boundary.Pivot.Plane)
+  (Y : Boundary.Pivot.Plucker.Cone) (T : Set.{0} Boundary.Pivot.Plane) : Prop
+number of parameters: 4
+fields:
+  Boundary.ABL.Obstruction.reached : ∃ p,
+      Membership.mem.{0, 0} (Boundary.ABL.boundarySet X S) p ∧
+        Membership.mem.{0, 0} (Boundary.ABL.inside (Boundary.ABL.real Y) T) p ∧
+          Membership.mem.{0, 0} (closure.{0} (Boundary.ABL.inside (Boundary.ABL.real X) S)) p ∧
+            Membership.mem.{0, 0} (closure.{0} (SDiff.sdiff.{0} (Boundary.ABL.real X) S)) p
+  Boundary.ABL.Obstruction.eight : Boundary.ABL.Patch (Boundary.ABL.inside (Boundary.ABL.real Y) T) 8
+  Boundary.ABL.Obstruction.twelve : Boundary.ABL.Patch (Boundary.ABL.inside (Boundary.ABL.real Y) T) 12
+  Boundary.ABL.Obstruction.no_atlas : ¬Nonempty.{1}
+        (ChartedSpace.{0, 0} (EuclideanSpace.{0, 0} ℝ (Fin 12)) ↑(Boundary.ABL.inside (Boundary.ABL.real Y) T))
+constructor:
+  Boundary.ABL.Obstruction.mk {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane}
+    {Y : Boundary.Pivot.Plucker.Cone} {T : Set.{0} Boundary.Pivot.Plane}
+    (reached :
+      ∃ p,
+        Membership.mem.{0, 0} (Boundary.ABL.boundarySet X S) p ∧
+          Membership.mem.{0, 0} (Boundary.ABL.inside (Boundary.ABL.real Y) T) p ∧
+            Membership.mem.{0, 0} (closure.{0} (Boundary.ABL.inside (Boundary.ABL.real X) S)) p ∧
+              Membership.mem.{0, 0} (closure.{0} (SDiff.sdiff.{0} (Boundary.ABL.real X) S)) p)
+    (eight : Boundary.ABL.Patch (Boundary.ABL.inside (Boundary.ABL.real Y) T) 8)
+    (twelve : Boundary.ABL.Patch (Boundary.ABL.inside (Boundary.ABL.real Y) T) 12)
+    (no_atlas :
+      ¬Nonempty.{1}
+          (ChartedSpace.{0, 0} (EuclideanSpace.{0, 0} ℝ (Fin 12)) ↑(Boundary.ABL.inside (Boundary.ABL.real Y) T))) :
+    Boundary.ABL.Obstruction X S Y T
+def Boundary.ABL.FlagFailure : Boundary.Data → Prop :=
+fun Z => ∃ f, Boundary.ABL.Obstruction f.X₃ f.S₃ f.X₄ f.S₄
+@Boundary.ABL.Assigned.strict : ∀ {n : ℕ} {X Y : Boundary.Pivot.Plucker.Cone} {S T : Set.{0} Boundary.Pivot.Plane},
+  Boundary.ABL.Assigned n X S Y T → ↑Y ⊂ ↑X
+'Boundary.ABL.Assigned.strict' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.Assigned.included : ∀ {n : ℕ} {X Y : Boundary.Pivot.Plucker.Cone} {S T : Set.{0} Boundary.Pivot.Plane},
+  Boundary.ABL.Assigned n X S Y T → T ⊆ Boundary.ABL.boundarySet X S
+'Boundary.ABL.Assigned.included' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.Assigned.approach : ∀ {n : ℕ} {X Y : Boundary.Pivot.Plucker.Cone} {S T : Set.{0} Boundary.Pivot.Plane},
+  Boundary.ABL.Assigned n X S Y T →
+    T ⊆
+      closure.{0} (Boundary.ABL.inside (Boundary.ABL.real X) S) ∩ closure.{0} (SDiff.sdiff.{0} (Boundary.ABL.real X) S)
+'Boundary.ABL.Assigned.approach' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.Assigned.proper : ∀ {n : ℕ} {X Y : Boundary.Pivot.Plucker.Cone} {S T : Set.{0} Boundary.Pivot.Plane},
+  Boundary.ABL.Assigned n X S Y T → T ⊂ S
+'Boundary.ABL.Assigned.proper' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.Assigned.signs : ∀ {n : ℕ} {X Y : Boundary.Pivot.Plucker.Cone} {S T : Set.{0} Boundary.Pivot.Plane},
+  Boundary.ABL.Assigned n X S Y T → Boundary.Pivot.Plucker.OrderedSigns T
+'Boundary.ABL.Assigned.signs' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.Assigned.region_iff : ∀ {n : ℕ} {X Y : Boundary.Pivot.Plucker.Cone} {S T : Set.{0} Boundary.Pivot.Plane},
+  Boundary.ABL.Assigned n X S Y T →
+    (Boundary.ABL.Region n Y T ↔
+      Nonempty.{1}
+        (ChartedSpace.{0, 0} (EuclideanSpace.{0, 0} ℝ (Fin n)) ↑(Boundary.ABL.inside (Boundary.ABL.real Y) T)))
+'Boundary.ABL.Assigned.region_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.ChartTrace.global_dimension : ∀ {n : ℕ} {X : Boundary.Pivot.Plucker.Cone}
+  {S : Set.{0} Boundary.Pivot.Plane} {B : Boundary.Mat 8 8 ℝ} {hB : Ne.{1} (Matrix.det.{0, 0} B) 0}
+  {P : Boundary.Affine.Variety Boundary.Idx} {D : Set.{0} Boundary.Coord},
+  Boundary.ABL.ChartTrace B hB n X S P D →
+    Eq.{1} (topologicalKrullDim.{0} (Boundary.Pivot.Plucker.ProjectivePoint ↑X)) ↑n
+'Boundary.ABL.ChartTrace.global_dimension' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.ChartTrace.assign : ∀ {n : ℕ} {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane}
+  {W : Boundary.Window Boundary.Idx} {B : Boundary.Mat 8 8 ℝ} {hB : Ne.{1} (Matrix.det.{0, 0} B) 0}
+  {P : Boundary.Affine.Variety Boundary.Idx} {D R : Set.{0} Boundary.Coord} {J : Finset.{0} Boundary.Idx},
+  Boundary.ABL.ChartTrace B hB (HAdd.hAdd.{0, 0, 0} n 1) X S P D →
+    Boundary.ABL.Stable X S →
+      Boundary.Orthant W Boundary.FourStep.walls R →
+        Boundary.Affine.Component P D (W.face J) →
+          Boundary.Follows W Boundary.FourStep.walls R J (W.face J) (Boundary.Affine.induced P D (W.face J)) →
+            ∃ Y,
+              Boundary.ABL.Assigned n X S Y (Boundary.ABL.boundaryPiece X S Y) ∧
+                Boundary.ABL.ChartTrace B hB n Y (Boundary.ABL.boundaryPiece X S Y) (W.face J)
+                  (Boundary.Affine.induced P D (W.face J))
+'Boundary.ABL.ChartTrace.assign' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.empty_face : ∀ (W : Boundary.Window Boundary.Idx),
+  Eq.{1} (W.face EmptyCollection.emptyCollection.{0}) (Boundary.ambient Boundary.Idx)
+'Boundary.ABL.empty_face' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.tree_real_face : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z → Boundary.ABL.RealFace 16 Boundary.Pivot.Plucker.grass (Boundary.ABL.tree Z)
+'Boundary.ABL.tree_real_face' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.FullFlag.in_tree : ∀ {Z : Boundary.Data} (f : Boundary.ABL.FullFlag Z), f.S₄ ⊆ Boundary.ABL.tree Z
+'Boundary.ABL.FullFlag.in_tree' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.FullFlag.last_region : ∀ {Z : Boundary.Data} (f : Boundary.ABL.FullFlag Z),
+  Boundary.ABL.Recursive 16 Boundary.Pivot.Plucker.grass (Boundary.ABL.tree Z) → Boundary.ABL.Region 12 f.X₄ f.S₄
+'Boundary.ABL.FullFlag.last_region' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.FullFlag.fails : ∀ {Z : Boundary.Data} (f : Boundary.ABL.FullFlag Z),
+  Boundary.ABL.Obstruction f.X₃ f.S₃ f.X₄ f.S₄ →
+    ¬Boundary.ABL.Region 12 f.X₄ f.S₄ ∧ ¬Boundary.ABL.Recursive 16 Boundary.Pivot.Plucker.grass (Boundary.ABL.tree Z)
+'Boundary.ABL.FullFlag.fails' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.full_flag_of_chain : ∀ {Z : Boundary.Data} {B : Boundary.Mat 8 8 ℝ} {hB : Ne.{1} (Matrix.det.{0, 0} B) 0}
+  {W : Boundary.Window Boundary.Idx} {R : Set.{0} Boundary.Coord},
+  Boundary.Positive Z →
+    Boundary.ABL.ChartTrace B hB 16 Boundary.Pivot.Plucker.grass (Boundary.ABL.tree Z) (Boundary.ambient Boundary.Idx)
+        R →
+      Boundary.Orthant W Boundary.FourStep.walls R →
+        Boundary.FourStep.Chain W R →
+          ∃ f,
+            Boundary.ABL.ChartTrace B hB 13 f.X₃ f.S₃ (W.face Boundary.FourStep.third) (Boundary.FourStep.S₃ W R) ∧
+              Boundary.ABL.ChartTrace B hB 12 f.X₄ f.S₄ (W.face Boundary.FourStep.walls) (Boundary.FourStep.S₄ W R)
+'Boundary.ABL.full_flag_of_chain' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.traced_flag : ∀ {Z : Boundary.Data} (hz : Boundary.Positive Z),
+  ∃ f,
+    Boundary.ABL.ChartTrace (Boundary.headBlock Z) ⋯ 13 f.X₃ f.S₃
+        ((Boundary.Pivot.physicalWindow hz).face Boundary.FourStep.third)
+        (Boundary.FourStep.S₃ (Boundary.Pivot.physicalWindow hz) (Boundary.Pivot.region (Boundary.normalized Z))) ∧
+      Boundary.ABL.ChartTrace (Boundary.headBlock Z) ⋯ 12 f.X₄ f.S₄
+        ((Boundary.Pivot.physicalWindow hz).face Boundary.FourStep.walls)
+        (Boundary.FourStep.S₄ (Boundary.Pivot.physicalWindow hz) (Boundary.Pivot.region (Boundary.normalized Z)))
+'Boundary.ABL.traced_flag' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.full_flag : ∀ {Z : Boundary.Data}, Boundary.Positive Z → Nonempty.{1} (Boundary.ABL.FullFlag Z)
+'Boundary.ABL.full_flag' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.FlagFailure.four : ∀ {Z : Boundary.Data}, Boundary.ABL.FlagFailure Z → Boundary.ABL.FourCuts Z
+'Boundary.ABL.FlagFailure.four' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.flag_failure_of_data : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z →
+    (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} Boundary.Reach.graph₀, Boundary.OpenData Z g) →
+      (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} (Boundary.Reach.graphOf Boundary.Reach.D₁), Boundary.ClosedData Z g) →
+        Boundary.ABL.FlagFailure Z
+'Boundary.ABL.flag_failure_of_data' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.flags_near : ∀ᶠ (Z : Boundary.Data) in nhds.{0} Boundary.sample,
+  Boundary.Positive Z ∧ Boundary.ABL.FlagFailure Z
+'Boundary.ABL.flags_near' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.flags_open_family : ∃ V,
+  IsOpen.{0} V ∧
+    Membership.mem.{0, 0} V Boundary.sample ∧
+      ∀ (Z : Boundary.Mat 10 8 ℝ), Membership.mem.{0, 0} V Z → Boundary.Positive Z ∧ Boundary.ABL.FlagFailure Z
+'Boundary.ABL.flags_open_family' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.flags_in_every_open : ∀ {U : Set.{0} (Boundary.Mat 10 8 ℝ)},
+  Boundary.RealZariskiOpen U →
+    Set.Nonempty.{0} U → ∃ Z, Membership.mem.{0, 0} U Z ∧ Boundary.Positive Z ∧ Boundary.ABL.FlagFailure Z
+'Boundary.ABL.flags_in_every_open' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.no_open_for_flags : ¬∃ U,
+    Boundary.RealZariskiOpen U ∧
+      Set.Nonempty.{0} U ∧
+        ∀ (Z : Boundary.Mat 10 8 ℝ),
+          Membership.mem.{0, 0} U Z →
+            (∀ (s : Fin 8 → Fin 10),
+                StrictMono.{0, 0} s → LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))) →
+              ∀ (f : Boundary.ABL.FullFlag Z),
+                Nonempty.{1}
+                  (ChartedSpace.{0, 0} (EuclideanSpace.{0, 0} ℝ (Fin 12))
+                    ↑(Boundary.ABL.inside (Boundary.ABL.real f.X₄) f.S₄))
+'Boundary.ABL.no_open_for_flags' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
