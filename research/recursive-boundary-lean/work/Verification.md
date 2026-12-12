@@ -162,3 +162,7 @@
 ## Mathlib Grassmannian
 
 [Grass](../output/projection/audit/Grass.lean) 以独立进程核对[60 项类型和传递公理](../output/projection/audit/Grass.txt)。无诊断，全部仅含 `propext`、`Classical.choice`、`Quot.sound`。含五项上游声明，两个全尺寸否证见[328 至 364 行](../output/projection/audit/Grass.txt#L328-L364)。[文献对应](Grassmannian.md)说明商秩、实部、子空间映射与通常 Plücker 坐标。
+
+## 全尺寸初始区域
+
+[Initial](../output/projection/audit/Initial.lean) 的 [72 项审计](../output/projection/audit/Initial.txt)均已核对。`Chart.frame_pivot` 与 `Chart.frame_free` 只用 `propext`、`Quot.sound`，其余 70 项还用 `Classical.choice`。无诊断。复点空间的拓扑参数另用 `pp.explicit` 打印。初次合并时有两个同名的自动生成局部拓扑实例，已经给标架和初始对所在模块的局部实例显式命名，并在重编依赖后重新导入。详见[上游与数学对应](Initial.md)。

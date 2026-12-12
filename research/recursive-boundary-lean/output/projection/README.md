@@ -16,6 +16,10 @@ The [all-size proof](Projection/AllSizes.lean) gives two [closed negative statem
 
 [Grass.Assertion](Projection/Grass/Assertion.lean) spells out the same [two negative statements](audit/Grass.txt#L328-L364) on Mathlib submodules with quotient rank. It imports the Tau Ceti Plücker embedding and uses a split linear inclusion on the coordinates. The [comparison](../../work/Grassmannian.md) covers the whole real locus, the projection of subspaces, compactness and the actual image in every size.
 
+## Initial geometry in every size
+
+[Initial](Projection/Grass/Initial.lean) proves the [initial unsigned conditions and normality](audit/Initial.txt#L370-L428) for all admissible sizes and all positive inputs. In particular the ordinary real interior is dense in the image and generates the whole complex target. The [argument](../../work/Initial.md) computes the global complex dimension on the space of Zariski points and identifies each nonempty chart ring with a polynomial ring.
+
 ## A single projective witness
 
 [Witness](Projection/Witness.lean) combines all four assignments with the starting region in the projective spaces of the final recursion. See the [checked statements](audit/Witness.txt#L194-L270) and [proof map](../../work/Witness.md). For a Euclidean open family meeting every nonempty real Zariski open, no single atlas dimension works at the fourth step. The proof uses the two open patches on the same assigned region.
@@ -91,6 +95,8 @@ lake build Projection.Normal.Failure
 lake env lean audit/Normal.lean
 lake build Projection.Grass.Assertion
 lake env lean audit/Grass.lean
+lake build Projection.Grass.Initial
+lake env lean audit/Initial.lean
 ```
 
 The topology and local-ring extensions have separate entry points. On the shared workstation follow [the unit resource instructions](../../ENTRY.md). No whole package build or replay is required to read the saved reports.

@@ -1,0 +1,428 @@
+def Boundary.Projective.Chart.pivot : {k : ℕ} → Boundary.Positions k → Boundary.Projective.Labels k :=
+fun {k} e i => (Equiv.symm.{1, 1} e) (Sum.inl.{0, 0} i)
+def Boundary.Projective.Chart.free : {k : ℕ} → Boundary.Positions k → Fin 4 → Fin (HAdd.hAdd.{0, 0, 0} k 4) :=
+fun {k} e j => (Equiv.symm.{1, 1} e) (Sum.inr.{0, 0} j)
+def Boundary.Projective.Chart.entry : {k : ℕ} →
+  Boundary.Positions k → Boundary.Index k → Boundary.Projective.Labels k :=
+fun {k} e ij => Function.update.{1, 1} (Boundary.Projective.Chart.pivot e) ij.1 (Boundary.Projective.Chart.free e ij.2)
+def Boundary.Projective.Chart.frame : {k : ℕ} →
+  Boundary.Positions k →
+    {K : Type} → [CommRing.{0} K] → (Boundary.Index k → K) → Boundary.Mat k (HAdd.hAdd.{0, 0, 0} k 4) K :=
+fun {k} e {K} [CommRing.{0} K] y =>
+  Matrix.submatrix.{0, 0, 0, 0, 0}
+    (Matrix.fromCols.{0, 0, 0, 0} 1 (Matrix.of.{0, 0, 0} fun i j => y (Prod.mk.{0, 0} i j))) id.{1} ⇑e
+def Boundary.Projective.Chart.param : {k : ℕ} →
+  Boundary.Positions k →
+    {K : Type} →
+      [inst : Field.{0} K] → (Boundary.Index k → K) → Projectivization.{0, 0} K (Boundary.Projective.Labels k → K) :=
+fun {k} e {K} [Field.{0} K] y =>
+  Projectivization.mk.{0, 0} K (Boundary.Projective.minors (Boundary.Projective.Chart.frame e y)) ⋯
+def Boundary.Projective.Chart.chart : {k : ℕ} →
+  Boundary.Positions k →
+    {K : Type} →
+      [inst : Field.{0} K] →
+        {V : Set.{0} (Projectivization.{0, 0} K (Boundary.Projective.Labels k → K))} →
+          Eq.{1} V (Set.range.{0, 1} Boundary.Projective.encode) → (Boundary.Index k → K) → ↑V :=
+fun {k} e {K} [Field.{0} K] {V} hV x => Subtype.mk.{1} (Boundary.Projective.Chart.param e x) ⋯
+def Boundary.Projective.Chart.restrict : {k : ℕ} →
+  Boundary.Positions k →
+    RingHom.{0, 0} (MvPolynomial.{0, 0} (Boundary.Projective.Labels k) ℂ) (MvPolynomial.{0, 0} (Boundary.Index k) ℂ) :=
+fun {k} e => AlgHom.toRingHom.{0, 0, 0} (MvPolynomial.aeval.{0, 0, 0} (Boundary.Projective.Chart.polynomial e ℂ))
+@[instance_reducible] def Boundary.Projective.AffineSpace.topology : (ι : Type) → TopologicalSpace.{0} (ι → ℂ) :=
+fun ι =>
+  TopologicalSpace.mk.{0}
+    (fun U =>
+      ∀ (x : ι → ℂ),
+        Membership.mem.{0, 0} U x →
+          ∃ F,
+            Membership.mem.{0, 0} (Boundary.Projective.AffineSpace.basic F) x ∧
+              Boundary.Projective.AffineSpace.basic F ⊆ U)
+    ⋯ ⋯ ⋯
+def Boundary.Projective.frames : (k : ℕ) → Set.{0} (Boundary.Projective.Slots k → ℂ) :=
+fun k => Set.ofPred.{0} fun x => Ne.{1} (Boundary.Projective.minors (Boundary.Projective.universal x)) 0
+def Boundary.Projective.frameMap : {k : ℕ} →
+  ↑(Boundary.Projective.frames k) → Boundary.Projective.CLine (Boundary.Projective.Labels k) :=
+fun {k} x => Projectivization.mk.{0, 0} ℂ (Boundary.Projective.minors (Boundary.Projective.universal ↑x)) ⋯
+Audit.grass_dimension : ∀ (k : Nat),
+  @Eq.{1} (WithBot.{0} ENat)
+    (@topologicalKrullDim.{0}
+      (@Set.Elem.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels k)) (Boundary.Projective.grass k))
+      (@TopologicalSpace.induced.{0, 0}
+        (@Set.Elem.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels k)) (Boundary.Projective.grass k))
+        (Boundary.Projective.CLine (Boundary.Projective.Labels k))
+        (@Subtype.val.{1} (Boundary.Projective.CLine (Boundary.Projective.Labels k)) fun x =>
+          @Membership.mem.{0, 0} (Boundary.Projective.CLine (Boundary.Projective.Labels k))
+            (Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels k)))
+            (@Set.instMembership.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels k)))
+            (Boundary.Projective.grass k) x)
+        (Boundary.Projective.zariski (Boundary.Projective.Labels k))))
+    (@HMul.hMul.{0, 0, 0} (WithBot.{0} ENat) (WithBot.{0} ENat) (WithBot.{0} ENat)
+      (@instHMul.{0} (WithBot.{0} ENat)
+        (@Distrib.toMul.{0} (WithBot.{0} ENat)
+          (@instDistribOfSemiring.{0} (WithBot.{0} ENat)
+            (@WithBot.instSemiring.{0} ENat (fun a b => @LinearOrder.toDecidableEq.{0} ENat instLinearOrderENat a b)
+              (@CommSemiring.toSemiring.{0} ENat instCommSemiringENat) ⋯ instNoZeroDivisorsENat instNontrivialENat))))
+      (@OfNat.ofNat.{0} (WithBot.{0} ENat) (nat_lit 4)
+        (@instOfNatAtLeastTwo.{0} (WithBot.{0} ENat) (nat_lit 4) (@WithBot.instNatCast.{0} ENat ENat.instNatCast) ⋯))
+      (@Nat.cast.{0} (WithBot.{0} ENat) (@WithBot.instNatCast.{0} ENat ENat.instNatCast) k))
+'Audit.grass_dimension' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Audit.affine_dimension : ∀ (ι : Type) [Finite.{1} ι],
+  @Eq.{1} (WithBot.{0} ENat) (@topologicalKrullDim.{0} (ι → Complex) (Boundary.Projective.AffineSpace.topology ι))
+    (@Nat.cast.{0} (WithBot.{0} ENat) (@WithBot.instNatCast.{0} ENat ENat.instNatCast) (Nat.card.{0} ι))
+'Audit.affine_dimension' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Audit.initial_krull : ∀ (k : Nat),
+  @IsIrreducible.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels k))
+    (Boundary.Projective.zariski (Boundary.Projective.Labels k)) (Boundary.Projective.grass k)
+'Audit.initial_krull' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.external_section : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ},
+  LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n → Boundary.Positive Z → ∃ L, Eq.{1} (HMul.hMul.{0, 0, 0} L Z) 1
+'Boundary.Projective.external_section' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.strict_exists : ∀ {k n : ℕ}, LE.le.{0} k n → ∃ A, Boundary.StrictFrame A
+'Boundary.Projective.strict_exists' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.strict_in_range : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ}
+  (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n) (hp : Boundary.Positive Z) (Y : Boundary.Projective.Rows ℝ k)
+  {A : Boundary.Mat k n ℝ},
+  Boundary.StrictFrame A →
+    Eq.{1} (HMul.hMul.{0, 0, 0} A Z) (Matrix.of.{0, 0, 0} ↑Y) →
+      Membership.mem.{0, 0} (Set.range.{0, 1} (Boundary.Projective.push hn hp))
+        (TauCeti.finiteGrassmannian.frameSpan.{0} Y)
+'Boundary.Projective.strict_in_range' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.strict_interior : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ}
+  (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n) (hp : Boundary.Positive Z) {C : Boundary.Mat k n ℝ},
+  Boundary.StrictFrame C →
+    ∀ (hCZ : Ne.{1} (Boundary.Projective.minors (HMul.hMul.{0, 0, 0} C Z)) 0),
+      Membership.mem.{0, 0} (interior.{0} (Set.range.{0, 1} (Boundary.Projective.push hn hp)))
+        (TauCeti.finiteGrassmannian.frameSpan.{0} (Boundary.Projective.rowFrame (HMul.hMul.{0, 0, 0} C Z) hCZ))
+'Boundary.Projective.strict_interior' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.inside_encode : ∀ {k : ℕ},
+  LE.le.{0} 1 k →
+    ∀ (D : Set.{0} (Boundary.Projective.Gr ℝ k)),
+      Eq.{1} (Boundary.Projective.inside (Boundary.Projective.grass k) (Set.image.{0, 0} Boundary.Projective.encode D))
+        (Set.image.{0, 0} Boundary.Projective.encode (interior.{0} D))
+'Boundary.Projective.inside_encode' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.projected_continuous : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ}
+  (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n) (hp : Boundary.Positive Z),
+  Continuous.{0, 0} (Boundary.Projective.projected hn hp)
+'Boundary.Projective.projected_continuous' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.projected_inside : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ},
+  LE.le.{0} 1 k →
+    ∀ (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n) (hp : Boundary.Positive Z) (A : Boundary.Projective.Sources k n),
+      Boundary.StrictFrame ↑A →
+        Membership.mem.{0, 0} (Boundary.Projective.inside (Boundary.Projective.grass k) (Boundary.Projective.tree Z))
+          (Boundary.Projective.projected hn hp A)
+'Boundary.Projective.projected_inside' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.tree_interior_nonempty : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ},
+  LE.le.{0} 1 k →
+    LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+      Boundary.Positive Z →
+        Set.Nonempty.{0} (Boundary.Projective.inside (Boundary.Projective.grass k) (Boundary.Projective.tree Z))
+'Boundary.Projective.tree_interior_nonempty' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.tree_closure : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ},
+  LE.le.{0} 1 k →
+    LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+      Boundary.Positive Z →
+        Eq.{1} (closure.{0} (Boundary.Projective.inside (Boundary.Projective.grass k) (Boundary.Projective.tree Z)))
+          (Boundary.Projective.tree Z)
+'Boundary.Projective.tree_closure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.tree_regular : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ},
+  LE.le.{0} 1 k →
+    LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+      Boundary.Positive Z →
+        Eq.{1} (Boundary.Projective.regularize (Boundary.Projective.grass k) (Boundary.Projective.tree Z))
+          (Boundary.Projective.tree Z)
+'Boundary.Projective.tree_regular' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.extend_tuple : ∀ {k : ℕ} (I : Boundary.Projective.Labels k),
+  Function.Injective.{1, 1} I → ∃ e, Eq.{1} (Boundary.Projective.Chart.pivot e) I
+'Boundary.Projective.Chart.extend_tuple' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.frame_pivot : ∀ {k : ℕ} (e : Boundary.Positions k) {K : Type} [inst : CommRing.{0} K]
+  (y : Boundary.Index k → K),
+  Eq.{1}
+    (Matrix.submatrix.{0, 0, 0, 0, 0} (Boundary.Projective.Chart.frame e y) id.{1} (Boundary.Projective.Chart.pivot e))
+    1
+'Boundary.Projective.Chart.frame_pivot' depends on axioms: [propext, Quot.sound.{u}]
+@Boundary.Projective.Chart.frame_free : ∀ {k : ℕ} (e : Boundary.Positions k) {K : Type} [inst : CommRing.{0} K]
+  (y : Boundary.Index k → K),
+  Eq.{1}
+    (Matrix.submatrix.{0, 0, 0, 0, 0} (Boundary.Projective.Chart.frame e y) id.{1} (Boundary.Projective.Chart.free e))
+    (Matrix.of.{0, 0, 0} fun i j => y (Prod.mk.{0, 0} i j))
+'Boundary.Projective.Chart.frame_free' depends on axioms: [propext, Quot.sound.{u}]
+@Boundary.Projective.Chart.frame_one : ∀ {k : ℕ} (e : Boundary.Positions k) {K : Type} [inst : CommRing.{0} K]
+  (y : Boundary.Index k → K),
+  Eq.{1} (Boundary.Projective.detList (Boundary.Projective.Chart.frame e y) (Boundary.Projective.Chart.pivot e)) 1
+'Boundary.Projective.Chart.frame_one' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.frame_entry : ∀ {k : ℕ} (e : Boundary.Positions k) {K : Type} [inst : CommRing.{0} K]
+  (y : Boundary.Index k → K) (ij : Boundary.Index k),
+  Eq.{1} (Boundary.Projective.detList (Boundary.Projective.Chart.frame e y) (Boundary.Projective.Chart.entry e ij))
+    (y ij)
+'Boundary.Projective.Chart.frame_entry' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.frame_nonzero : ∀ {k : ℕ} (e : Boundary.Positions k) {K : Type} [inst : Field.{0} K]
+  (y : Boundary.Index k → K), Ne.{1} (Boundary.Projective.minors (Boundary.Projective.Chart.frame e y)) 0
+'Boundary.Projective.Chart.frame_nonzero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.param_mem : ∀ {k : ℕ} (e : Boundary.Positions k) {K : Type} [inst : Field.{0} K]
+  (y : Boundary.Index k → K),
+  Membership.mem.{0, 0} (Projectivization.affineOpen.{0, 0} (Boundary.Projective.Chart.pivot e))
+    (Boundary.Projective.Chart.param e y)
+'Boundary.Projective.Chart.param_mem' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.param_affine : ∀ {k : ℕ} (e : Boundary.Positions k) {K : Type} [inst : Field.{0} K]
+  (y : Boundary.Index k → K),
+  Eq.{1} (Boundary.Canonical.affine (Boundary.Projective.Chart.pivot e) (Boundary.Projective.Chart.param e y))
+    (Boundary.Projective.minors (Boundary.Projective.Chart.frame e y))
+'Boundary.Projective.Chart.param_affine' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.recover : ∀ {k : ℕ} (e : Boundary.Positions k) {K : Type} [inst : Field.{0} K]
+  (y : Boundary.Index k → K) (i : Boundary.Index k),
+  Eq.{1}
+    (Boundary.Canonical.affine (Boundary.Projective.Chart.pivot e) (Boundary.Projective.Chart.param e y)
+      (Boundary.Projective.Chart.entry e i))
+    (y i)
+'Boundary.Projective.Chart.recover' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.param_injective : ∀ {k : ℕ} (e : Boundary.Positions k) {K : Type} [inst : Field.{0} K],
+  Function.Injective.{1, 1} (Boundary.Projective.Chart.param e)
+'Boundary.Projective.Chart.param_injective' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.factor : ∀ {k : ℕ} (e : Boundary.Positions k) {K : Type} [inst : Field.{0} K]
+  (Y : Boundary.Mat k (HAdd.hAdd.{0, 0, 0} k 4) K),
+  Ne.{1} (Boundary.Projective.minors Y (Boundary.Projective.Chart.pivot e)) 0 →
+    ∃ x,
+      Eq.{1} Y
+        (HMul.hMul.{0, 0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Y id.{1} (Boundary.Projective.Chart.pivot e))
+          (Boundary.Projective.Chart.frame e x))
+'Boundary.Projective.Chart.factor' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.range_param : ∀ {k : ℕ} (e : Boundary.Positions k) {K : Type} [inst : Field.{0} K],
+  Eq.{1} (Set.range.{0, 1} (Boundary.Projective.Chart.param e))
+    (Set.range.{0, 1} Boundary.Projective.encode ∩
+      Projectivization.affineOpen.{0, 0} (Boundary.Projective.Chart.pivot e))
+'Boundary.Projective.Chart.range_param' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.pivot_of_mem : ∀ {k : ℕ} {K : Type} [inst : Field.{0} K]
+  {x : Projectivization.{0, 0} K (Boundary.Projective.Labels k → K)},
+  Membership.mem.{0, 0} (Set.range.{0, 1} Boundary.Projective.encode) x →
+    ∀ {I : Boundary.Projective.Labels k},
+      Membership.mem.{0, 0} (Projectivization.affineOpen.{0, 0} I) x → ∃ e, Eq.{1} (Boundary.Projective.Chart.pivot e) I
+'Boundary.Projective.Chart.pivot_of_mem' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.cover : ∀ {k : ℕ} {K : Type} [inst : Field.{0} K]
+  {x : Projectivization.{0, 0} K (Boundary.Projective.Labels k → K)},
+  Membership.mem.{0, 0} (Set.range.{0, 1} Boundary.Projective.encode) x →
+    ∃ e, Membership.mem.{0, 0} (Set.range.{0, 1} (Boundary.Projective.Chart.param e)) x
+'Boundary.Projective.Chart.cover' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.coords_param : ∀ {k : ℕ} (e : Boundary.Positions k) {K : Type} [inst : Field.{0} K]
+  (x : Boundary.Index k → K), Eq.{1} (Boundary.Projective.Chart.coords e (Boundary.Projective.Chart.param e x)) x
+'Boundary.Projective.Chart.coords_param' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.chart_injective : ∀ {k : ℕ} (e : Boundary.Positions k) {K : Type} [inst : Field.{0} K]
+  {V : Set.{0} (Projectivization.{0, 0} K (Boundary.Projective.Labels k → K))}
+  (hV : Eq.{1} V (Set.range.{0, 1} Boundary.Projective.encode)),
+  Function.Injective.{1, 1} (Boundary.Projective.Chart.chart e hV)
+'Boundary.Projective.Chart.chart_injective' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.image_chart : ∀ {k : ℕ} (e : Boundary.Positions k) {K : Type} [inst : Field.{0} K]
+  {V : Set.{0} (Projectivization.{0, 0} K (Boundary.Projective.Labels k → K))}
+  (hV : Eq.{1} V (Set.range.{0, 1} Boundary.Projective.encode)) (U : Set.{0} (Boundary.Index k → K)),
+  Eq.{1} (Set.image.{0, 0} (Boundary.Projective.Chart.chart e hV) U)
+    (Set.preimage.{0, 0} Subtype.val.{1}
+      (Projectivization.affineOpen.{0, 0} (Boundary.Projective.Chart.pivot e) ∩
+        Set.preimage.{0, 0} (Boundary.Projective.Chart.coords e) U))
+'Boundary.Projective.Chart.image_chart' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.chart_cover : ∀ {k : ℕ} {K : Type} [inst : Field.{0} K]
+  {V : Set.{0} (Projectivization.{0, 0} K (Boundary.Projective.Labels k → K))}
+  (hV : Eq.{1} V (Set.range.{0, 1} Boundary.Projective.encode)) (x : ↑V),
+  ∃ e, Membership.mem.{0, 0} (Set.range.{0, 1} (Boundary.Projective.Chart.chart e hV)) x
+'Boundary.Projective.Chart.chart_cover' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.eval_polynomial : ∀ {k : ℕ} (e : Boundary.Positions k) {K : Type} [inst : Field.{0} K]
+  (y : Boundary.Index k → K) (I : Boundary.Projective.Labels k),
+  Eq.{1} ((MvPolynomial.eval.{0, 0} y) (Boundary.Projective.Chart.polynomial e K I))
+    (Boundary.Projective.minors (Boundary.Projective.Chart.frame e y) I)
+'Boundary.Projective.Chart.eval_polynomial' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.eval_restrict : ∀ {k : ℕ} (e : Boundary.Positions k) (y : Boundary.Index k → ℂ)
+  (F : MvPolynomial.{0, 0} (Boundary.Projective.Labels k) ℂ),
+  Eq.{1} ((MvPolynomial.eval.{0, 0} y) ((Boundary.Projective.Chart.restrict e) F))
+    ((MvPolynomial.eval.{0, 0} (Boundary.Projective.minors (Boundary.Projective.Chart.frame e y))) F)
+'Boundary.Projective.Chart.eval_restrict' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.restrict_onto : ∀ {k : ℕ} (e : Boundary.Positions k),
+  Function.Surjective.{1, 1} ⇑(Boundary.Projective.Chart.restrict e)
+'Boundary.Projective.Chart.restrict_onto' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.restrict_ideal : ∀ {k : ℕ} (e : Boundary.Positions k),
+  Eq.{1}
+    (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ
+      (Boundary.Canonical.affinePart (Boundary.Projective.grass k) (Boundary.Projective.Chart.pivot e)))
+    (RingHom.ker.{0, 0, 0} (Boundary.Projective.Chart.restrict e))
+'Boundary.Projective.Chart.restrict_ideal' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.ringEquiv : {k : ℕ} →
+  (e : Boundary.Positions k) →
+    RingEquiv.{0, 0} (Boundary.Canonical.ChartRing (Boundary.Projective.grass k) (Boundary.Projective.Chart.pivot e))
+      (MvPolynomial.{0, 0} (Boundary.Index k) ℂ)
+'Boundary.Projective.Chart.ringEquiv' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.Chart.normal : ∀ (k : ℕ), Boundary.Canonical.Normal (Boundary.Projective.grass k)
+'Boundary.Projective.Chart.normal' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.coords_continuous : ∀ {k : ℕ} (e : Boundary.Positions k),
+  ContinuousOn.{0, 0} (Boundary.Projective.Chart.coords e)
+    (Projectivization.affineOpen.{0, 0} (Boundary.Projective.Chart.pivot e))
+'Boundary.Projective.Chart.coords_continuous' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.real_embedding : ∀ {k : ℕ} (e : Boundary.Positions k) (hk : LE.le.{0} 1 k),
+  Topology.IsOpenEmbedding.{0, 0} (Boundary.Projective.Chart.chart e ⋯)
+'Boundary.Projective.Chart.real_embedding' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.real_charts : ∀ {k : ℕ},
+  LE.le.{0} 1 k →
+    Nonempty.{1} (ChartedSpace.{0, 0} (Boundary.Index k → ℝ) ↑(Boundary.Projective.real (Boundary.Projective.grass k)))
+'Boundary.Projective.Chart.real_charts' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.atlas_inside : ∀ {k : ℕ},
+  LE.le.{0} 1 k →
+    ∀ (S : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels k))),
+      Boundary.Projective.atlas (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k) S
+'Boundary.Projective.Chart.atlas_inside' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.AffineSpace.open_basic : ∀ {ι : Type} (F : MvPolynomial.{0, 0} ι ℂ),
+  IsOpen.{0} (Boundary.Projective.AffineSpace.basic F)
+'Boundary.Projective.AffineSpace.open_basic' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.AffineSpace.closed_zero : ∀ {ι : Type} (I : Ideal.{0} (MvPolynomial.{0, 0} ι ℂ)),
+  IsClosed.{0} (MvPolynomial.zeroLocus.{0, 0, 0} ℂ I)
+'Boundary.Projective.AffineSpace.closed_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.AffineSpace.recover_closed : ∀ {ι : Type} {S : Set.{0} (ι → ℂ)},
+  IsClosed.{0} S → Eq.{1} (MvPolynomial.zeroLocus.{0, 0, 0} ℂ (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ S)) S
+'Boundary.Projective.AffineSpace.recover_closed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.AffineSpace.prime_ideal : ∀ {ι : Type} {S : Set.{0} (ι → ℂ)},
+  IsIrreducible.{0} S → Ideal.IsPrime.{0} (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ S)
+'Boundary.Projective.AffineSpace.prime_ideal' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.AffineSpace.irreducible_zero : ∀ {ι : Type} [Finite.{1} ι]
+  (P : PrimeSpectrum.{0} (MvPolynomial.{0, 0} ι ℂ)),
+  IsIrreducible.{0} (MvPolynomial.zeroLocus.{0, 0, 0} ℂ (PrimeSpectrum.asIdeal.{0} P))
+'Boundary.Projective.AffineSpace.irreducible_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.AffineSpace.closedIso : (ι : Type) →
+  [Finite.{1} ι] →
+    OrderIso.{0, 0} (TopologicalSpace.IrreducibleCloseds.{0} (ι → ℂ))
+      (OrderDual.{0} (PrimeSpectrum.{0} (MvPolynomial.{0, 0} ι ℂ)))
+'Boundary.Projective.AffineSpace.closedIso' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.AffineSpace.dimension : ∀ (ι : Type) [Finite.{1} ι],
+  Eq.{1} (topologicalKrullDim.{0} (ι → ℂ)) ↑(Nat.card.{0} ι)
+'Boundary.Projective.AffineSpace.dimension' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.complex_continuous : ∀ {k : ℕ} (e : Boundary.Positions k),
+  Continuous.{0, 0} (Boundary.Projective.Chart.param e)
+'Boundary.Projective.Chart.complex_continuous' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.complex_coords_open : ∀ {k : ℕ} (e : Boundary.Positions k)
+  {U : Set.{0} (Boundary.Index k → ℂ)},
+  IsOpen.{0} U →
+    IsOpen.{0}
+      (Projectivization.affineOpen.{0, 0} (Boundary.Projective.Chart.pivot e) ∩
+        Set.preimage.{0, 0} (Boundary.Projective.Chart.coords e) U)
+'Boundary.Projective.Chart.complex_coords_open' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.complex_embedding : ∀ {k : ℕ} (e : Boundary.Positions k),
+  Topology.IsOpenEmbedding.{0, 0} (Boundary.Projective.Chart.chart e ⋯)
+'Boundary.Projective.Chart.complex_embedding' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.dimension_of_cover : ∀ {A B : Type} [inst : TopologicalSpace.{0} A]
+  [inst_1 : TopologicalSpace.{0} B],
+  (∀ (x : B), ∃ f, Topology.IsOpenEmbedding.{0, 0} f ∧ Membership.mem.{0, 0} (Set.range.{0, 1} f) x) →
+    LE.le.{0} (topologicalKrullDim.{0} B) (topologicalKrullDim.{0} A)
+'Boundary.Projective.Chart.dimension_of_cover' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.Chart.grass_dimension : ∀ (k : ℕ),
+  Eq.{1} (topologicalKrullDim.{0} ↑(Boundary.Projective.grass k)) (HMul.hMul.{0, 0, 0} 4 ↑k)
+'Boundary.Projective.Chart.grass_dimension' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.eval_universalMinor : ∀ {k : ℕ} (x : Boundary.Projective.Slots k → ℂ)
+  (s : Boundary.Projective.Labels k),
+  Eq.{1} ((MvPolynomial.eval.{0, 0} x) (Boundary.Projective.universalMinor s))
+    (Boundary.Projective.minors (Boundary.Projective.universal x) s)
+'Boundary.Projective.eval_universalMinor' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.eval_universal : ∀ {k : ℕ} (x : Boundary.Projective.Slots k → ℂ)
+  (F : MvPolynomial.{0, 0} (Boundary.Projective.Labels k) ℂ),
+  Eq.{1} ((MvPolynomial.eval.{0, 0} x) ((MvPolynomial.aeval.{0, 0, 0} Boundary.Projective.universalMinor) F))
+    ((MvPolynomial.eval.{0, 0} (Boundary.Projective.minors (Boundary.Projective.universal x))) F)
+'Boundary.Projective.eval_universal' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.frames_open : ∀ (k : ℕ), IsOpen.{0} (Boundary.Projective.frames k)
+'Boundary.Projective.frames_open' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.frames_irreducible : ∀ (k : ℕ), IsIrreducible.{0} (Boundary.Projective.frames k)
+'Boundary.Projective.frames_irreducible' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.frameMap_continuous : ∀ (k : ℕ), Continuous.{0, 0} Boundary.Projective.frameMap
+'Boundary.Projective.frameMap_continuous' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.frameMap_range : ∀ (k : ℕ),
+  Eq.{1} (Set.range.{0, 1} Boundary.Projective.frameMap) (Boundary.Projective.grass k)
+'Boundary.Projective.frameMap_range' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.grass_irreducible : ∀ (k : ℕ), IsIrreducible.{0} (Boundary.Projective.grass k)
+'Boundary.Projective.grass_irreducible' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.complexify : ∀ {k : ℕ} (e : Boundary.Positions k) (x : Boundary.Index k → ℝ),
+  Eq.{1} (Boundary.Projective.inclusion (Boundary.Projective.Chart.param e x))
+    (Boundary.Projective.Chart.param e (Boundary.Affine.cx x))
+'Boundary.Projective.Chart.complexify' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.polynomial_dense : ∀ {ι : Type} (p : Boundary.Affine.Poly ι)
+  {U : Set.{0} (Boundary.Affine.Point ι)},
+  IsOpen.{0} U →
+    Set.Nonempty.{0} U →
+      (∀ (y : Boundary.Affine.Point ι),
+          Membership.mem.{0, 0} U y → Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Affine.cx y)) p) 0) →
+        Eq.{1} p 0
+'Boundary.Projective.Chart.polynomial_dense' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.param_closure : ∀ {k : ℕ} (e : Boundary.Positions k),
+  LE.le.{0} 1 k →
+    ∀ {U : Set.{0} (Boundary.Index k → ℝ)},
+      IsOpen.{0} U →
+        Set.Nonempty.{0} U →
+          Eq.{1}
+            (closure.{0}
+              (Set.image.{0, 0} Boundary.Projective.inclusion (Set.image.{0, 0} (Boundary.Projective.Chart.param e) U)))
+            (Boundary.Projective.grass k)
+'Boundary.Projective.Chart.param_closure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Chart.generated : ∀ {k : ℕ},
+  LE.le.{0} 1 k →
+    ∀ {S : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels k))},
+      Set.Nonempty.{0} (Boundary.Projective.inside (Boundary.Projective.grass k) S) →
+        Eq.{1}
+          (closure.{0}
+            (Set.image.{0, 0} Boundary.Projective.inclusion
+              (Boundary.Projective.inside (Boundary.Projective.grass k) S)))
+          (Boundary.Projective.grass k)
+'Boundary.Projective.Chart.generated' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.patch_of_atlas : ∀ {α : Type} [inst : TopologicalSpace.{0} α] {S : Set.{0} α} {d : ℕ},
+  Set.Nonempty.{0} S →
+    Nonempty.{1} (ChartedSpace.{0, 0} (EuclideanSpace.{0, 0} ℝ (Fin d)) ↑S) → Boundary.Projective.Patch S d
+'Boundary.Projective.patch_of_atlas' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.initial_geometry : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ} (normal : Bool),
+  LE.le.{0} 1 k →
+    LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+      Boundary.Positive Z →
+        Boundary.Canonical.Geometry normal (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k)
+          (Boundary.Projective.tree Z)
+'Boundary.Projective.initial_geometry' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.initial_region : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ},
+  LE.le.{0} 1 k →
+    LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+      Boundary.Positive Z →
+        Boundary.Projective.Region (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k) (Boundary.Projective.tree Z)
+'Boundary.Projective.initial_region' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.initial_face : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ},
+  LE.le.{0} 1 k →
+    LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+      Boundary.Positive Z →
+        Boundary.Projective.Face (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k) (Boundary.Projective.tree Z)
+'Boundary.Projective.initial_face' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.initial_properties : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ},
+  LE.le.{0} 1 k →
+    LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+      Boundary.Positive Z →
+        Boundary.Canonical.Normal (Boundary.Projective.grass k) ∧
+          Boundary.Projective.Face (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k)
+              (Boundary.Projective.tree Z) ∧
+            Boundary.Projective.Region (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k)
+                (Boundary.Projective.tree Z) ∧
+              (Boundary.Projective.Recursive (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k)
+                  (Boundary.Projective.tree Z) ↔
+                Boundary.Projective.Atlases (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k)
+                  (Boundary.Projective.tree Z))
+'Boundary.Projective.initial_properties' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.initial_subspaces : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ},
+  LE.le.{0} 1 k →
+    ∀ (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n) (hp : Boundary.Positive Z),
+      have X := Set.range.{0, 1} Boundary.Projective.pluckerPoint;
+      have S :=
+        Set.image.{0, 0} Boundary.Projective.pluckerPoint (Set.range.{0, 1} (Boundary.Projective.project hn hp));
+      Boundary.Canonical.Normal X ∧
+        Boundary.Projective.Region (HMul.hMul.{0, 0, 0} 4 k) X S ∧
+          Eq.{1} (closure.{0} (Set.image.{0, 0} Boundary.Projective.inclusion (Boundary.Projective.inside X S))) X ∧
+            Boundary.Projective.Patch (Boundary.Projective.inside X S) (HMul.hMul.{0, 0, 0} 4 k) ∧
+              (Boundary.Projective.Recursive (HMul.hMul.{0, 0, 0} 4 k) X S ↔
+                Boundary.Projective.Atlases (HMul.hMul.{0, 0, 0} 4 k) X S)
+'Boundary.Projective.initial_subspaces' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.every_initial : ∀ (k n : ℕ),
+  LE.le.{0} 1 k →
+    LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+      ∀ (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ),
+        (∀ (s : Fin (HAdd.hAdd.{0, 0, 0} k 4) → Fin n),
+            StrictMono.{0, 0} s → LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))) →
+          Boundary.Canonical.Normal (Boundary.Projective.grass k) ∧
+            Boundary.Projective.Region (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k)
+              (Boundary.Projective.tree Z)
+'Boundary.Projective.every_initial' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.unsigned_iff_atlases : Boundary.EverySize Boundary.Projective.RegionTest ↔
+  Boundary.EverySize Boundary.Projective.AtlasTest
+'Boundary.Projective.unsigned_iff_atlases' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
