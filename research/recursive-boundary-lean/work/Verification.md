@@ -126,3 +126,7 @@
 06:48 UTC 的 [Descendant](../output/projection/audit/Descendant.txt) 共 317 行、52 项。06:51 UTC 的 [Flag](../output/projection/audit/Flag.txt) 共 282 行、22 项。两次都在独立进程按补充工程方式导入增量编过的模块，核验完整类型及 `#print axioms`。返回码均为 0，无诊断，声明名称按顺序全匹配，74 项均只列 `propext`、`Classical.choice`、`Quot.sound`。首次编译 `Flag` 时局部不可约的 `Positive` 不能直接用作逐项量词。只在应用处展开它，保留原定理类型，重核通过。[最后 12 行](../output/projection/audit/Flag.txt#L271-L282) 直接写出各子式上的条件。
 
 06:49 UTC，再次只读比较 Comparator `1c4585fa33eaed3cd1955143309871a7c79c22c9` 和锁定版本。#6、工具链和依赖清单均未改变。没有官方完整题面可进行 Comparator 比对。
+
+## 全尺寸射影递归
+
+07:01 UTC，补充工程 [AllSizes 审计](../output/projection/audit/AllSizes.lean) 在独立进程返回 0。保存的[原始输出](../output/projection/audit/AllSizes.txt)为 455 行，53 个完整类型与传递公理逐项匹配，无诊断，全部仅用标准三个公理。特别是 [426–455 行](../output/projection/audit/AllSizes.txt#L426-L455) 两个全称量词的否定均无外部前提。审计中用 `rfl` 与 `Iff.rfl` 检查闭包的拓扑、子空间内点、分量和递归方程。所用六个新增模块均已直接单独编过，未重放整套依赖。

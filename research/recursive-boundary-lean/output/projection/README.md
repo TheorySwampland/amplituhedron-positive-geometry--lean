@@ -4,6 +4,10 @@ This package extends the independent [A.1 and P1 obstruction](../lean/README.md)
 
 The base argument uses the finite sign descriptions that any putative positive geometry must have. Here [Formula](Projection/Formula.lean) gives a polynomial formula in the sixteen chart entries and forty source entries. [Image](Projection/Image.lean) projects away the latter and [Closure](Projection/Closure.lean) propagates semialgebraicity under the real operations. [Lift](Projection/Lift.lean) lifts a selected component to a projective component from the inclusion in the parent real locus and the drop in dimension. The [path](Projection/Path.lean) records both the interior and exterior approaches to the third boundary in the ordinary real topology.
 
+## Projective recursion in all sizes
+
+The [all-size proof](Projection/AllSizes.lean) gives two [closed negative statements](audit/AllSizes.txt#L426-L455) in ordinary real and complex projective spaces. The first retains the real region requirements and their recursion. The second tests just the atlas and its propagation and specifies the region as the range of a total map on the nonnegative Grassmannian. See [the definitions](../lean/Boundary/ProjectiveA1.lean), [the projected sets](../lean/Boundary/ProjectiveTree.lean), the [audit](audit/AllSizes.lean) and the [mathematical correspondence](../../work/ProjectiveA1.md).
+
 ## Checked statement
 
 [ManifoldAtFour](Projection/Minimal.lean) asks only for a twelve-dimensional Euclidean atlas on the interior at the end of every four-step chain. Each [Step](Projection/Path.lean) takes one genuine irreducible component of the projective closure of the preceding real boundary, in dimensions 15, 14, 13 and 12. The child region is fixed by the A.1 operation. There is no requirement of finite signs, normality, orientation, or a rational form in this final test.
@@ -41,12 +45,14 @@ lake env lean audit/Four.lean
 lake build Projection.Joint Projection.Region
 lake build Projection.Chain
 lake build Projection.Flag
+lake build Projection.AllSizes
 lake env lean audit/Joint.lean
 lake env lean audit/Ordered.lean
 lake env lean audit/Continuous.lean
 lake env lean audit/Region.lean
 lake env lean audit/Descendant.lean
 lake env lean audit/Flag.lean
+lake env lean audit/AllSizes.lean
 ```
 
 The topology and local-ring extensions have separate entry points. On the shared workstation follow [the unit resource instructions](../../ENTRY.md). No whole package build or replay is required to read the saved reports.

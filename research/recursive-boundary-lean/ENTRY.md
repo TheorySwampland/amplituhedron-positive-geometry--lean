@@ -10,6 +10,8 @@
 
 ### 核验入口
 
+[全尺寸射影递归](work/ProjectiveA1.md)与[实测最终类型](output/projection/audit/AllSizes.txt#L426-L455)直接采用 Mathlib 实、复射影空间。一条否定未定向的递归区域要求，另一条只要求图册并使用非负源平面的完整值域。
+
 [四层实子区](work/Flag.md)和[实测类型](output/projection/audit/Flag.txt#L172-L282)给出每个正矩阵上的真实链、各层实方程、射影半代数性及边界两侧的逼近。双维开片的结论用正数据开族。
 
 [实际四步的最小流形要求](output/projection/Projection/Minimal.lean)及[实测结果](output/projection/audit/Four.txt#L243-L279)直接排除了原题的非空实 Zariski 开集，不需要预先假设父区满足正几何公理。另见[独立恢复](output/projection/README.md)和[同一分量的 A.2 证据](output/projection/audit/Joint.txt)。
