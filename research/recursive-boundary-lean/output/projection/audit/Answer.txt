@@ -1,0 +1,375 @@
+@[reducible] def Boundary.Mat : ℕ → ℕ → Type → Type :=
+fun n m K => Matrix.{0, 0, 0} (Fin n) (Fin m) K
+def Boundary.RealZariskiOpen : {n m : ℕ} → Set.{0} (Boundary.Mat n m ℝ) → Prop :=
+fun {n m} U =>
+  ∃ E,
+    ∀ (Z : Boundary.Mat n m ℝ),
+      Membership.mem.{0, 0} U Z ↔
+        ∃ p, Membership.mem.{0, 0} E p ∧ Ne.{1} ((MvPolynomial.eval.{0, 0} (Boundary.entries Z)) p) 0
+def Boundary.Positive : {n m : ℕ} → Boundary.Mat n m ℝ → Prop :=
+fun {n m} Z =>
+  ∀ (s : Fin m → Fin n),
+    StrictMono.{0, 0} s → LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))
+@[reducible] def Boundary.Projective.CLine : Type → Type :=
+fun ι => Projectivization.{0, 0} ℂ (ι → ℂ)
+@[reducible] def Boundary.Projective.RLine : Type → Type :=
+fun ι => Projectivization.{0, 0} ℝ (ι → ℝ)
+def Boundary.Projective.real : {ι : Type} →
+  Set.{0} (Boundary.Projective.CLine ι) → Set.{0} (Boundary.Projective.RLine ι) :=
+fun {ι} X => Set.preimage.{0, 0} Boundary.Projective.inclusion X
+def Boundary.Projective.inside : {ι : Type} →
+  Set.{0} (Boundary.Projective.CLine ι) →
+    Set.{0} (Boundary.Projective.RLine ι) → Set.{0} (Boundary.Projective.RLine ι) :=
+fun {ι} X S => Set.image.{0, 0} Subtype.val.{1} (interior.{0} (Set.preimage.{0, 0} Subtype.val.{1} S))
+def Boundary.Projective.boundary : {ι : Type} →
+  Set.{0} (Boundary.Projective.CLine ι) →
+    Set.{0} (Boundary.Projective.RLine ι) → Set.{0} (Boundary.Projective.RLine ι) :=
+fun {ι} X S => SDiff.sdiff.{0} S (Boundary.Projective.inside X S)
+def Boundary.Projective.algebraic : {ι : Type} →
+  Set.{0} (Boundary.Projective.CLine ι) →
+    Set.{0} (Boundary.Projective.RLine ι) → Set.{0} (Boundary.Projective.CLine ι) :=
+fun {ι} X S => closure.{0} (Set.image.{0, 0} Boundary.Projective.inclusion (Boundary.Projective.boundary X S))
+def Boundary.Projective.divisor : {ι : Type} →
+  Set.{0} (Boundary.Projective.CLine ι) →
+    Set.{0} (Boundary.Projective.RLine ι) → Set.{0} (Boundary.Projective.CLine ι) → ℕ → Prop :=
+fun {ι} X S Y n =>
+  Y ⊆ Boundary.Projective.algebraic X S ∧
+    Membership.mem.{0, 0} (irreducibleComponents.{0} ↑(Boundary.Projective.algebraic X S))
+        (Set.preimage.{0, 0} Subtype.val.{1} Y) ∧
+      Eq.{1} (topologicalKrullDim.{0} ↑Y) ↑n
+def Boundary.Projective.regularize : {ι : Type} →
+  Set.{0} (Boundary.Projective.CLine ι) →
+    Set.{0} (Boundary.Projective.RLine ι) → Set.{0} (Boundary.Projective.RLine ι) :=
+fun {ι} X S => Set.image.{0, 0} Subtype.val.{1} (closure.{0} (interior.{0} (Set.preimage.{0, 0} Subtype.val.{1} S)))
+def Boundary.Projective.piece : {ι : Type} →
+  Set.{0} (Boundary.Projective.CLine ι) →
+    Set.{0} (Boundary.Projective.RLine ι) →
+      Set.{0} (Boundary.Projective.CLine ι) → Set.{0} (Boundary.Projective.RLine ι) :=
+fun {ι} X S Y => Boundary.Projective.regularize Y (Boundary.Projective.real Y ∩ Boundary.Projective.boundary X S)
+def Boundary.Projective.definedOverReal : {ι : Type} → Set.{0} (Boundary.Projective.CLine ι) → Prop :=
+fun {ι} X =>
+  ∃ E,
+    (∀ (p : MvPolynomial.{0, 0} ι ℝ), Membership.mem.{0, 0} E p → ∃ d, MvPolynomial.IsHomogeneous.{0, 0} p d) ∧
+      ∀ (x : Boundary.Projective.CLine ι),
+        Membership.mem.{0, 0} X x ↔
+          ∀ (p : MvPolynomial.{0, 0} ι ℝ),
+            Membership.mem.{0, 0} E p →
+              Eq.{1}
+                ((MvPolynomial.eval.{0, 0} (Projectivization.rep.{0, 0} x))
+                  ((MvPolynomial.map.{0, 0, 0} Complex.ofRealHom) p))
+                0
+def Boundary.Projective.signs : {ι : Type} → Set.{0} (Boundary.Projective.RLine ι) → Prop :=
+fun {ι} S =>
+  ∃ T,
+    Boundary.Affine.HomogeneousUnion T ∧
+      ∀ (x : Boundary.Projective.RLine ι),
+        Membership.mem.{0, 0} S x ↔
+          ∃ v, Membership.mem.{0, 0} T v ∧ ∃ (hv : Ne.{1} v 0), Eq.{1} (Projectivization.mk.{0, 0} ℝ v hv) x
+@[reducible] def Boundary.Projective.Labels : ℕ → Type :=
+fun k => Fin k → Fin (HAdd.hAdd.{0, 0, 0} k 4)
+def Boundary.Projective.grass : (k : ℕ) → Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels k)) :=
+fun k =>
+  Set.ofPred.{0} fun x =>
+    ∃ A,
+      ∃ (h : Ne.{1} (Boundary.Projective.minors A) 0),
+        Eq.{1} (Projectivization.mk.{0, 0} ℂ (Boundary.Projective.minors A) h) x
+def Boundary.Projective.tree : {k n : ℕ} →
+  Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ → Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels k)) :=
+fun {k n} Z =>
+  Set.ofPred.{0} fun x =>
+    ∃ C,
+      Boundary.Nonnegative C ∧
+        Eq.{1} (Module.finrank.{0, 0} ℝ ↥(Boundary.spanRows C)) k ∧
+          ∃ (h : Ne.{1} (Boundary.Projective.minors (HMul.hMul.{0, 0, 0} C Z)) 0),
+            Eq.{1} (Projectivization.mk.{0, 0} ℝ (Boundary.Projective.minors (HMul.hMul.{0, 0, 0} C Z)) h) x
+structure Boundary.Canonical.Geometry {ι : Type} (normal : Bool) (d : ℕ) (X : Set.{0} (Boundary.Projective.CLine ι))
+  (S : Set.{0} (Boundary.Projective.RLine ι)) : Prop
+number of parameters: 5
+fields:
+  Boundary.Canonical.Geometry.equations : Boundary.Projective.definedOverReal X
+  Boundary.Canonical.Geometry.irreducible : IsIrreducible.{0} X
+  Boundary.Canonical.Geometry.dimension : Eq.{1} (topologicalKrullDim.{0} ↑X) ↑d
+  Boundary.Canonical.Geometry.nonempty : Set.Nonempty.{0} S
+  Boundary.Canonical.Geometry.subset : S ⊆ Boundary.Projective.real X
+  Boundary.Canonical.Geometry.closed : IsClosed.{0} S
+  Boundary.Canonical.Geometry.semialgebraic : Boundary.Projective.signs S
+  Boundary.Canonical.Geometry.dense : Eq.{1} (Boundary.Projective.regularize X S) S
+  Boundary.Canonical.Geometry.normality : Eq.{1} normal Bool.true → Boundary.Canonical.Normal X
+constructor:
+  Boundary.Canonical.Geometry.mk {ι : Type} {normal : Bool} {d : ℕ} {X : Set.{0} (Boundary.Projective.CLine ι)}
+    {S : Set.{0} (Boundary.Projective.RLine ι)} (equations : Boundary.Projective.definedOverReal X)
+    (irreducible : IsIrreducible.{0} X) (dimension : Eq.{1} (topologicalKrullDim.{0} ↑X) ↑d)
+    (nonempty : Set.Nonempty.{0} S) (subset : S ⊆ Boundary.Projective.real X) (closed : IsClosed.{0} S)
+    (semialgebraic : Boundary.Projective.signs S) (dense : Eq.{1} (Boundary.Projective.regularize X S) S)
+    (normality : Eq.{1} normal Bool.true → Boundary.Canonical.Normal X) : Boundary.Canonical.Geometry normal d X S
+@[reducible] def Boundary.Canonical.Expression : {ι : Type} →
+  [Fintype.{0} ι] → ℕ → Set.{0} (Boundary.Projective.CLine ι) → Type :=
+fun {ι} [Fintype.{0} ι] d X => Subtype.{1} fun ω => ω.RationalOn X
+def Boundary.Canonical.form : {ι : Type} →
+  [inst : Fintype.{0} ι] →
+    {d : ℕ} →
+      {X : Set.{0} (Boundary.Projective.CLine ι)} →
+        Boundary.Canonical.Expression d X → Boundary.Canonical.RationalForm d X :=
+fun {ι} [Fintype.{0} ι] {d} {X} a => ⟦a⟧
+def Boundary.Canonical.SignedPoint : {ι : Type} →
+  [inst : Fintype.{0} ι] →
+    {X : Set.{0} (Boundary.Projective.CLine ι)} →
+      {S : Set.{0} (Boundary.Projective.RLine ι)} →
+        Boundary.Canonical.Oriented 0 (Boundary.Projective.inside X S) → Boundary.Canonical.RationalForm 0 X → Prop :=
+fun {ι} [Fintype.{0} ι] {X} {S} o ω =>
+  ∃ x a,
+    Eq.{1} (Boundary.Canonical.form a) ω ∧
+      (↑a).NonzeroOn X ∧
+        ∀ (c : Boundary.Canonical.HolChart 0 X) (u : Boundary.Canonical.Parameter ℂ 0),
+          Membership.mem.{0, 0}
+              (PartialEquiv.target.{0, 0}
+                (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+              u →
+            Membership.mem.{0, 0} (↑a).domain (c.point u) ∧
+              Eq.{1} ((↑a).pull c.point u) (Boundary.Canonical.pointSign o x)
+@[reducible] def Boundary.Canonical.Level : (ι : Type) → [Fintype.{0} ι] → ℕ → Type :=
+fun ι [Fintype.{0} ι] d =>
+  (X : Set.{0} (Boundary.Projective.CLine ι)) →
+    (S : Set.{0} (Boundary.Projective.RLine ι)) →
+      Boundary.Canonical.Oriented d (Boundary.Projective.inside X S) → Boundary.Canonical.RationalForm d X → Prop
+def Boundary.Canonical.Prescribed : {ι : Type} →
+  [inst : Fintype.{0} ι] →
+    {d : ℕ} →
+      {X : Set.{0} (Boundary.Projective.CLine ι)} →
+        {S : Set.{0} (Boundary.Projective.RLine ι)} →
+          Boundary.Canonical.Level ι d →
+            Boundary.Canonical.Oriented (HAdd.hAdd.{0, 0, 0} d 1) (Boundary.Projective.inside X S) →
+              Boundary.Canonical.RationalForm (HAdd.hAdd.{0, 0, 0} d 1) X → Prop :=
+fun {ι} [Fintype.{0} ι] {d} {X} {S} previous o ω =>
+  ∃ a,
+    Eq.{1} (Boundary.Canonical.form a) ω ∧
+      (↑a).NonzeroOn X ∧
+        Boundary.Canonical.NoOtherPoles (↑a) X S ∧
+          ∀ (Y : Set.{0} (Boundary.Projective.CLine ι)),
+            Boundary.Projective.divisor X S Y d →
+              ∃ b e,
+                Boundary.Canonical.Induced o b ∧
+                  previous Y (Boundary.Projective.piece X S Y) b (Boundary.Canonical.form e) ∧
+                    Boundary.Canonical.Residue (↑a) (↑e) X Y
+def Boundary.Canonical.UniqueAt : {A : Type} → (A → Prop) → A → Prop :=
+fun {A} P a => P a ∧ ∀ (b : A), P b → Eq.{1} b a
+def Boundary.Canonical.IsCanonical : {ι : Type} →
+  [inst : Fintype.{0} ι] → Bool → (d : ℕ) → Boundary.Canonical.Level ι d :=
+fun {ι} [Fintype.{0} ι] normal x => Nat.brecOn.{1} x (Boundary.Canonical.IsCanonical._f normal)
+def Boundary.Canonical.PositiveGeometry : {ι : Type} →
+  [Fintype.{0} ι] → Bool → ℕ → Set.{0} (Boundary.Projective.CLine ι) → Set.{0} (Boundary.Projective.RLine ι) → Prop :=
+fun {ι} [Fintype.{0} ι] normal d X S => ∃ o ω, Boundary.Canonical.IsCanonical normal d X S o ω
+def Boundary.Canonical.Assertion : Bool → Prop :=
+fun normal =>
+  ∀ (k n : ℕ),
+    LE.le.{0} 1 k →
+      LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+        ∃ U,
+          Boundary.RealZariskiOpen U ∧
+            Set.Nonempty.{0} U ∧
+              ∀ (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ),
+                Membership.mem.{0, 0} U Z →
+                  (∀ (s : Fin (HAdd.hAdd.{0, 0, 0} k 4) → Fin n),
+                      StrictMono.{0, 0} s →
+                        LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))) →
+                    Boundary.Canonical.PositiveGeometry normal (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k)
+                      (Boundary.Projective.tree Z)
+@Boundary.Canonical.Geometry.region : ∀ {ι : Type} [inst : Fintype.{0} ι] {normal : Bool} {d : ℕ}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)},
+  Boundary.Canonical.Geometry normal d X S →
+    ∀ (o : Boundary.Canonical.Oriented d (Boundary.Projective.inside X S)), Boundary.Projective.Region d X S
+'Boundary.Canonical.Geometry.region' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.form_eq_iff : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} (a b : Boundary.Canonical.Expression d X),
+  Eq.{1} (Boundary.Canonical.form a) (Boundary.Canonical.form b) ↔ (↑a).Same (↑b) X
+'Boundary.Canonical.form_eq_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.canonical_zero : ∀ {ι : Type} [inst : Fintype.{0} ι] {normal : Bool}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)}
+  {o : Boundary.Canonical.Oriented 0 (Boundary.Projective.inside X S)} {ω : Boundary.Canonical.RationalForm 0 X},
+  Boundary.Canonical.IsCanonical normal 0 X S o ω ↔
+    Boundary.Canonical.Geometry normal 0 X S ∧
+      Set.Subsingleton.{0} X ∧ Eq.{1} S (Boundary.Projective.real X) ∧ Boundary.Canonical.SignedPoint o ω
+'Boundary.Canonical.canonical_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.canonical_succ : ∀ {ι : Type} [inst : Fintype.{0} ι] {normal : Bool} {d : ℕ}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)}
+  {o : Boundary.Canonical.Oriented (HAdd.hAdd.{0, 0, 0} d 1) (Boundary.Projective.inside X S)}
+  {ω : Boundary.Canonical.RationalForm (HAdd.hAdd.{0, 0, 0} d 1) X},
+  Boundary.Canonical.IsCanonical normal (HAdd.hAdd.{0, 0, 0} d 1) X S o ω ↔
+    Boundary.Canonical.Geometry normal (HAdd.hAdd.{0, 0, 0} d 1) X S ∧
+      Boundary.Canonical.Prescribed (Boundary.Canonical.IsCanonical normal d) o ω ∧
+        ∀ (η : Boundary.Canonical.RationalForm (HAdd.hAdd.{0, 0, 0} d 1) X),
+          Boundary.Canonical.Prescribed (Boundary.Canonical.IsCanonical normal d) o η → Eq.{1} η ω
+'Boundary.Canonical.canonical_succ' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.IsCanonical.geometry : ∀ {ι : Type} [inst : Fintype.{0} ι] {normal : Bool} {d : ℕ}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)}
+  {o : Boundary.Canonical.Oriented d (Boundary.Projective.inside X S)} {ω : Boundary.Canonical.RationalForm d X},
+  Boundary.Canonical.IsCanonical normal d X S o ω → Boundary.Canonical.Geometry normal d X S
+'Boundary.Canonical.IsCanonical.geometry' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.IsCanonical.nonzero : ∀ {ι : Type} [inst : Fintype.{0} ι] {normal : Bool} {d : ℕ}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)}
+  {o : Boundary.Canonical.Oriented d (Boundary.Projective.inside X S)} {ω : Boundary.Canonical.RationalForm d X},
+  Boundary.Canonical.IsCanonical normal d X S o ω → ∃ a, Eq.{1} (Boundary.Canonical.form a) ω ∧ (↑a).NonzeroOn X
+'Boundary.Canonical.IsCanonical.nonzero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.IsCanonical.child : ∀ {ι : Type} [inst : Fintype.{0} ι] {normal : Bool} {d : ℕ}
+  {X Y : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)}
+  {o : Boundary.Canonical.Oriented (HAdd.hAdd.{0, 0, 0} d 1) (Boundary.Projective.inside X S)}
+  {ω : Boundary.Canonical.RationalForm (HAdd.hAdd.{0, 0, 0} d 1) X},
+  Boundary.Canonical.IsCanonical normal (HAdd.hAdd.{0, 0, 0} d 1) X S o ω →
+    Boundary.Projective.divisor X S Y d →
+      ∃ b e,
+        Boundary.Canonical.Induced o b ∧
+          Boundary.Canonical.IsCanonical normal d Y (Boundary.Projective.piece X S Y) b (Boundary.Canonical.form e) ∧
+            ∃ a,
+              Eq.{1} (Boundary.Canonical.form a) ω ∧
+                Boundary.Canonical.NoOtherPoles (↑a) X S ∧ Boundary.Canonical.Residue (↑a) (↑e) X Y
+'Boundary.Canonical.IsCanonical.child' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.PositiveGeometry.recursive : ∀ {ι : Type} [inst : Fintype.{0} ι] {normal : Bool} {d : ℕ}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)},
+  Boundary.Canonical.PositiveGeometry normal d X S → Boundary.Projective.Recursive d X S
+'Boundary.Canonical.PositiveGeometry.recursive' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.inside_mem : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} (x : ↑(Boundary.Projective.inside X S)),
+  Membership.mem.{0, 0} X (Boundary.Projective.inclusion ↑x)
+'Boundary.Canonical.inside_mem' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.SignedPoint.unique : ∀ {ι : Type} [inst : Fintype.{0} ι] {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} {o : Boundary.Canonical.Oriented 0 (Boundary.Projective.inside X S)}
+  {ω η : Boundary.Canonical.RationalForm 0 X},
+  Set.Subsingleton.{0} X → Boundary.Canonical.SignedPoint o ω → Boundary.Canonical.SignedPoint o η → Eq.{1} ω η
+'Boundary.Canonical.SignedPoint.unique' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.IsCanonical.unique : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ} {normal : Bool}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)}
+  {o : Boundary.Canonical.Oriented d (Boundary.Projective.inside X S)} {ω η : Boundary.Canonical.RationalForm d X},
+  Boundary.Canonical.IsCanonical normal d X S o ω → Boundary.Canonical.IsCanonical normal d X S o η → Eq.{1} ω η
+'Boundary.Canonical.IsCanonical.unique' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.IsCanonical.unique_prescribed : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ} {normal : Bool}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)}
+  {o : Boundary.Canonical.Oriented (HAdd.hAdd.{0, 0, 0} d 1) (Boundary.Projective.inside X S)}
+  {ω : Boundary.Canonical.RationalForm (HAdd.hAdd.{0, 0, 0} d 1) X},
+  Boundary.Canonical.IsCanonical normal (HAdd.hAdd.{0, 0, 0} d 1) X S o ω →
+    ExistsUnique.{1} fun η => Boundary.Canonical.Prescribed (Boundary.Canonical.IsCanonical normal d) o η
+'Boundary.Canonical.IsCanonical.unique_prescribed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.IsCanonical.poles : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ} {normal : Bool}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)}
+  {o : Boundary.Canonical.Oriented (HAdd.hAdd.{0, 0, 0} d 1) (Boundary.Projective.inside X S)}
+  {ω : Boundary.Canonical.RationalForm (HAdd.hAdd.{0, 0, 0} d 1) X},
+  Boundary.Canonical.IsCanonical normal (HAdd.hAdd.{0, 0, 0} d 1) X S o ω →
+    ∃ a,
+      Eq.{1} (Boundary.Canonical.form a) ω ∧
+        (↑a).NonzeroOn X ∧
+          Boundary.Canonical.NoOtherPoles (↑a) X S ∧
+            ∀ (Y : Set.{0} (Boundary.Projective.CLine ι)),
+              Boundary.Projective.divisor X S Y d →
+                ∃ D,
+                  Boundary.Canonical.DenseOpen Y D ∧
+                    Set.Nonempty.{0} D ∧
+                      ∀ (p : Boundary.Projective.CLine ι),
+                        Membership.mem.{0, 0} D p →
+                          Boundary.Canonical.Smooth (HAdd.hAdd.{0, 0, 0} d 1) X p ∧
+                            Boundary.Canonical.Smooth d Y p ∧ ¬Boundary.Canonical.RegularAt (↑a) X p
+'Boundary.Canonical.IsCanonical.poles' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.IsCanonical.terminal : ∀ {ι : Type} [inst : Fintype.{0} ι] {normal : Bool}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)}
+  {o : Boundary.Canonical.Oriented 0 (Boundary.Projective.inside X S)} {ω : Boundary.Canonical.RationalForm 0 X},
+  Boundary.Canonical.IsCanonical normal 0 X S o ω →
+    ∃ x a,
+      Eq.{1} (Boundary.Canonical.form a) ω ∧
+        (Eq.{1} (Boundary.Canonical.pointSign o x) 1 ∨ Eq.{1} (Boundary.Canonical.pointSign o x) (-1)) ∧
+          ∀ (c : Boundary.Canonical.HolChart 0 X) (u : Boundary.Canonical.Parameter ℂ 0),
+            Membership.mem.{0, 0}
+                (PartialEquiv.target.{0, 0}
+                  (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+                u →
+              Membership.mem.{0, 0} (↑a).domain (c.point u) ∧
+                Eq.{1} ((↑a).pull c.point u) (Boundary.Canonical.pointSign o x)
+'Boundary.Canonical.IsCanonical.terminal' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.no_projective_atlases : ¬∀ (k n : ℕ),
+    LE.le.{0} 1 k →
+      ∀ (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n),
+        ∃ U,
+          Boundary.RealZariskiOpen U ∧
+            Set.Nonempty.{0} U ∧
+              ∀ (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ),
+                Membership.mem.{0, 0} U Z →
+                  ∀
+                    (hp :
+                      ∀ (s : Fin (HAdd.hAdd.{0, 0, 0} k 4) → Fin n),
+                        StrictMono.{0, 0} s →
+                          LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))),
+                    Boundary.Projective.Atlases (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k)
+                      (Set.range.{0, 1} (Boundary.Projective.mapPlane hn hp))
+'Boundary.Projective.no_projective_atlases' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.no_projective_recursion : ¬∀ (k n : ℕ),
+    LE.le.{0} 1 k →
+      LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+        ∃ U,
+          Boundary.RealZariskiOpen U ∧
+            Set.Nonempty.{0} U ∧
+              ∀ (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ),
+                Membership.mem.{0, 0} U Z →
+                  (∀ (s : Fin (HAdd.hAdd.{0, 0, 0} k 4) → Fin n),
+                      StrictMono.{0, 0} s →
+                        LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))) →
+                    Boundary.Projective.Recursive (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k)
+                      (Boundary.Projective.tree Z)
+'Boundary.Projective.no_projective_recursion' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.necessary : ∀ {normal : Bool},
+  Boundary.Canonical.Assertion normal → Boundary.EverySize Boundary.Projective.AtlasTest
+'Boundary.Canonical.necessary' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.open_failure : ∃ V,
+  IsOpen.{0} V ∧
+    Membership.mem.{0, 0} V Boundary.sample ∧
+      ∀ (Z : Boundary.Mat 10 8 ℝ),
+        Membership.mem.{0, 0} V Z →
+          Boundary.Positive Z ∧
+            ∀ (normal : Bool),
+              ¬Boundary.Canonical.PositiveGeometry normal 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z)
+'Boundary.Canonical.open_failure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.in_every_open : ∀ {U : Set.{0} (Boundary.Mat 10 8 ℝ)},
+  Boundary.RealZariskiOpen U →
+    Set.Nonempty.{0} U →
+      ∃ Z,
+        Membership.mem.{0, 0} U Z ∧
+          (∀ (s : Fin 8 → Fin 10),
+              StrictMono.{0, 0} s → LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))) ∧
+            ∀ (normal : Bool),
+              ¬Boundary.Canonical.PositiveGeometry normal 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z)
+'Boundary.Canonical.in_every_open' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.failure : ∀ (normal : Bool), ¬Boundary.Canonical.Assertion normal
+'Boundary.Canonical.failure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.with_normality : ¬Boundary.Canonical.Assertion Bool.true
+'Boundary.Canonical.with_normality' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.without_normality : ¬Boundary.Canonical.Assertion Bool.false
+'Boundary.Canonical.without_normality' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.no_canonical_family : ∀ (normal : Bool),
+  ¬∀ (k n : ℕ),
+      LE.le.{0} 1 k →
+        LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+          ∃ U,
+            Boundary.RealZariskiOpen U ∧
+              Set.Nonempty.{0} U ∧
+                ∀ (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ),
+                  Membership.mem.{0, 0} U Z →
+                    (∀ (s : Fin (HAdd.hAdd.{0, 0, 0} k 4) → Fin n),
+                        StrictMono.{0, 0} s →
+                          LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))) →
+                      ∃ o ω,
+                        Boundary.Canonical.IsCanonical normal (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k)
+                          (Boundary.Projective.tree Z) o ω
+'Boundary.Canonical.no_canonical_family' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.no_family_of_ranges : ∀ (normal : Bool),
+  ¬∀ (k n : ℕ),
+      LE.le.{0} 1 k →
+        ∀ (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n),
+          ∃ U,
+            Boundary.RealZariskiOpen U ∧
+              Set.Nonempty.{0} U ∧
+                ∀ (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ),
+                  Membership.mem.{0, 0} U Z →
+                    ∀
+                      (hp :
+                        ∀ (s : Fin (HAdd.hAdd.{0, 0, 0} k 4) → Fin n),
+                          StrictMono.{0, 0} s →
+                            LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))),
+                      Boundary.Canonical.PositiveGeometry normal (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k)
+                        (Set.range.{0, 1} (Boundary.Projective.mapPlane hn hp))
+'Boundary.Canonical.no_family_of_ranges' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

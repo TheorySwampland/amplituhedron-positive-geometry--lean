@@ -1,0 +1,689 @@
+structure TauCeti.Manifold.OrientationLift.{u_1, u_2, u_5, u_6} {E : Type u_1} {H : Type u_2}
+  [NormedAddCommGroup.{u_1} E] [NormedSpace.{0, u_1} ℝ E] [TopologicalSpace.{u_2} H]
+  (I : ModelWithCorners.{0, u_1, u_2} ℝ E H) (M : Type u_5) [TopologicalSpace.{u_5} M] [ChartedSpace.{u_2, u_5} H M]
+  (ι : Type u_6) [Fintype.{u_6} ι] [FiniteDimensional.{0, u_1} ℝ E] : Type (max (max u_1 u_5) u_6)
+number of parameters: 12
+fields:
+  TauCeti.Manifold.OrientationLift.modelOrientation.{u_1, u_2, u_5, u_6} : Orientation.{0, u_1, u_6} ℝ E ι
+  TauCeti.Manifold.OrientationLift.card_eq.{u_1, u_2, u_5,
+    u_6} : Eq.{1} (Fintype.card.{u_6} ι) (Module.finrank.{0, u_1} ℝ E)
+  TauCeti.Manifold.OrientationLift.sign.{u_1, u_2, u_5,
+    u_6} : (α : M) →
+      ↑(PartialEquiv.source.{u_5, u_2}
+            (PartialHomeomorph.toPartialEquiv.{u_5, u_2}
+              (OpenPartialHomeomorph.toPartialHomeomorph.{u_5, u_2} (chartAt.{u_2, u_5} H α)))) →
+        Units.{0} ℤ
+  TauCeti.Manifold.OrientationLift.locallyConstant_sign.{u_1, u_2, u_5,
+    u_6} : ∀ (α : M), IsLocallyConstant.{u_5, 0} (TauCeti.Manifold.OrientationLift.sign.{u_1, u_2, u_5, u_6} self α)
+  TauCeti.Manifold.OrientationLift.compatible.{u_1, u_2, u_5,
+    u_6} : ∀ (α β x : M)
+      (hα :
+        Membership.mem.{u_5, u_5}
+          (PartialEquiv.source.{u_5, u_2}
+            (PartialHomeomorph.toPartialEquiv.{u_5, u_2}
+              (OpenPartialHomeomorph.toPartialHomeomorph.{u_5, u_2} (chartAt.{u_2, u_5} H α))))
+          x)
+      (hβ :
+        Membership.mem.{u_5, u_5}
+          (PartialEquiv.source.{u_5, u_2}
+            (PartialHomeomorph.toPartialEquiv.{u_5, u_2}
+              (OpenPartialHomeomorph.toPartialHomeomorph.{u_5, u_2} (chartAt.{u_2, u_5} H β))))
+          x),
+      LT.lt.{0} 0
+        (HMul.hMul.{0, 0, 0}
+          (HMul.hMul.{0, 0, 0}
+            ↑↑(TauCeti.Manifold.OrientationLift.sign.{u_1, u_2, u_5, u_6} self α (Subtype.mk.{u_5 + 1} x hα))
+            ↑↑(TauCeti.Manifold.OrientationLift.sign.{u_1, u_2, u_5, u_6} self β (Subtype.mk.{u_5 + 1} x hβ)))
+          (ContinuousLinearMap.det.{0, u_1}
+            (fderivWithin.{0, u_1, u_1} ℝ
+              (Function.comp.{u_1 + 1, u_5 + 1, u_1 + 1} ↑(extChartAt.{0, u_1, u_5, u_2} I β)
+                ↑(PartialEquiv.symm.{u_5, u_1} (extChartAt.{0, u_1, u_5, u_2} I α)))
+              (Set.range.{u_1, u_2 + 1} ↑I) (↑(extChartAt.{0, u_1, u_5, u_2} I α) x))))
+constructor:
+  TauCeti.Manifold.OrientationLift.mk.{u_1, u_2, u_5, u_6} {E : Type u_1} {H : Type u_2} [NormedAddCommGroup.{u_1} E]
+    [NormedSpace.{0, u_1} ℝ E] [TopologicalSpace.{u_2} H] {I : ModelWithCorners.{0, u_1, u_2} ℝ E H} {M : Type u_5}
+    [TopologicalSpace.{u_5} M] [ChartedSpace.{u_2, u_5} H M] {ι : Type u_6} [Fintype.{u_6} ι]
+    [FiniteDimensional.{0, u_1} ℝ E] (modelOrientation : Orientation.{0, u_1, u_6} ℝ E ι)
+    (card_eq : Eq.{1} (Fintype.card.{u_6} ι) (Module.finrank.{0, u_1} ℝ E))
+    (sign :
+      (α : M) →
+        ↑(PartialEquiv.source.{u_5, u_2}
+              (PartialHomeomorph.toPartialEquiv.{u_5, u_2}
+                (OpenPartialHomeomorph.toPartialHomeomorph.{u_5, u_2} (chartAt.{u_2, u_5} H α)))) →
+          Units.{0} ℤ)
+    (locallyConstant_sign : ∀ (α : M), IsLocallyConstant.{u_5, 0} (sign α))
+    (compatible :
+      ∀ (α β x : M)
+        (hα :
+          Membership.mem.{u_5, u_5}
+            (PartialEquiv.source.{u_5, u_2}
+              (PartialHomeomorph.toPartialEquiv.{u_5, u_2}
+                (OpenPartialHomeomorph.toPartialHomeomorph.{u_5, u_2} (chartAt.{u_2, u_5} H α))))
+            x)
+        (hβ :
+          Membership.mem.{u_5, u_5}
+            (PartialEquiv.source.{u_5, u_2}
+              (PartialHomeomorph.toPartialEquiv.{u_5, u_2}
+                (OpenPartialHomeomorph.toPartialHomeomorph.{u_5, u_2} (chartAt.{u_2, u_5} H β))))
+            x),
+        LT.lt.{0} 0
+          (HMul.hMul.{0, 0, 0}
+            (HMul.hMul.{0, 0, 0} ↑↑(sign α (Subtype.mk.{u_5 + 1} x hα)) ↑↑(sign β (Subtype.mk.{u_5 + 1} x hβ)))
+            (ContinuousLinearMap.det.{0, u_1}
+              (fderivWithin.{0, u_1, u_1} ℝ
+                (Function.comp.{u_1 + 1, u_5 + 1, u_1 + 1} ↑(extChartAt.{0, u_1, u_5, u_2} I β)
+                  ↑(PartialEquiv.symm.{u_5, u_1} (extChartAt.{0, u_1, u_5, u_2} I α)))
+                (Set.range.{u_1, u_2 + 1} ↑I) (↑(extChartAt.{0, u_1, u_5, u_2} I α) x))))) :
+    TauCeti.Manifold.OrientationLift.{u_1, u_2, u_5, u_6} I M ι
+@[reducible] def Boundary.Canonical.Parameter : Type → ℕ → Type :=
+fun K d => Fin d → K
+def Boundary.Canonical.affine : {ι K : Type} → [inst : Field.{0} K] → ι → Projectivization.{0, 0} K (ι → K) → ι → K :=
+fun {ι K} [Field.{0} K] i p j => HDiv.hDiv.{0, 0, 0} (Projectivization.rep.{0, 0} p j) (Projectivization.rep.{0, 0} p i)
+def Boundary.Canonical.affinePart : {ι : Type} → Set.{0} (Boundary.Projective.CLine ι) → ι → Set.{0} (ι → ℂ) :=
+fun {ι} X i => Set.image.{0, 0} (Boundary.Canonical.affine i) (X ∩ Projectivization.affineOpen.{0, 0} i)
+@[reducible] def Boundary.Canonical.ChartRing : {ι : Type} → Set.{0} (Boundary.Projective.CLine ι) → ι → Type :=
+fun {ι} X i =>
+  HasQuotient.Quotient.{0, 0} (MvPolynomial.{0, 0} ι ℂ)
+    (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ (Boundary.Canonical.affinePart X i))
+def Boundary.Canonical.Normal : {ι : Type} → Set.{0} (Boundary.Projective.CLine ι) → Prop :=
+fun {ι} X =>
+  ∀ (i : ι),
+    Set.Nonempty.{0} (X ∩ Projectivization.affineOpen.{0, 0} i) →
+      IsDomain.{0} (Boundary.Canonical.ChartRing X i) ∧ IsIntegrallyClosed.{0} (Boundary.Canonical.ChartRing X i)
+def Boundary.Canonical.DenseOpen : {ι : Type} →
+  Set.{0} (Boundary.Projective.CLine ι) → Set.{0} (Boundary.Projective.CLine ι) → Prop :=
+fun {ι} X D => (∃ U, IsOpen.{0} U ∧ Eq.{1} D (X ∩ U)) ∧ Eq.{1} (closure.{0} D) X
+structure Boundary.Canonical.HolChart {ι : Type} [Fintype.{0} ι] (d : ℕ) (X : Set.{0} (Boundary.Projective.CLine ι)) :
+  Type
+number of parameters: 4
+fields:
+  Boundary.Canonical.HolChart.chart : OpenPartialHomeomorph.{0, 0} (↑X) (Boundary.Canonical.Parameter ℂ d)
+  Boundary.Canonical.HolChart.pivot : ι
+  Boundary.Canonical.HolChart.in_chart : ∀ (u : Boundary.Canonical.Parameter ℂ d),
+      Membership.mem.{0, 0}
+          (PartialEquiv.target.{0, 0}
+            (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} self.chart)))
+          u →
+        Membership.mem.{0, 0} (Projectivization.affineOpen.{0, 0} self.pivot)
+          ↑(↑(OpenPartialHomeomorph.symm.{0, 0} self.chart) u)
+  Boundary.Canonical.HolChart.analytic : ∀ (u : Boundary.Canonical.Parameter ℂ d),
+      Membership.mem.{0, 0}
+          (PartialEquiv.target.{0, 0}
+            (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} self.chart)))
+          u →
+        AnalyticAt.{0, 0, 0} ℂ
+          (fun v => Boundary.Canonical.affine self.pivot ↑(↑(OpenPartialHomeomorph.symm.{0, 0} self.chart) v)) u
+  Boundary.Canonical.HolChart.immersion : ∀ (u : Boundary.Canonical.Parameter ℂ d),
+      Membership.mem.{0, 0}
+          (PartialEquiv.target.{0, 0}
+            (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} self.chart)))
+          u →
+        Function.Injective.{1, 1}
+          ⇑(fderiv.{0, 0, 0} ℂ
+              (fun v => Boundary.Canonical.affine self.pivot ↑(↑(OpenPartialHomeomorph.symm.{0, 0} self.chart) v)) u)
+constructor:
+  Boundary.Canonical.HolChart.mk {ι : Type} [Fintype.{0} ι] {d : ℕ} {X : Set.{0} (Boundary.Projective.CLine ι)}
+    (chart : OpenPartialHomeomorph.{0, 0} (↑X) (Boundary.Canonical.Parameter ℂ d)) (pivot : ι)
+    (in_chart :
+      ∀ (u : Boundary.Canonical.Parameter ℂ d),
+        Membership.mem.{0, 0}
+            (PartialEquiv.target.{0, 0}
+              (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} chart)))
+            u →
+          Membership.mem.{0, 0} (Projectivization.affineOpen.{0, 0} pivot)
+            ↑(↑(OpenPartialHomeomorph.symm.{0, 0} chart) u))
+    (analytic :
+      ∀ (u : Boundary.Canonical.Parameter ℂ d),
+        Membership.mem.{0, 0}
+            (PartialEquiv.target.{0, 0}
+              (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} chart)))
+            u →
+          AnalyticAt.{0, 0, 0} ℂ
+            (fun v => Boundary.Canonical.affine pivot ↑(↑(OpenPartialHomeomorph.symm.{0, 0} chart) v)) u)
+    (immersion :
+      ∀ (u : Boundary.Canonical.Parameter ℂ d),
+        Membership.mem.{0, 0}
+            (PartialEquiv.target.{0, 0}
+              (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} chart)))
+            u →
+          Function.Injective.{1, 1}
+            ⇑(fderiv.{0, 0, 0} ℂ
+                (fun v => Boundary.Canonical.affine pivot ↑(↑(OpenPartialHomeomorph.symm.{0, 0} chart) v)) u)) :
+    Boundary.Canonical.HolChart d X
+def Boundary.Canonical.HolChart.point : {ι : Type} →
+  [inst : Fintype.{0} ι] →
+    {d : ℕ} →
+      {X : Set.{0} (Boundary.Projective.CLine ι)} →
+        Boundary.Canonical.HolChart d X → Boundary.Canonical.Parameter ℂ d → Boundary.Projective.CLine ι :=
+fun {ι} [Fintype.{0} ι] {d} {X} c u => ↑(↑(OpenPartialHomeomorph.symm.{0, 0} c.chart) u)
+def Boundary.Canonical.Smooth : {ι : Type} →
+  [Fintype.{0} ι] → ℕ → Set.{0} (Boundary.Projective.CLine ι) → Boundary.Projective.CLine ι → Prop :=
+fun {ι} [Fintype.{0} ι] d X x =>
+  ∃ c u,
+    Membership.mem.{0, 0}
+        (PartialEquiv.target.{0, 0}
+          (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+        u ∧
+      Eq.{1} (c.point u) x
+def Boundary.Canonical.ImmersionAt : {ι : Type} →
+  [Fintype.{0} ι] →
+    {d : ℕ} →
+      (Boundary.Canonical.Parameter ℝ d → Boundary.Projective.RLine ι) → Boundary.Canonical.Parameter ℝ d → Prop :=
+fun {ι} [Fintype.{0} ι] {d} g a =>
+  ∃ i,
+    Membership.mem.{0, 0} (Projectivization.affineOpen.{0, 0} i) (g a) ∧
+      ContDiffAt.{0, 0, 0} ℝ (↑Top.top.{0}) (Function.comp.{1, 1, 1} (Boundary.Canonical.affine i) g) a ∧
+        Function.Injective.{1, 1} ⇑(fderiv.{0, 0, 0} ℝ (Function.comp.{1, 1, 1} (Boundary.Canonical.affine i) g) a)
+structure Boundary.Canonical.Oriented {ι : Type} [Fintype.{0} ι] (d : ℕ) (M : Set.{0} (Boundary.Projective.RLine ι)) :
+  Type
+number of parameters: 4
+fields:
+  Boundary.Canonical.Oriented.charts : ChartedSpace.{0, 0} (Boundary.Canonical.Parameter ℝ d) ↑M
+  Boundary.Canonical.Oriented.manifold : let x := self.charts;
+    IsManifold.{0, 0, 0, 0} (modelWithCornersSelf.{0, 0} ℝ (Boundary.Canonical.Parameter ℝ d)) ↑Top.top.{0} ↑M
+  Boundary.Canonical.Oriented.embedded : ∀ (p : ↑M) (a : Boundary.Canonical.Parameter ℝ d),
+      Membership.mem.{0, 0}
+          (PartialEquiv.target.{0, 0}
+            (PartialHomeomorph.toPartialEquiv.{0, 0}
+              (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} (ChartedSpace.chartAt.{0, 0} p))))
+          a →
+        Boundary.Canonical.ImmersionAt
+          (fun v => ↑(↑(OpenPartialHomeomorph.symm.{0, 0} (ChartedSpace.chartAt.{0, 0} p)) v)) a
+  Boundary.Canonical.Oriented.lift : let x := self.charts;
+    TauCeti.Manifold.OrientationLift.{0, 0, 0, 0} (modelWithCornersSelf.{0, 0} ℝ (Boundary.Canonical.Parameter ℝ d))
+      (↑M) (Fin d)
+constructor:
+  Boundary.Canonical.Oriented.mk {ι : Type} [Fintype.{0} ι] {d : ℕ} {M : Set.{0} (Boundary.Projective.RLine ι)}
+    (charts : ChartedSpace.{0, 0} (Boundary.Canonical.Parameter ℝ d) ↑M)
+    (manifold :
+      let x := charts;
+      IsManifold.{0, 0, 0, 0} (modelWithCornersSelf.{0, 0} ℝ (Boundary.Canonical.Parameter ℝ d)) ↑Top.top.{0} ↑M)
+    (embedded :
+      ∀ (p : ↑M) (a : Boundary.Canonical.Parameter ℝ d),
+        Membership.mem.{0, 0}
+            (PartialEquiv.target.{0, 0}
+              (PartialHomeomorph.toPartialEquiv.{0, 0}
+                (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} (ChartedSpace.chartAt.{0, 0} p))))
+            a →
+          Boundary.Canonical.ImmersionAt
+            (fun v => ↑(↑(OpenPartialHomeomorph.symm.{0, 0} (ChartedSpace.chartAt.{0, 0} p)) v)) a)
+    (lift :
+      let x := charts;
+      TauCeti.Manifold.OrientationLift.{0, 0, 0, 0} (modelWithCornersSelf.{0, 0} ℝ (Boundary.Canonical.Parameter ℝ d))
+        (↑M) (Fin d)) :
+    Boundary.Canonical.Oriented d M
+def Boundary.Canonical.Oriented.chartSign : {ι : Type} →
+  [inst : Fintype.{0} ι] →
+    {d : ℕ} → {M : Set.{0} (Boundary.Projective.RLine ι)} → Boundary.Canonical.Oriented d M → ↑M → ↑M → Units.{0} ℤ :=
+fun {ι} [Fintype.{0} ι] {d} {M} o p x =>
+  have x_1 := o.charts;
+  HMul.hMul.{0, 0, 0} (TauCeti.Manifold.OrientationLift.signAt.{0, 0, 0, 0} o.lift p x)
+    (Orientation.signBasis.{0, 0, 0} (TauCeti.Manifold.OrientationLift.modelOrientation.{0, 0, 0, 0} o.lift)
+      (Pi.basisFun.{0, 0} ℝ (Fin d)))
+def Boundary.Canonical.Oriented.reverse : {ι : Type} →
+  [inst : Fintype.{0} ι] →
+    {d : ℕ} →
+      {M : Set.{0} (Boundary.Projective.RLine ι)} → Boundary.Canonical.Oriented d M → Boundary.Canonical.Oriented d M :=
+fun {ι} [Fintype.{0} ι] {d} {M} o =>
+  { charts := o.charts, manifold := ⋯, embedded := ⋯,
+    lift :=
+      have x := o.charts;
+      Neg.neg.{0} o.lift }
+def Boundary.Canonical.inChart : {ι : Type} →
+  [inst : Fintype.{0} ι] →
+    {d : ℕ} →
+      {M : Set.{0} (Boundary.Projective.RLine ι)} →
+        Boundary.Canonical.Oriented d M →
+          ↑M →
+            (Boundary.Canonical.Parameter ℝ d → Boundary.Projective.RLine ι) →
+              Boundary.Canonical.Parameter ℝ d → Boundary.Canonical.Parameter ℝ d :=
+fun {ι} [Fintype.{0} ι] {d} {M} o p g u =>
+  if h : Membership.mem.{0, 0} M (g u) then ↑(ChartedSpace.chartAt.{0, 0} p) (Subtype.mk.{1} (g u) h) else 0
+def Boundary.Canonical.HasSign : {ι : Type} →
+  [inst : Fintype.{0} ι] →
+    {d : ℕ} →
+      {M : Set.{0} (Boundary.Projective.RLine ι)} →
+        Boundary.Canonical.Oriented d M →
+          (Boundary.Canonical.Parameter ℝ d → Boundary.Projective.RLine ι) →
+            Boundary.Canonical.Parameter ℝ d → Units.{0} ℤ → Prop :=
+fun {ι} [Fintype.{0} ι] {d} {M} o g u ε =>
+  (∀ᶠ (v : Boundary.Canonical.Parameter ℝ d) in nhds.{0} u, Membership.mem.{0, 0} M (g v)) ∧
+    ∃ (h : Membership.mem.{0, 0} M (g u)),
+      ∀ (p : ↑M),
+        Membership.mem.{0, 0}
+            (PartialEquiv.source.{0, 0}
+              (PartialHomeomorph.toPartialEquiv.{0, 0}
+                (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} (ChartedSpace.chartAt.{0, 0} p))))
+            (Subtype.mk.{1} (g u) h) →
+          ContDiffAt.{0, 0, 0} ℝ (↑Top.top.{0}) (Boundary.Canonical.inChart o p g) u ∧
+            LT.lt.{0} 0
+              (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} ↑↑ε ↑↑(o.chartSign p (Subtype.mk.{1} (g u) h)))
+                (ContinuousLinearMap.det.{0, 0} (fderiv.{0, 0, 0} ℝ (Boundary.Canonical.inChart o p g) u)))
+def Boundary.Canonical.pointSign : {ι : Type} →
+  [inst : Fintype.{0} ι] → {M : Set.{0} (Boundary.Projective.RLine ι)} → Boundary.Canonical.Oriented 0 M → ↑M → ℂ :=
+fun {ι} [Fintype.{0} ι] {M} o x => ↑↑(o.chartSign x x)
+def Boundary.Canonical.face : {d : ℕ} →
+  {K : Type} →
+    [Zero.{0} K] → Boundary.Canonical.Parameter K d → Boundary.Canonical.Parameter K (HAdd.hAdd.{0, 0, 0} d 1) :=
+fun {d} {K} [Zero.{0} K] u => Fin.snoc.{1} u 0
+def Boundary.Canonical.half : {d : ℕ} →
+  Set.{0} (Boundary.Canonical.Parameter ℝ (HAdd.hAdd.{0, 0, 0} d 1)) →
+    Set.{0} (Boundary.Canonical.Parameter ℝ (HAdd.hAdd.{0, 0, 0} d 1)) :=
+fun {d} U => Set.ofPred.{0} fun u => Membership.mem.{0, 0} U u ∧ LE.le.{0} 0 (u (Fin.last d))
+def Boundary.Canonical.innerSide : (d : ℕ) → Set.{0} (Boundary.Canonical.Parameter ℝ (HAdd.hAdd.{0, 0, 0} d 1)) :=
+fun d => Set.ofPred.{0} fun u => LT.lt.{0} 0 (u (Fin.last d))
+structure Boundary.Canonical.Collar {ι : Type} [Fintype.{0} ι] (d : ℕ) (X : Set.{0} (Boundary.Projective.CLine ι))
+  (S : Set.{0} (Boundary.Projective.RLine ι)) (Y : Set.{0} (Boundary.Projective.CLine ι))
+  (T : Set.{0} (Boundary.Projective.RLine ι)) : Type
+number of parameters: 7
+fields:
+  Boundary.Canonical.Collar.U : Set.{0} (Boundary.Canonical.Parameter ℝ (HAdd.hAdd.{0, 0, 0} d 1))
+  Boundary.Canonical.Collar.isOpen : IsOpen.{0} self.U
+  Boundary.Canonical.Collar.center : Membership.mem.{0, 0} self.U 0
+  Boundary.Canonical.Collar.param : Boundary.Canonical.Parameter ℝ (HAdd.hAdd.{0, 0, 0} d 1) →
+      Boundary.Projective.RLine ι
+  Boundary.Canonical.Collar.smooth : ∀ (u : Boundary.Canonical.Parameter ℝ (HAdd.hAdd.{0, 0, 0} d 1)),
+      Membership.mem.{0, 0} self.U u → Boundary.Canonical.ImmersionAt self.param u
+  Boundary.Canonical.Collar.region : Set.MapsTo.{0, 0} self.param (Boundary.Canonical.half self.U) S
+  Boundary.Canonical.Collar.chart : Topology.IsOpenEmbedding.{0, 0}
+      (Set.MapsTo.restrict.{0, 0} self.param (Boundary.Canonical.half self.U) S ⋯)
+  Boundary.Canonical.Collar.positive : Set.MapsTo.{0, 0} self.param (self.U ∩ Boundary.Canonical.innerSide d)
+      (Boundary.Projective.inside X S)
+  Boundary.Canonical.Collar.on_boundary : Set.MapsTo.{0, 0} (Function.comp.{1, 1, 1} self.param Boundary.Canonical.face)
+      (Set.preimage.{0, 0} Boundary.Canonical.face self.U) (Boundary.Projective.boundary X S)
+  Boundary.Canonical.Collar.on_child : Set.MapsTo.{0, 0} (Function.comp.{1, 1, 1} self.param Boundary.Canonical.face)
+      (Set.preimage.{0, 0} Boundary.Canonical.face self.U) (Boundary.Projective.inside Y T)
+  Boundary.Canonical.Collar.flat : Topology.IsOpenEmbedding.{0, 0}
+      (Set.MapsTo.restrict.{0, 0} (Function.comp.{1, 1, 1} self.param Boundary.Canonical.face)
+        (Set.preimage.{0, 0} Boundary.Canonical.face self.U) (Boundary.Projective.inside Y T) ⋯)
+constructor:
+  Boundary.Canonical.Collar.mk {ι : Type} [Fintype.{0} ι] {d : ℕ} {X : Set.{0} (Boundary.Projective.CLine ι)}
+    {S : Set.{0} (Boundary.Projective.RLine ι)} {Y : Set.{0} (Boundary.Projective.CLine ι)}
+    {T : Set.{0} (Boundary.Projective.RLine ι)} (U : Set.{0} (Boundary.Canonical.Parameter ℝ (HAdd.hAdd.{0, 0, 0} d 1)))
+    (isOpen : IsOpen.{0} U) (center : Membership.mem.{0, 0} U 0)
+    (param : Boundary.Canonical.Parameter ℝ (HAdd.hAdd.{0, 0, 0} d 1) → Boundary.Projective.RLine ι)
+    (smooth :
+      ∀ (u : Boundary.Canonical.Parameter ℝ (HAdd.hAdd.{0, 0, 0} d 1)),
+        Membership.mem.{0, 0} U u → Boundary.Canonical.ImmersionAt param u)
+    (region : Set.MapsTo.{0, 0} param (Boundary.Canonical.half U) S)
+    (chart : Topology.IsOpenEmbedding.{0, 0} (Set.MapsTo.restrict.{0, 0} param (Boundary.Canonical.half U) S region))
+    (positive : Set.MapsTo.{0, 0} param (U ∩ Boundary.Canonical.innerSide d) (Boundary.Projective.inside X S))
+    (on_boundary :
+      Set.MapsTo.{0, 0} (Function.comp.{1, 1, 1} param Boundary.Canonical.face)
+        (Set.preimage.{0, 0} Boundary.Canonical.face U) (Boundary.Projective.boundary X S))
+    (on_child :
+      Set.MapsTo.{0, 0} (Function.comp.{1, 1, 1} param Boundary.Canonical.face)
+        (Set.preimage.{0, 0} Boundary.Canonical.face U) (Boundary.Projective.inside Y T))
+    (flat :
+      Topology.IsOpenEmbedding.{0, 0}
+        (Set.MapsTo.restrict.{0, 0} (Function.comp.{1, 1, 1} param Boundary.Canonical.face)
+          (Set.preimage.{0, 0} Boundary.Canonical.face U) (Boundary.Projective.inside Y T) on_child)) :
+    Boundary.Canonical.Collar d X S Y T
+def Boundary.Canonical.Induced : {d : ℕ} →
+  {ι : Type} →
+    [inst : Fintype.{0} ι] →
+      {X Y : Set.{0} (Boundary.Projective.CLine ι)} →
+        {S T : Set.{0} (Boundary.Projective.RLine ι)} →
+          Boundary.Canonical.Oriented (HAdd.hAdd.{0, 0, 0} d 1) (Boundary.Projective.inside X S) →
+            Boundary.Canonical.Oriented d (Boundary.Projective.inside Y T) → Prop :=
+fun {d} {ι} [Fintype.{0} ι] {X Y} {S T} o b =>
+  ∀ (c : Boundary.Canonical.Collar d X S Y T),
+    ∃ ε,
+      (∀ᶠ (u : Boundary.Canonical.Parameter ℝ (HAdd.hAdd.{0, 0, 0} d 1)) in
+          nhdsWithin.{0} 0 (Boundary.Canonical.innerSide d), Boundary.Canonical.HasSign o c.param u ε) ∧
+        Boundary.Canonical.HasSign b (Function.comp.{1, 1, 1} c.param Boundary.Canonical.face) 0 ε
+structure Boundary.Canonical.TopForm (ι : Type) (d : ℕ) : Type
+number of parameters: 2
+fields:
+  Boundary.Canonical.TopForm.pivot : ι
+  Boundary.Canonical.TopForm.numerator : (Fin d → ι) → MvPolynomial.{0, 0} ι ℂ
+  Boundary.Canonical.TopForm.denominator : MvPolynomial.{0, 0} ι ℂ
+constructor:
+  Boundary.Canonical.TopForm.mk {ι : Type} {d : ℕ} (pivot : ι) (numerator : (Fin d → ι) → MvPolynomial.{0, 0} ι ℂ)
+    (denominator : MvPolynomial.{0, 0} ι ℂ) : Boundary.Canonical.TopForm ι d
+def Boundary.Canonical.TopForm.domain : {ι : Type} →
+  {d : ℕ} → Boundary.Canonical.TopForm ι d → Set.{0} (Boundary.Projective.CLine ι) :=
+fun {ι} {d} ω =>
+  Set.ofPred.{0} fun x =>
+    Membership.mem.{0, 0} (Projectivization.affineOpen.{0, 0} ω.pivot) x ∧
+      Ne.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Canonical.affine ω.pivot x)) ω.denominator) 0
+def Boundary.Canonical.TopForm.coefficient : {ι : Type} →
+  {d : ℕ} → Boundary.Canonical.TopForm ι d → Boundary.Projective.CLine ι → (Fin d → ι) → ℂ :=
+fun {ι} {d} ω x I =>
+  HDiv.hDiv.{0, 0, 0} ((MvPolynomial.eval.{0, 0} (Boundary.Canonical.affine ω.pivot x)) (ω.numerator I))
+    ((MvPolynomial.eval.{0, 0} (Boundary.Canonical.affine ω.pivot x)) ω.denominator)
+def Boundary.Canonical.TopForm.selected : {ι : Type} →
+  {d : ℕ} →
+    Boundary.Canonical.TopForm ι d →
+      (Boundary.Canonical.Parameter ℂ d → Boundary.Projective.CLine ι) →
+        (Fin d → ι) → Boundary.Canonical.Parameter ℂ d → Boundary.Canonical.Parameter ℂ d :=
+fun {ι} {d} ω g I u => Function.comp.{1, 1, 1} (Boundary.Canonical.affine ω.pivot (g u)) I
+def Boundary.Canonical.TopForm.pull : {ι : Type} →
+  {d : ℕ} →
+    Boundary.Canonical.TopForm ι d →
+      [Fintype.{0} ι] →
+        (Boundary.Canonical.Parameter ℂ d → Boundary.Projective.CLine ι) → Boundary.Canonical.Parameter ℂ d → ℂ :=
+fun {ι} {d} ω [Fintype.{0} ι] g u =>
+  ∑ I,
+    HMul.hMul.{0, 0, 0} (ω.coefficient (g u) I) (ContinuousLinearMap.det.{0, 0} (fderiv.{0, 0, 0} ℂ (ω.selected g I) u))
+def Boundary.Canonical.TopForm.RationalOn : {ι : Type} →
+  {d : ℕ} → Boundary.Canonical.TopForm ι d → [Fintype.{0} ι] → Set.{0} (Boundary.Projective.CLine ι) → Prop :=
+fun {ι} {d} ω [Fintype.{0} ι] X =>
+  Boundary.Canonical.DenseOpen X (X ∩ ω.domain) ∧
+    ∀ (c : Boundary.Canonical.HolChart d X) (u : Boundary.Canonical.Parameter ℂ d),
+      Membership.mem.{0, 0}
+          (PartialEquiv.target.{0, 0}
+            (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+          u →
+        ∃ᶠ (v : Boundary.Canonical.Parameter ℂ d) in nhds.{0} u, Membership.mem.{0, 0} ω.domain (c.point v)
+def Boundary.Canonical.TopForm.NonzeroOn : {ι : Type} →
+  {d : ℕ} → Boundary.Canonical.TopForm ι d → [Fintype.{0} ι] → Set.{0} (Boundary.Projective.CLine ι) → Prop :=
+fun {ι} {d} ω [Fintype.{0} ι] X =>
+  ∃ c u,
+    Membership.mem.{0, 0}
+        (PartialEquiv.target.{0, 0}
+          (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+        u ∧
+      Membership.mem.{0, 0} ω.domain (c.point u) ∧ Ne.{1} (ω.pull c.point u) 0
+def Boundary.Canonical.TopForm.Same : {ι : Type} →
+  {d : ℕ} →
+    Boundary.Canonical.TopForm ι d →
+      [Fintype.{0} ι] → Boundary.Canonical.TopForm ι d → Set.{0} (Boundary.Projective.CLine ι) → Prop :=
+fun {ι} {d} ω [Fintype.{0} ι] η X =>
+  ∃ D,
+    Boundary.Canonical.DenseOpen X D ∧
+      D ⊆ ω.domain ∩ η.domain ∧
+        ∀ (c : Boundary.Canonical.HolChart d X) (u : Boundary.Canonical.Parameter ℂ d),
+          Membership.mem.{0, 0}
+              (PartialEquiv.target.{0, 0}
+                (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+              u →
+            Membership.mem.{0, 0} D (c.point u) → Eq.{1} (ω.pull c.point u) (η.pull c.point u)
+def Boundary.Canonical.TopForm.equivalence : {ι : Type} →
+  [inst : Fintype.{0} ι] →
+    (X : Set.{0} (Boundary.Projective.CLine ι)) → (d : ℕ) → Setoid.{1} (Subtype.{1} fun ω => ω.RationalOn X) :=
+fun {ι} [Fintype.{0} ι] X d => Setoid.mk.{1} (fun a b => (↑a).Same (↑b) X) ⋯
+@[reducible] def Boundary.Canonical.RationalForm : {ι : Type} →
+  [Fintype.{0} ι] → ℕ → Set.{0} (Boundary.Projective.CLine ι) → Type :=
+fun {ι} [Fintype.{0} ι] d X => Quotient.{1} (Boundary.Canonical.TopForm.equivalence X d)
+structure Boundary.Canonical.Adapted {ι : Type} [Fintype.{0} ι] (d : ℕ) (X Y : Set.{0} (Boundary.Projective.CLine ι))
+  (p : Boundary.Projective.CLine ι) : Type
+number of parameters: 6
+fields:
+  Boundary.Canonical.Adapted.parent : Boundary.Canonical.HolChart (HAdd.hAdd.{0, 0, 0} d 1) X
+  Boundary.Canonical.Adapted.child : Boundary.Canonical.HolChart d Y
+  Boundary.Canonical.Adapted.parent_open : Membership.mem.{0, 0}
+      (PartialEquiv.target.{0, 0}
+        (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} self.parent.chart)))
+      0
+  Boundary.Canonical.Adapted.child_open : Membership.mem.{0, 0}
+      (PartialEquiv.target.{0, 0}
+        (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} self.child.chart)))
+      0
+  Boundary.Canonical.Adapted.above : Eq.{1} (self.parent.point 0) p
+  Boundary.Canonical.Adapted.below : Eq.{1} (self.child.point 0) p
+  Boundary.Canonical.Adapted.equation : ∀ᶠ (u : Boundary.Canonical.Parameter ℂ (HAdd.hAdd.{0, 0, 0} d 1)) in nhds.{0} 0,
+      Membership.mem.{0, 0} Y (self.parent.point u) ↔ Eq.{1} (u (Fin.last d)) 0
+  Boundary.Canonical.Adapted.restrict : ∀ᶠ (v : Boundary.Canonical.Parameter ℂ d) in nhds.{0} 0,
+      Eq.{1} (self.parent.point (Boundary.Canonical.face v)) (self.child.point v)
+constructor:
+  Boundary.Canonical.Adapted.mk {ι : Type} [Fintype.{0} ι] {d : ℕ} {X Y : Set.{0} (Boundary.Projective.CLine ι)}
+    {p : Boundary.Projective.CLine ι} (parent : Boundary.Canonical.HolChart (HAdd.hAdd.{0, 0, 0} d 1) X)
+    (child : Boundary.Canonical.HolChart d Y)
+    (parent_open :
+      Membership.mem.{0, 0}
+        (PartialEquiv.target.{0, 0}
+          (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} parent.chart)))
+        0)
+    (child_open :
+      Membership.mem.{0, 0}
+        (PartialEquiv.target.{0, 0}
+          (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} child.chart)))
+        0)
+    (above : Eq.{1} (parent.point 0) p) (below : Eq.{1} (child.point 0) p)
+    (equation :
+      ∀ᶠ (u : Boundary.Canonical.Parameter ℂ (HAdd.hAdd.{0, 0, 0} d 1)) in nhds.{0} 0,
+        Membership.mem.{0, 0} Y (parent.point u) ↔ Eq.{1} (u (Fin.last d)) 0)
+    (restrict :
+      ∀ᶠ (v : Boundary.Canonical.Parameter ℂ d) in nhds.{0} 0,
+        Eq.{1} (parent.point (Boundary.Canonical.face v)) (child.point v)) :
+    Boundary.Canonical.Adapted d X Y p
+def Boundary.Canonical.RegularAt : {ι : Type} →
+  [Fintype.{0} ι] →
+    {d : ℕ} →
+      Boundary.Canonical.TopForm ι d → Set.{0} (Boundary.Projective.CLine ι) → Boundary.Projective.CLine ι → Prop :=
+fun {ι} [Fintype.{0} ι] {d} ω X p =>
+  ∀ (c : Boundary.Canonical.HolChart d X) (a : Boundary.Canonical.Parameter ℂ d),
+    Membership.mem.{0, 0}
+        (PartialEquiv.target.{0, 0}
+          (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+        a →
+      Eq.{1} (c.point a) p →
+        ∃ f,
+          AnalyticAt.{0, 0, 0} ℂ f a ∧
+            ∀ᶠ (u : Boundary.Canonical.Parameter ℂ d) in nhds.{0} a,
+              Membership.mem.{0, 0} ω.domain (c.point u) → Eq.{1} (f u) (ω.pull c.point u)
+def Boundary.Canonical.NoOtherPoles : {ι : Type} →
+  [Fintype.{0} ι] →
+    {d : ℕ} →
+      Boundary.Canonical.TopForm ι (HAdd.hAdd.{0, 0, 0} d 1) →
+        Set.{0} (Boundary.Projective.CLine ι) → Set.{0} (Boundary.Projective.RLine ι) → Prop :=
+fun {ι} [Fintype.{0} ι] {d} ω X S =>
+  ∀ (p : Boundary.Projective.CLine ι),
+    Boundary.Canonical.Smooth (HAdd.hAdd.{0, 0, 0} d 1) X p →
+      (∀ (Y : Set.{0} (Boundary.Projective.CLine ι)), Boundary.Projective.divisor X S Y d → p ∉ Y) →
+        Boundary.Canonical.RegularAt ω X p
+def Boundary.Canonical.LogCoefficient : {ι : Type} →
+  [inst : Fintype.{0} ι] →
+    {d : ℕ} →
+      {X Y : Set.{0} (Boundary.Projective.CLine ι)} →
+        {p : Boundary.Projective.CLine ι} →
+          Boundary.Canonical.TopForm ι (HAdd.hAdd.{0, 0, 0} d 1) →
+            Boundary.Canonical.Adapted d X Y p →
+              (Boundary.Canonical.Parameter ℂ (HAdd.hAdd.{0, 0, 0} d 1) → ℂ) → Prop :=
+fun {ι} [Fintype.{0} ι] {d} {X Y} {p} ω c f =>
+  AnalyticAt.{0, 0, 0} ℂ f 0 ∧
+    ∀ᶠ (u : Boundary.Canonical.Parameter ℂ (HAdd.hAdd.{0, 0, 0} d 1)) in nhds.{0} 0,
+      Membership.mem.{0, 0} ω.domain (c.parent.point u) →
+        Eq.{1} (f u) (HMul.hMul.{0, 0, 0} (u (Fin.last d)) (ω.pull c.parent.point u))
+def Boundary.Canonical.SimpleAt : {ι : Type} →
+  [inst : Fintype.{0} ι] →
+    {d : ℕ} →
+      {X Y : Set.{0} (Boundary.Projective.CLine ι)} →
+        {p : Boundary.Projective.CLine ι} →
+          Boundary.Canonical.TopForm ι (HAdd.hAdd.{0, 0, 0} d 1) →
+            Boundary.Canonical.TopForm ι d → Boundary.Canonical.Adapted d X Y p → Prop :=
+fun {ι} [Fintype.{0} ι] {d} {X Y} {p} ω η c =>
+  ∃ f,
+    Boundary.Canonical.LogCoefficient ω c f ∧
+      Ne.{1} (f 0) 0 ∧
+        ∀ᶠ (v : Boundary.Canonical.Parameter ℂ d) in nhds.{0} 0,
+          Membership.mem.{0, 0} η.domain (c.child.point v) ∧
+            Eq.{1} (f (Boundary.Canonical.face v)) (η.pull c.child.point v)
+def Boundary.Canonical.Residue : {ι : Type} →
+  [Fintype.{0} ι] →
+    {d : ℕ} →
+      Boundary.Canonical.TopForm ι (HAdd.hAdd.{0, 0, 0} d 1) →
+        Boundary.Canonical.TopForm ι d →
+          Set.{0} (Boundary.Projective.CLine ι) → Set.{0} (Boundary.Projective.CLine ι) → Prop :=
+fun {ι} [Fintype.{0} ι] {d} ω η X Y =>
+  ∃ D,
+    Boundary.Canonical.DenseOpen Y D ∧
+      Set.Nonempty.{0} D ∧
+        ∀ (p : Boundary.Projective.CLine ι),
+          Membership.mem.{0, 0} D p →
+            Nonempty.{1} (Boundary.Canonical.Adapted d X Y p) ∧
+              ∀ (c : Boundary.Canonical.Adapted d X Y p), Boundary.Canonical.SimpleAt ω η c
+@Projectivization.mk_mem_affineOpen_iff.{u_1,
+    u_2} : ∀ {K : Type u_1} [inst : DivisionRing.{u_1} K] {ι : Type u_2} (i : ι) (v : ι → K)
+  (hv : Ne.{max (u_1 + 1) (u_2 + 1)} v 0),
+  Membership.mem.{max u_1 u_2, max u_2 u_1} (Projectivization.affineOpen.{u_1, u_2} i)
+      (Projectivization.mk.{u_1, max u_1 u_2} K v hv) ↔
+    Ne.{u_1 + 1} (v i) 0
+'Projectivization.mk_mem_affineOpen_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Projectivization.isOpen_affineOpen.{u_1,
+    u_2} : ∀ {K : Type u_1} [inst : DivisionRing.{u_1} K] [inst_1 : TopologicalSpace.{u_1} K] [T1Space.{u_1} K]
+  {ι : Type u_2} (i : ι), IsOpen.{max u_1 u_2} (Projectivization.affineOpen.{u_1, u_2} i)
+'Projectivization.isOpen_affineOpen' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Orientation.signBasis_neg.{u_1, u_2,
+    u_3} : ∀ {R : Type u_1} {E : Type u_2} {ι : Type u_3} [inst : CommRing.{u_1} R] [inst_1 : LinearOrder.{u_1} R]
+  [inst_2 : IsStrictOrderedRing.{u_1} R] [inst_3 : AddCommGroup.{u_2} E] [inst_4 : Module.{u_1, u_2} R E]
+  [inst_5 : Fintype.{u_3} ι] [inst_6 : DecidableEq.{u_3 + 1} ι] (o : Orientation.{u_1, u_2, u_3} R E ι)
+  (b : Module.Basis.{u_3, u_1, u_2} ι R E),
+  Eq.{1} (Orientation.signBasis.{u_1, u_2, u_3} (Neg.neg.{max (max u_1 u_2) u_3} o) b)
+    (Neg.neg.{0} (Orientation.signBasis.{u_1, u_2, u_3} o b))
+'Orientation.signBasis_neg' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@TauCeti.Manifold.OrientationLift.sign_mul_sign.{u_1, u_2, u_3,
+    u_4} : ∀ {E : Type u_1} {H : Type u_2} {M : Type u_3} [inst : NormedAddCommGroup.{u_1} E]
+  [inst_1 : NormedSpace.{0, u_1} ℝ E] [inst_2 : TopologicalSpace.{u_2} H] {I : ModelWithCorners.{0, u_1, u_2} ℝ E H}
+  [inst_3 : TopologicalSpace.{u_3} M] [inst_4 : ChartedSpace.{u_2, u_3} H M] {ι : Type u_4} [inst_5 : Fintype.{u_4} ι]
+  [inst_6 : FiniteDimensional.{0, u_1} ℝ E] (o : TauCeti.Manifold.OrientationLift.{u_1, u_2, u_3, u_4} I M ι)
+  (α β x : M)
+  (hα :
+    Membership.mem.{u_3, u_3}
+      (PartialEquiv.source.{u_3, u_2}
+        (PartialHomeomorph.toPartialEquiv.{u_3, u_2}
+          (OpenPartialHomeomorph.toPartialHomeomorph.{u_3, u_2} (chartAt.{u_2, u_3} H α))))
+      x)
+  (hβ :
+    Membership.mem.{u_3, u_3}
+      (PartialEquiv.source.{u_3, u_2}
+        (PartialHomeomorph.toPartialEquiv.{u_3, u_2}
+          (OpenPartialHomeomorph.toPartialHomeomorph.{u_3, u_2} (chartAt.{u_2, u_3} H β))))
+      x),
+  Eq.{1}
+    ↑(HMul.hMul.{0, 0, 0} (TauCeti.Manifold.OrientationLift.sign.{u_1, u_2, u_3, u_4} o α (Subtype.mk.{u_3 + 1} x hα))
+        (TauCeti.Manifold.OrientationLift.sign.{u_1, u_2, u_3, u_4} o β (Subtype.mk.{u_3 + 1} x hβ)))
+    ↑(SignType.sign.{0}
+        (ContinuousLinearMap.det.{0, u_1}
+          (fderivWithin.{0, u_1, u_1} ℝ
+            (Function.comp.{u_1 + 1, u_3 + 1, u_1 + 1} ↑(extChartAt.{0, u_1, u_3, u_2} I β)
+              ↑(PartialEquiv.symm.{u_3, u_1} (extChartAt.{0, u_1, u_3, u_2} I α)))
+            (Set.range.{u_1, u_2 + 1} ↑I) (↑(extChartAt.{0, u_1, u_3, u_2} I α) x))))
+'TauCeti.Manifold.OrientationLift.sign_mul_sign' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@TauCeti.Manifold.OrientationLift.signAt_of_mem.{u_1, u_2, u_3,
+    u_4} : ∀ {E : Type u_1} {H : Type u_2} {M : Type u_3} [inst : NormedAddCommGroup.{u_1} E]
+  [inst_1 : NormedSpace.{0, u_1} ℝ E] [inst_2 : TopologicalSpace.{u_2} H] {I : ModelWithCorners.{0, u_1, u_2} ℝ E H}
+  [inst_3 : TopologicalSpace.{u_3} M] [inst_4 : ChartedSpace.{u_2, u_3} H M] {ι : Type u_4} [inst_5 : Fintype.{u_4} ι]
+  [inst_6 : FiniteDimensional.{0, u_1} ℝ E] (o : TauCeti.Manifold.OrientationLift.{u_1, u_2, u_3, u_4} I M ι) {α x : M}
+  (hx :
+    Membership.mem.{u_3, u_3}
+      (PartialEquiv.source.{u_3, u_2}
+        (PartialHomeomorph.toPartialEquiv.{u_3, u_2}
+          (OpenPartialHomeomorph.toPartialHomeomorph.{u_3, u_2} (chartAt.{u_2, u_3} H α))))
+      x),
+  Eq.{1} (TauCeti.Manifold.OrientationLift.signAt.{u_1, u_2, u_3, u_4} o α x)
+    (TauCeti.Manifold.OrientationLift.sign.{u_1, u_2, u_3, u_4} o α (Subtype.mk.{u_3 + 1} x hx))
+'TauCeti.Manifold.OrientationLift.signAt_of_mem' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.affine_mk : ∀ {ι K : Type} [inst : Field.{0} K] (i : ι) (x : ι → K) (hx : Ne.{1} x 0),
+  Eq.{1} (Boundary.Canonical.affine i (Projectivization.mk.{0, 0} K x hx)) fun j => HDiv.hDiv.{0, 0, 0} (x j) (x i)
+'Boundary.Canonical.affine_mk' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.affine_self : ∀ {ι K : Type} [inst : Field.{0} K] {p : Projectivization.{0, 0} K (ι → K)} {i : ι},
+  Membership.mem.{0, 0} (Projectivization.affineOpen.{0, 0} i) p → Eq.{1} (Boundary.Canonical.affine i p i) 1
+'Boundary.Canonical.affine_self' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.DenseOpen.subset : ∀ {ι : Type} {X D : Set.{0} (Boundary.Projective.CLine ι)},
+  Boundary.Canonical.DenseOpen X D → D ⊆ X
+'Boundary.Canonical.DenseOpen.subset' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.DenseOpen.nonempty : ∀ {ι : Type} {X D : Set.{0} (Boundary.Projective.CLine ι)},
+  Boundary.Canonical.DenseOpen X D → Set.Nonempty.{0} X → Set.Nonempty.{0} D
+'Boundary.Canonical.DenseOpen.nonempty' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.DenseOpen.inter : ∀ {ι : Type} {X D U : Set.{0} (Boundary.Projective.CLine ι)},
+  Boundary.Canonical.DenseOpen X D → Boundary.Canonical.DenseOpen X U → Boundary.Canonical.DenseOpen X (D ∩ U)
+'Boundary.Canonical.DenseOpen.inter' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Smooth.mem : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {x : Boundary.Projective.CLine ι}, Boundary.Canonical.Smooth d X x → Membership.mem.{0, 0} X x
+'Boundary.Canonical.Smooth.mem' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Oriented.atlas : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)}
+  (o : Boundary.Canonical.Oriented d (Boundary.Projective.inside X S)), Boundary.Projective.atlas d X S
+'Boundary.Canonical.Oriented.atlas' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Oriented.reverse_chartSign : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {M : Set.{0} (Boundary.Projective.RLine ι)} (o : Boundary.Canonical.Oriented d M) (p x : ↑M),
+  Eq.{1} (o.reverse.chartSign p x) (Neg.neg.{0} (o.chartSign p x))
+'Boundary.Canonical.Oriented.reverse_chartSign' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.pointSign_cases : ∀ {ι : Type} [inst : Fintype.{0} ι] {M : Set.{0} (Boundary.Projective.RLine ι)}
+  (o : Boundary.Canonical.Oriented 0 M) (x : ↑M),
+  Eq.{1} (Boundary.Canonical.pointSign o x) 1 ∨ Eq.{1} (Boundary.Canonical.pointSign o x) (-1)
+'Boundary.Canonical.pointSign_cases' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.pointSign_reverse : ∀ {ι : Type} [inst : Fintype.{0} ι] {M : Set.{0} (Boundary.Projective.RLine ι)}
+  (o : Boundary.Canonical.Oriented 0 M) (x : ↑M),
+  Eq.{1} (Boundary.Canonical.pointSign o.reverse x) (Neg.neg.{0} (Boundary.Canonical.pointSign o x))
+'Boundary.Canonical.pointSign_reverse' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.face_last : ∀ {d : ℕ} {K : Type} [inst : Zero.{0} K] (u : Boundary.Canonical.Parameter K d),
+  Eq.{1} (Boundary.Canonical.face u (Fin.last d)) 0
+'Boundary.Canonical.face_last' depends on axioms: [propext]
+Boundary.Canonical.face_zero : ∀ (K : Type) [inst : Zero.{0} K] (d : ℕ), Eq.{1} (Boundary.Canonical.face 0) 0
+'Boundary.Canonical.face_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.HasSign.reverse : ∀ {d : ℕ} {ι : Type} [inst : Fintype.{0} ι]
+  {M : Set.{0} (Boundary.Projective.RLine ι)} {o : Boundary.Canonical.Oriented d M}
+  {g : Boundary.Canonical.Parameter ℝ d → Boundary.Projective.RLine ι} {u : Boundary.Canonical.Parameter ℝ d}
+  {ε : Units.{0} ℤ}, Boundary.Canonical.HasSign o g u ε → Boundary.Canonical.HasSign o.reverse g u (Neg.neg.{0} ε)
+'Boundary.Canonical.HasSign.reverse' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Induced.reverse : ∀ {d : ℕ} {ι : Type} [inst : Fintype.{0} ι]
+  {X Y : Set.{0} (Boundary.Projective.CLine ι)} {S T : Set.{0} (Boundary.Projective.RLine ι)}
+  {o : Boundary.Canonical.Oriented (HAdd.hAdd.{0, 0, 0} d 1) (Boundary.Projective.inside X S)}
+  {b : Boundary.Canonical.Oriented d (Boundary.Projective.inside Y T)},
+  Boundary.Canonical.Induced o b → Boundary.Canonical.Induced o.reverse b.reverse
+'Boundary.Canonical.Induced.reverse' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.TopForm.pull_comp : ∀ {ι : Type} {d : ℕ} (ω : Boundary.Canonical.TopForm ι d) [inst : Fintype.{0} ι]
+  {f : Boundary.Canonical.Parameter ℂ d → Boundary.Canonical.Parameter ℂ d}
+  {g : Boundary.Canonical.Parameter ℂ d → Boundary.Projective.CLine ι} {u : Boundary.Canonical.Parameter ℂ d},
+  DifferentiableAt.{0, 0, 0} ℂ f u →
+    (∀ (I : Fin d → ι), DifferentiableAt.{0, 0, 0} ℂ (ω.selected g I) (f u)) →
+      Eq.{1} (ω.pull (Function.comp.{1, 1, 1} g f) u)
+        (HMul.hMul.{0, 0, 0} (ω.pull g (f u)) (ContinuousLinearMap.det.{0, 0} (fderiv.{0, 0, 0} ℂ f u)))
+'Boundary.Canonical.TopForm.pull_comp' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.TopForm.RationalOn.same : ∀ {ι : Type} {d : ℕ} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {ω : Boundary.Canonical.TopForm ι d} [inst : Fintype.{0} ι], ω.RationalOn X → ω.Same ω X
+'Boundary.Canonical.TopForm.RationalOn.same' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.TopForm.Same.symm : ∀ {ι : Type} {d : ℕ} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {ω : Boundary.Canonical.TopForm ι d} [inst : Fintype.{0} ι] {η : Boundary.Canonical.TopForm ι d},
+  ω.Same η X → η.Same ω X
+'Boundary.Canonical.TopForm.Same.symm' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.TopForm.Same.trans : ∀ {ι : Type} {d : ℕ} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {ω : Boundary.Canonical.TopForm ι d} [inst : Fintype.{0} ι] {η θ : Boundary.Canonical.TopForm ι d},
+  ω.Same η X → η.Same θ X → ω.Same θ X
+'Boundary.Canonical.TopForm.Same.trans' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.LogCoefficient.unique_value : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {X Y : Set.{0} (Boundary.Projective.CLine ι)} {p : Boundary.Projective.CLine ι}
+  {ω : Boundary.Canonical.TopForm ι (HAdd.hAdd.{0, 0, 0} d 1)} {c : Boundary.Canonical.Adapted d X Y p}
+  {f : Boundary.Canonical.Parameter ℂ (HAdd.hAdd.{0, 0, 0} d 1) → ℂ},
+  ω.RationalOn X →
+    Boundary.Canonical.LogCoefficient ω c f →
+      ∀ {g : Boundary.Canonical.Parameter ℂ (HAdd.hAdd.{0, 0, 0} d 1) → ℂ},
+        ContinuousAt.{0, 0} g 0 →
+          (∀ᶠ (u : Boundary.Canonical.Parameter ℂ (HAdd.hAdd.{0, 0, 0} d 1)) in nhds.{0} 0,
+              Membership.mem.{0, 0} ω.domain (c.parent.point u) →
+                Eq.{1} (g u) (HMul.hMul.{0, 0, 0} (u (Fin.last d)) (ω.pull c.parent.point u))) →
+            Eq.{1} (f 0) (g 0)
+'Boundary.Canonical.LogCoefficient.unique_value' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.SimpleAt.nonremovable : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {X Y : Set.{0} (Boundary.Projective.CLine ι)} {p : Boundary.Projective.CLine ι}
+  {ω : Boundary.Canonical.TopForm ι (HAdd.hAdd.{0, 0, 0} d 1)} {η : Boundary.Canonical.TopForm ι d}
+  {c : Boundary.Canonical.Adapted d X Y p},
+  Boundary.Canonical.SimpleAt ω η c → ω.RationalOn X → ¬Boundary.Canonical.RegularAt ω X p
+'Boundary.Canonical.SimpleAt.nonremovable' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.SimpleAt.value : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {X Y : Set.{0} (Boundary.Projective.CLine ι)} {p : Boundary.Projective.CLine ι}
+  {ω : Boundary.Canonical.TopForm ι (HAdd.hAdd.{0, 0, 0} d 1)} {η : Boundary.Canonical.TopForm ι d}
+  {c : Boundary.Canonical.Adapted d X Y p},
+  Boundary.Canonical.SimpleAt ω η c → Membership.mem.{0, 0} η.domain p ∧ Ne.{1} (η.pull c.child.point 0) 0
+'Boundary.Canonical.SimpleAt.value' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Residue.genuine : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {X Y : Set.{0} (Boundary.Projective.CLine ι)} {ω : Boundary.Canonical.TopForm ι (HAdd.hAdd.{0, 0, 0} d 1)}
+  {η : Boundary.Canonical.TopForm ι d},
+  Boundary.Canonical.Residue ω η X Y →
+    ω.RationalOn X →
+      ∃ D,
+        Boundary.Canonical.DenseOpen Y D ∧
+          Set.Nonempty.{0} D ∧
+            ∀ (p : Boundary.Projective.CLine ι),
+              Membership.mem.{0, 0} D p →
+                Boundary.Canonical.Smooth (HAdd.hAdd.{0, 0, 0} d 1) X p ∧
+                  Boundary.Canonical.Smooth d Y p ∧
+                    ¬Boundary.Canonical.RegularAt ω X p ∧ Membership.mem.{0, 0} η.domain p
+'Boundary.Canonical.Residue.genuine' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Residue.nonzero : ∀ {ι : Type} [inst : Fintype.{0} ι] {d : ℕ}
+  {X Y : Set.{0} (Boundary.Projective.CLine ι)} {ω : Boundary.Canonical.TopForm ι (HAdd.hAdd.{0, 0, 0} d 1)}
+  {η : Boundary.Canonical.TopForm ι d}, Boundary.Canonical.Residue ω η X Y → η.NonzeroOn Y
+'Boundary.Canonical.Residue.nonzero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
