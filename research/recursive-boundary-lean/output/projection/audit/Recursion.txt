@@ -1,0 +1,364 @@
+def Boundary.Projective.realEquations : {ι : Type} →
+  Set.{0} (Boundary.Projective.RLine ι) → Set.{0} (MvPolynomial.{0, 0} ι ℝ) :=
+fun {ι} S =>
+  Set.ofPred.{0} fun F =>
+    (∃ d, MvPolynomial.IsHomogeneous.{0, 0} F d) ∧
+      ∀ (p : Boundary.Projective.RLine ι),
+        Membership.mem.{0, 0} S p → Eq.{1} ((MvPolynomial.eval.{0, 0} (Projectivization.rep.{0, 0} p)) F) 0
+def Boundary.Projective.basic : {ι : Type} → Boundary.Projective.Clause ι → Set.{0} (Boundary.Projective.RLine ι) :=
+fun {ι} a =>
+  Set.ofPred.{0} fun x =>
+    ∃ v,
+      ∃ (hv : Ne.{1} v 0),
+        Eq.{1} (Projectivization.mk.{0, 0} ℝ v hv) x ∧
+          (∀ (p : MvPolynomial.{0, 0} ι ℝ), Membership.mem.{0, 0} a.1 p → Eq.{1} ((MvPolynomial.eval.{0, 0} v) p) 0) ∧
+            ∀ (p : MvPolynomial.{0, 0} ι ℝ), Membership.mem.{0, 0} a.2 p → LT.lt.{0} 0 ((MvPolynomial.eval.{0, 0} v) p)
+def Boundary.Projective.vectors : {ι : Type} → Set.{0} (Boundary.Projective.RLine ι) → Set.{0} (ι → ℝ) :=
+fun {ι} S => Set.image.{0, 0} Subtype.val.{1} (Set.preimage.{0, 0} (Projectivization.mk'.{0, 0} ℝ) S)
+structure Boundary.Canonical.Geometry {ι : Type} (normal : Bool) (d : ℕ) (X : Set.{0} (Boundary.Projective.CLine ι))
+  (S : Set.{0} (Boundary.Projective.RLine ι)) : Prop
+number of parameters: 5
+fields:
+  Boundary.Canonical.Geometry.equations : Boundary.Projective.definedOverReal X
+  Boundary.Canonical.Geometry.irreducible : IsIrreducible.{0} X
+  Boundary.Canonical.Geometry.dimension : Eq.{1} (topologicalKrullDim.{0} ↑X) ↑d
+  Boundary.Canonical.Geometry.nonempty : Set.Nonempty.{0} S
+  Boundary.Canonical.Geometry.subset : S ⊆ Boundary.Projective.real X
+  Boundary.Canonical.Geometry.closed : IsClosed.{0} S
+  Boundary.Canonical.Geometry.semialgebraic : Boundary.Projective.signs S
+  Boundary.Canonical.Geometry.dense : Eq.{1} (Boundary.Projective.regularize X S) S
+  Boundary.Canonical.Geometry.normality : Eq.{1} normal Bool.true → Boundary.Canonical.Normal X
+constructor:
+  Boundary.Canonical.Geometry.mk {ι : Type} {normal : Bool} {d : ℕ} {X : Set.{0} (Boundary.Projective.CLine ι)}
+    {S : Set.{0} (Boundary.Projective.RLine ι)} (equations : Boundary.Projective.definedOverReal X)
+    (irreducible : IsIrreducible.{0} X) (dimension : Eq.{1} (topologicalKrullDim.{0} ↑X) ↑d)
+    (nonempty : Set.Nonempty.{0} S) (subset : S ⊆ Boundary.Projective.real X) (closed : IsClosed.{0} S)
+    (semialgebraic : Boundary.Projective.signs S) (dense : Eq.{1} (Boundary.Projective.regularize X S) S)
+    (normality : Eq.{1} normal Bool.true → Boundary.Canonical.Normal X) : Boundary.Canonical.Geometry normal d X S
+@Boundary.Projective.homogeneous_vanish : ∀ {ι K : Type} [inst : Field.{0} K] {v : ι → K} (hv : Ne.{1} v 0)
+  {F : MvPolynomial.{0, 0} ι K} {d : ℕ},
+  MvPolynomial.IsHomogeneous.{0, 0} F d →
+    (Eq.{1} ((MvPolynomial.eval.{0, 0} (Projectivization.rep.{0, 0} (Projectivization.mk.{0, 0} K v hv))) F) 0 ↔
+      Eq.{1} ((MvPolynomial.eval.{0, 0} v) F) 0)
+'Boundary.Projective.homogeneous_vanish' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.inclusion_vanish : ∀ {ι : Type} (p : Boundary.Projective.RLine ι) {F : MvPolynomial.{0, 0} ι ℂ}
+  {d : ℕ},
+  MvPolynomial.IsHomogeneous.{0, 0} F d →
+    (Eq.{1} ((MvPolynomial.eval.{0, 0} (Projectivization.rep.{0, 0} (Boundary.Projective.inclusion p))) F) 0 ↔
+      Eq.{1}
+        ((MvPolynomial.eval.{0, 0} (Function.comp.{1, 1, 1} (⇑Complex.ofRealHom) (Projectivization.rep.{0, 0} p))) F) 0)
+'Boundary.Projective.inclusion_vanish' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.closure_iff_vanish : ∀ {ι : Type} (V : Set.{0} (Boundary.Projective.CLine ι))
+  (x : Boundary.Projective.CLine ι),
+  Membership.mem.{0, 0} (closure.{0} V) x ↔
+    ∀ (d : ℕ) (F : MvPolynomial.{0, 0} ι ℂ),
+      MvPolynomial.IsHomogeneous.{0, 0} F d →
+        (∀ (y : Boundary.Projective.CLine ι),
+            Membership.mem.{0, 0} V y → Eq.{1} ((MvPolynomial.eval.{0, 0} (Projectivization.rep.{0, 0} y)) F) 0) →
+          Eq.{1} ((MvPolynomial.eval.{0, 0} (Projectivization.rep.{0, 0} x)) F) 0
+'Boundary.Projective.closure_iff_vanish' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.real_closure_iff : ∀ {ι : Type} (S : Set.{0} (Boundary.Projective.RLine ι))
+  (x : Boundary.Projective.CLine ι),
+  Membership.mem.{0, 0} (closure.{0} (Set.image.{0, 0} Boundary.Projective.inclusion S)) x ↔
+    ∀ (p : MvPolynomial.{0, 0} ι ℝ),
+      Membership.mem.{0, 0} (Boundary.Projective.realEquations S) p →
+        Eq.{1}
+          ((MvPolynomial.eval.{0, 0} (Projectivization.rep.{0, 0} x))
+            ((MvPolynomial.map.{0, 0, 0} Complex.ofRealHom) p))
+          0
+'Boundary.Projective.real_closure_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.closure_defined : ∀ {ι : Type} [Finite.{1} ι] (S : Set.{0} (Boundary.Projective.RLine ι)),
+  Boundary.Projective.definedOverReal (closure.{0} (Set.image.{0, 0} Boundary.Projective.inclusion S))
+'Boundary.Projective.closure_defined' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.noetherian : ∀ {ι : Type} [Finite.{1} ι],
+  TopologicalSpace.NoetherianSpace.{0} (Boundary.Projective.CLine ι)
+'Boundary.Projective.noetherian' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.finite_components : ∀ {ι : Type} [Finite.{1} ι] (V : Set.{0} (Boundary.Projective.CLine ι)),
+  Set.Finite.{0} (irreducibleComponents.{0} ↑V)
+'Boundary.Projective.finite_components' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.component_facts : ∀ {α : Type} [inst : TopologicalSpace.{0} α] {D Y : Set.{0} α},
+  Y ⊆ closure.{0} D →
+    Membership.mem.{0, 0} (irreducibleComponents.{0} ↑(closure.{0} D)) (Set.preimage.{0, 0} Subtype.val.{1} Y) →
+      IsClosed.{0} Y ∧ IsIrreducible.{0} Y
+'Boundary.Projective.component_facts' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.component_density : ∀ {α : Type} [inst : TopologicalSpace.{0} α] {D Y : Set.{0} α}
+  [TopologicalSpace.NoetherianSpace.{0} α],
+  Y ⊆ closure.{0} D →
+    Membership.mem.{0, 0} (irreducibleComponents.{0} ↑(closure.{0} D)) (Set.preimage.{0, 0} Subtype.val.{1} Y) →
+      Eq.{1} (closure.{0} (Y ∩ D)) Y
+'Boundary.Projective.component_density' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.divisor.closed : ∀ {ι : Type} {X C : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} {n : ℕ}, Boundary.Projective.divisor X S C n → IsClosed.{0} C
+'Boundary.Projective.divisor.closed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.divisor.irreducible : ∀ {ι : Type} {X C : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} {n : ℕ}, Boundary.Projective.divisor X S C n → IsIrreducible.{0} C
+'Boundary.Projective.divisor.irreducible' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.divisor.trace : ∀ {ι : Type} {X C : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} {n : ℕ} [Finite.{1} ι],
+  Boundary.Projective.divisor X S C n →
+    Eq.{1}
+      (closure.{0}
+        (Set.image.{0, 0} Boundary.Projective.inclusion
+          (Boundary.Projective.real C ∩ Boundary.Projective.boundary X S)))
+      C
+'Boundary.Projective.divisor.trace' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.divisor.equations : ∀ {ι : Type} {X C : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} {n : ℕ} [Finite.{1} ι],
+  Boundary.Projective.divisor X S C n → Boundary.Projective.definedOverReal C
+'Boundary.Projective.divisor.equations' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.finite_divisors : ∀ {ι : Type} [Finite.{1} ι] (X : Set.{0} (Boundary.Projective.CLine ι))
+  (S : Set.{0} (Boundary.Projective.RLine ι)) (n : ℕ),
+  Set.Finite.{0} (Set.ofPred.{0} fun C => Boundary.Projective.divisor X S C n)
+'Boundary.Projective.finite_divisors' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.real_vanish : ∀ {ι : Type} {v : ι → ℝ} (hv : Ne.{1} v 0) {p : MvPolynomial.{0, 0} ι ℝ} {d : ℕ},
+  MvPolynomial.IsHomogeneous.{0, 0} p d →
+    (Eq.{1}
+        ((MvPolynomial.eval.{0, 0}
+            (Projectivization.rep.{0, 0} (Boundary.Projective.inclusion (Projectivization.mk.{0, 0} ℝ v hv))))
+          ((MvPolynomial.map.{0, 0, 0} Complex.ofRealHom) p))
+        0 ↔
+      Eq.{1} ((MvPolynomial.eval.{0, 0} v) p) 0)
+'Boundary.Projective.real_vanish' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.signs.clauses : ∀ {ι : Type} {D : Set.{0} (Boundary.Projective.RLine ι)},
+  Boundary.Projective.signs D →
+    ∃ L,
+      (∀ (a : Boundary.Projective.Clause ι),
+          Membership.mem.{0, 0} L a →
+            ∀ (p : MvPolynomial.{0, 0} ι ℝ), Membership.mem.{0, 0} a.1 p → ∃ d, MvPolynomial.IsHomogeneous.{0, 0} p d) ∧
+        ∀ (x : Boundary.Projective.RLine ι),
+          Membership.mem.{0, 0} D x ↔
+            ∃ a, Membership.mem.{0, 0} L a ∧ Membership.mem.{0, 0} (Boundary.Projective.basic a) x
+'Boundary.Projective.signs.clauses' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.dense_clause : ∀ {ι : Type} {Y : Set.{0} (Boundary.Projective.CLine ι)}
+  {D : Set.{0} (Boundary.Projective.RLine ι)},
+  IsIrreducible.{0} Y →
+    Boundary.Projective.signs D →
+      Eq.{1} (closure.{0} (Set.image.{0, 0} Boundary.Projective.inclusion (Boundary.Projective.real Y ∩ D))) Y →
+        ∃ a,
+          (∀ (p : MvPolynomial.{0, 0} ι ℝ), Membership.mem.{0, 0} a.1 p → ∃ d, MvPolynomial.IsHomogeneous.{0, 0} p d) ∧
+            Boundary.Projective.basic a ⊆ D ∧
+              Y ⊆
+                closure.{0}
+                  (Set.image.{0, 0} Boundary.Projective.inclusion
+                    (Boundary.Projective.real Y ∩ Boundary.Projective.basic a))
+'Boundary.Projective.dense_clause' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.clause_inside : ∀ {ι : Type} {Y : Set.{0} (Boundary.Projective.CLine ι)}
+  {D : Set.{0} (Boundary.Projective.RLine ι)} {a : Boundary.Projective.Clause ι},
+  (∀ (p : MvPolynomial.{0, 0} ι ℝ), Membership.mem.{0, 0} a.1 p → ∃ d, MvPolynomial.IsHomogeneous.{0, 0} p d) →
+    Boundary.Projective.basic a ⊆ D →
+      Y ⊆
+          closure.{0}
+            (Set.image.{0, 0} Boundary.Projective.inclusion
+              (Boundary.Projective.real Y ∩ Boundary.Projective.basic a)) →
+        Boundary.Projective.real Y ∩ Boundary.Projective.basic a ⊆
+          Boundary.Projective.inside Y (Boundary.Projective.real Y ∩ D)
+'Boundary.Projective.clause_inside' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.signs.interior_dense : ∀ {ι : Type} {Y : Set.{0} (Boundary.Projective.CLine ι)}
+  {D : Set.{0} (Boundary.Projective.RLine ι)},
+  Boundary.Projective.signs D →
+    IsIrreducible.{0} Y →
+      Eq.{1} (closure.{0} (Set.image.{0, 0} Boundary.Projective.inclusion (Boundary.Projective.real Y ∩ D))) Y →
+        Eq.{1}
+          (closure.{0}
+            (Set.image.{0, 0} Boundary.Projective.inclusion
+              (Boundary.Projective.inside Y (Boundary.Projective.real Y ∩ D))))
+          Y
+'Boundary.Projective.signs.interior_dense' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.divisor.real_interior : ∀ {ι : Type} {Y : Set.{0} (Boundary.Projective.CLine ι)} [Finite.{1} ι]
+  {X : Set.{0} (Boundary.Projective.CLine ι)} {S : Set.{0} (Boundary.Projective.RLine ι)} {n : ℕ},
+  Boundary.Projective.divisor X S Y n →
+    Boundary.Projective.signs (Boundary.Projective.boundary X S) →
+      Eq.{1}
+        (closure.{0}
+          (Set.image.{0, 0} Boundary.Projective.inclusion
+            (Boundary.Projective.inside Y (Boundary.Projective.real Y ∩ Boundary.Projective.boundary X S))))
+        Y
+'Boundary.Projective.divisor.real_interior' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.mem_vectors : ∀ {ι : Type} {S : Set.{0} (Boundary.Projective.RLine ι)} {v : ι → ℝ},
+  Membership.mem.{0, 0} (Boundary.Projective.vectors S) v ↔
+    ∃ (hv : Ne.{1} v 0), Membership.mem.{0, 0} S (Projectivization.mk.{0, 0} ℝ v hv)
+'Boundary.Projective.mem_vectors' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.vectors_mk : ∀ {ι : Type} {S : Set.{0} (Boundary.Projective.RLine ι)} {v : ι → ℝ}
+  (hv : Ne.{1} v 0),
+  Membership.mem.{0, 0} (Boundary.Projective.vectors S) v ↔ Membership.mem.{0, 0} S (Projectivization.mk.{0, 0} ℝ v hv)
+'Boundary.Projective.vectors_mk' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.vectors_scaling : ∀ {ι : Type} (S : Set.{0} (Boundary.Projective.RLine ι)) (t : ℝ),
+  Ne.{1} t 0 →
+    ∀ (v : ι → ℝ),
+      Membership.mem.{0, 0} (Boundary.Projective.vectors S) (HSMul.hSMul.{0, 0, 0} t v) ↔
+        Membership.mem.{0, 0} (Boundary.Projective.vectors S) v
+'Boundary.Projective.vectors_scaling' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.signs_vectors : ∀ {ι : Type} {S : Set.{0} (Boundary.Projective.RLine ι)} [Finite.{1} ι],
+  Boundary.Projective.signs S → Boundary.Affine.FiniteSigns (Boundary.Projective.vectors S)
+'Boundary.Projective.signs_vectors' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.semialgebraic_finiteSigns : ∀ {ι : Type} {T : Set.{0} (ι → ℝ)},
+  Boundary.Affine.FiniteSigns T → TauCeti.IsSemialgebraic.{0, 0} T
+'Boundary.Projective.semialgebraic_finiteSigns' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.signs_iff : ∀ {ι : Type} {S : Set.{0} (Boundary.Projective.RLine ι)} [Finite.{1} ι],
+  Boundary.Projective.signs S ↔ TauCeti.IsSemialgebraic.{0, 0} (Boundary.Projective.vectors S)
+'Boundary.Projective.signs_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.vectors_inter : ∀ {ι : Type} (A S : Set.{0} (Boundary.Projective.RLine ι)),
+  Eq.{1} (Boundary.Projective.vectors (A ∩ S)) (Boundary.Projective.vectors A ∩ Boundary.Projective.vectors S)
+'Boundary.Projective.vectors_inter' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.vectors_sdiff : ∀ {ι : Type} (A S : Set.{0} (Boundary.Projective.RLine ι)),
+  Eq.{1} (Boundary.Projective.vectors (SDiff.sdiff.{0} A S))
+    (SDiff.sdiff.{0} (Boundary.Projective.vectors A) (Boundary.Projective.vectors S))
+'Boundary.Projective.vectors_sdiff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.vectors_relative_closure : ∀ {ι : Type} (A S : Set.{0} (Boundary.Projective.RLine ι)),
+  Eq.{1} (Boundary.Projective.vectors (A ∩ closure.{0} S))
+    (Boundary.Projective.vectors A ∩ closure.{0} (Boundary.Projective.vectors S))
+'Boundary.Projective.vectors_relative_closure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.definedOverReal.eq_zero : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)} {v : ι → ℝ}
+  (hv : Ne.{1} v 0) {E : Finset.{0} (MvPolynomial.{0, 0} ι ℝ)},
+  (∀ (p : MvPolynomial.{0, 0} ι ℝ), Membership.mem.{0, 0} E p → ∃ d, MvPolynomial.IsHomogeneous.{0, 0} p d) →
+    (∀ (x : Boundary.Projective.CLine ι),
+        Membership.mem.{0, 0} X x ↔
+          ∀ (p : MvPolynomial.{0, 0} ι ℝ),
+            Membership.mem.{0, 0} E p →
+              Eq.{1}
+                ((MvPolynomial.eval.{0, 0} (Projectivization.rep.{0, 0} x))
+                  ((MvPolynomial.map.{0, 0, 0} Complex.ofRealHom) p))
+                0) →
+      (Membership.mem.{0, 0} (Boundary.Projective.real X) (Projectivization.mk.{0, 0} ℝ v hv) ↔
+        ∀ (p : MvPolynomial.{0, 0} ι ℝ), Membership.mem.{0, 0} E p → Eq.{1} ((MvPolynomial.eval.{0, 0} v) p) 0)
+'Boundary.Projective.definedOverReal.eq_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.definedOverReal.closed_real : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)},
+  Boundary.Projective.definedOverReal X → IsClosed.{0} (Boundary.Projective.real X)
+'Boundary.Projective.definedOverReal.closed_real' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.inside_sub : ∀ {ι : Type} (X : Set.{0} (Boundary.Projective.CLine ι))
+  (S : Set.{0} (Boundary.Projective.RLine ι)), Boundary.Projective.inside X S ⊆ S
+'Boundary.Projective.inside_sub' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.inside_real : ∀ {ι : Type} (X : Set.{0} (Boundary.Projective.CLine ι))
+  (S : Set.{0} (Boundary.Projective.RLine ι)), Boundary.Projective.inside X S ⊆ Boundary.Projective.real X
+'Boundary.Projective.inside_real' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.vectors_inside : ∀ {ι : Type} (X : Set.{0} (Boundary.Projective.CLine ι))
+  (S : Set.{0} (Boundary.Projective.RLine ι)),
+  Eq.{1} (Boundary.Projective.vectors (Boundary.Projective.inside X S))
+    (Boundary.Affine.ri.{0} (Boundary.Projective.vectors (Boundary.Projective.real X)) (Boundary.Projective.vectors S))
+'Boundary.Projective.vectors_inside' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.definedOverReal.signs_real : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  [Finite.{1} ι], Boundary.Projective.definedOverReal X → Boundary.Projective.signs (Boundary.Projective.real X)
+'Boundary.Projective.definedOverReal.signs_real' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.signs.inter : ∀ {ι : Type} {S T : Set.{0} (Boundary.Projective.RLine ι)} [Finite.{1} ι],
+  Boundary.Projective.signs S → Boundary.Projective.signs T → Boundary.Projective.signs (S ∩ T)
+'Boundary.Projective.signs.inter' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.signs.sdiff : ∀ {ι : Type} {S T : Set.{0} (Boundary.Projective.RLine ι)} [Finite.{1} ι],
+  Boundary.Projective.signs S → Boundary.Projective.signs T → Boundary.Projective.signs (SDiff.sdiff.{0} S T)
+'Boundary.Projective.signs.sdiff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.signs.inside : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} [Finite.{1} ι],
+  Boundary.Projective.signs S →
+    Boundary.Projective.definedOverReal X → Boundary.Projective.signs (Boundary.Projective.inside X S)
+'Boundary.Projective.signs.inside' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.signs.regularize : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} [Finite.{1} ι],
+  Boundary.Projective.signs S →
+    Boundary.Projective.definedOverReal X → Boundary.Projective.signs (Boundary.Projective.regularize X S)
+'Boundary.Projective.signs.regularize' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.signs.boundary : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} [Finite.{1} ι],
+  Boundary.Projective.signs S →
+    Boundary.Projective.definedOverReal X → Boundary.Projective.signs (Boundary.Projective.boundary X S)
+'Boundary.Projective.signs.boundary' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.signs.piece : ∀ {ι : Type} {X Y : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} [Finite.{1} ι] {n : ℕ},
+  Boundary.Projective.signs S →
+    Boundary.Projective.definedOverReal X →
+      Boundary.Projective.divisor X S Y n → Boundary.Projective.signs (Boundary.Projective.piece X S Y)
+'Boundary.Projective.signs.piece' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.inside_regularize : ∀ {ι : Type} (X : Set.{0} (Boundary.Projective.CLine ι))
+  (S : Set.{0} (Boundary.Projective.RLine ι)),
+  Boundary.Projective.inside X S ⊆ Boundary.Projective.inside X (Boundary.Projective.regularize X S)
+'Boundary.Projective.inside_regularize' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.regularize_idem : ∀ {ι : Type} (X : Set.{0} (Boundary.Projective.CLine ι))
+  (S : Set.{0} (Boundary.Projective.RLine ι)),
+  Eq.{1} (Boundary.Projective.regularize X (Boundary.Projective.regularize X S)) (Boundary.Projective.regularize X S)
+'Boundary.Projective.regularize_idem' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.regularize_closed : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)},
+  Boundary.Projective.definedOverReal X →
+    ∀ (S : Set.{0} (Boundary.Projective.RLine ι)), IsClosed.{0} (Boundary.Projective.regularize X S)
+'Boundary.Projective.regularize_closed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.inside_of_closed : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)},
+  IsClosed.{0} S →
+    Eq.{1} (Boundary.Projective.regularize X S) S → Eq.{1} (closure.{0} (Boundary.Projective.inside X S)) S
+'Boundary.Projective.inside_of_closed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.boundary_closures : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)},
+  IsClosed.{0} S →
+    S ⊆ Boundary.Projective.real X →
+      Eq.{1} (Boundary.Projective.regularize X S) S →
+        Eq.{1} (Boundary.Projective.boundary X S)
+          (closure.{0} (Boundary.Projective.inside X S) ∩ closure.{0} (SDiff.sdiff.{0} (Boundary.Projective.real X) S))
+'Boundary.Projective.boundary_closures' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.piece_subset : ∀ {ι : Type} {X Y : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)},
+  IsClosed.{0} S →
+    S ⊆ Boundary.Projective.real X →
+      Eq.{1} (Boundary.Projective.regularize X S) S → Boundary.Projective.piece X S Y ⊆ Boundary.Projective.boundary X S
+'Boundary.Projective.piece_subset' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.divisor.subset : ∀ {ι : Type} {X Y : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} {n m : ℕ} {normal : Bool},
+  Boundary.Projective.divisor X S Y n → Boundary.Canonical.Geometry normal m X S → Y ⊆ X
+'Boundary.Projective.divisor.subset' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.divisor.generated : ∀ {ι : Type} {X Y : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} [Fintype.{0} ι] {n m : ℕ} {normal : Bool},
+  Boundary.Projective.divisor X S Y n →
+    Boundary.Canonical.Geometry normal m X S →
+      Eq.{1}
+        (closure.{0}
+          (Set.image.{0, 0} Boundary.Projective.inclusion
+            (Boundary.Projective.inside Y (Boundary.Projective.piece X S Y))))
+        Y
+'Boundary.Projective.divisor.generated' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.divisor.nonempty : ∀ {ι : Type} {X Y : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} [Fintype.{0} ι] {n m : ℕ} {normal : Bool},
+  Boundary.Projective.divisor X S Y n →
+    Boundary.Canonical.Geometry normal m X S →
+      Set.Nonempty.{0} (Boundary.Projective.inside Y (Boundary.Projective.piece X S Y))
+'Boundary.Projective.divisor.nonempty' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.piece_approach : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} {m : ℕ} {normal : Bool} (Y : Set.{0} (Boundary.Projective.CLine ι)),
+  Boundary.Canonical.Geometry normal m X S →
+    Boundary.Projective.piece X S Y ⊆
+      closure.{0} (Boundary.Projective.inside X S) ∩ closure.{0} (SDiff.sdiff.{0} (Boundary.Projective.real X) S)
+'Boundary.Projective.piece_approach' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.divisor.inherit : ∀ {ι : Type} {X Y : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} [Fintype.{0} ι] {n m : ℕ} {normal : Bool},
+  Boundary.Projective.divisor X S Y n →
+    Boundary.Canonical.Geometry normal m X S →
+      Boundary.Canonical.Geometry Bool.false n Y (Boundary.Projective.piece X S Y)
+'Boundary.Projective.divisor.inherit' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.region_data : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} {n : ℕ},
+  Boundary.Projective.Region n X S → Boundary.Canonical.Geometry Bool.false n X S
+'Boundary.Projective.region_data' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.region_iff : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} {n : ℕ} {normal : Bool},
+  Boundary.Canonical.Geometry normal n X S → (Boundary.Projective.Region n X S ↔ Boundary.Projective.atlas n X S)
+'Boundary.Projective.region_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.t1_zariski : ∀ {ι : Type}, T1Space.{0} (Boundary.Projective.CLine ι)
+'Boundary.Projective.t1_zariski' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.single_point : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)},
+  IsIrreducible.{0} X → Eq.{1} (topologicalKrullDim.{0} ↑X) 0 → Set.Subsingleton.{0} X
+'Boundary.Projective.single_point' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.zero_data : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} {normal : Bool},
+  Boundary.Canonical.Geometry normal 0 X S → Set.Subsingleton.{0} X ∧ Eq.{1} S (Boundary.Projective.real X)
+'Boundary.Projective.zero_data' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.divisor.proper : ∀ {ι : Type} {X Y : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} {n : ℕ} {normal : Bool},
+  Boundary.Projective.divisor X S Y n → Boundary.Canonical.Geometry normal (HAdd.hAdd.{0, 0, 0} n 1) X S → Y ⊂ X
+'Boundary.Projective.divisor.proper' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.piece_proper : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} {n : ℕ} {normal : Bool} (Y : Set.{0} (Boundary.Projective.CLine ι)),
+  Boundary.Canonical.Geometry normal n X S → Boundary.Projective.piece X S Y ⊂ S
+'Boundary.Projective.piece_proper' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.recursive_iff : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} {n : ℕ} {normal : Bool} [Fintype.{0} ι],
+  Boundary.Canonical.Geometry normal n X S → (Boundary.Projective.Recursive n X S ↔ Boundary.Projective.Atlases n X S)
+'Boundary.Projective.recursive_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.exact_recursion : ∀ {ι : Type} {X : Set.{0} (Boundary.Projective.CLine ι)}
+  {S : Set.{0} (Boundary.Projective.RLine ι)} {n : ℕ} [Fintype.{0} ι],
+  Boundary.Projective.Recursive n X S ↔ Boundary.Canonical.Geometry Bool.false n X S ∧ Boundary.Projective.Atlases n X S
+'Boundary.Projective.exact_recursion' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
