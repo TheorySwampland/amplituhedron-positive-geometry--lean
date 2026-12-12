@@ -1,0 +1,17 @@
+import Boundary.Separation
+#check @Boundary.bottomEight_injOn_central
+#print axioms Boundary.bottomEight_injOn_central
+#check @Boundary.eventually_central_of_rowEquations
+#print axioms Boundary.eventually_central_of_rowEquations
+#check @Boundary.mem_ri_induced_of_local_boundary
+#print axioms Boundary.mem_ri_induced_of_local_boundary
+#check @Boundary.not_regular_of_central_patch
+#print axioms Boundary.not_regular_of_central_patch
+#check @Boundary.not_required_of_rowEquations
+#print axioms Boundary.not_required_of_rowEquations
+#check @Boundary.parent_not_required_of_rowEquations
+#print axioms Boundary.parent_not_required_of_rowEquations
+#check @Boundary.eventually_valid_referencePoint
+#print axioms Boundary.eventually_valid_referencePoint
+#check @Boundary.not_chart_of_central_patch
+#print axioms Boundary.not_chart_of_central_patch

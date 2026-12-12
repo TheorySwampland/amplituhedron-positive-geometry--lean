@@ -1,0 +1,51 @@
+2026-12-12 UTC · Excerpts of incremental module logs before the post-run edits.
+Each of the four successful lines below concerns just the named module.
+
+⚠ [5166/5180] Built Boundary.Source (5.9s)
+⚠ [5170/5184] Built Boundary.Adjacent (2.8s)
+⚠ [5200/5204] Built Boundary.Sparse (13s)
+⚠ [6388/6399] Built Boundary.Witness (8.5s)
+
+First CoreLimit attempt. Line numbers refer to the file before the two explicit beta reductions.
+✖ [6333/6334] Building Boundary.CoreLimit (28s)
+error: Boundary/CoreLimit.lean:211:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  sourcePath ?W ?x ?t 0 * M
+in the target expression
+  (fun ε => A * (sourcePath W x t ε * M)) 0 = centerFrame (projected W x t (tailSum M (x 3)))
+
+case refine_1
+W : Fin 4 → Vec
+x : Fin 4 → ℝ
+M : Data
+hM : LeadingBasis M
+hW : PositiveWeights W
+hx : ∀ (i : Fin 4), 0 < x i
+t : ℝ
+A : Chart
+hA : 0 < Matrix.det A
+hAB : A * basisFactor W (sourcePath W x t 0 * M) = 1
+⊢ (fun ε => A * (sourcePath W x t ε * M)) 0 = centerFrame (projected W x t (tailSum M (x 3)))
+error: Boundary/CoreLimit.lean:217:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  sourcePath W x t ε
+in the target expression
+  (fun ε => A * (sourcePath W x t ε * M)) ε =
+    A * rowScale W ε * (openSource (scaledCircuit W 1 ε) (scaledCircuit W 2 ε) x ![0, 0, 0, t] * M)
+
+case refine_2.refine_2
+W : Fin 4 → Vec
+x : Fin 4 → ℝ
+M : Data
+hM : LeadingBasis M
+hW : PositiveWeights W
+hx : ∀ (i : Fin 4), 0 < x i
+t : ℝ
+A : Chart
+hA : 0 < Matrix.det A
+hAB : A * basisFactor W (sourcePath W x t 0 * M) = 1
+ε : ℝ
+he : 0 < ε
+⊢ (fun ε => A * (sourcePath W x t ε * M)) ε =
+    A * rowScale W ε * (openSource (scaledCircuit W 1 ε) (scaledCircuit W 2 ε) x ![0, 0, 0, t] * M)
+Some required targets logged failures:
+- Boundary.CoreLimit
+error: build failed
