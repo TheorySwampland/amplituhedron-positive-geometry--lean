@@ -34,3 +34,12 @@
 | 可选十二维开片 | SlicePatch、TwelvePatch |
 
 Owner 在 03:50 UTC 将资源优先级调整至 Ising 全律唯一性。各子代理均结束，旧队列最后一条命令已自然释放。现在按[验收约定](Verification.md)只保留直接影响交付的短核验，不启动大型重建和整套重放。04:02 UTC 时首批独立类型与公理审计在单队列等待。共享 codex1 周余额于约 03:56 UTC 查询为 45%，不据此计算本项消耗。
+
+## 2026-12-12 04:19 UTC
+
+局部构建通过 41 个 `Boundary` 模块共 4,916 行，其中 OpenAI 节选 56 行。独立的 GDM 依赖仍为三个模块 1,768 行。相较上一节新通过四个模块、净增 518 行。Lake 报告 `Necessary` 10 秒、`Flag` 8.3 秒、`Orthant` 12 秒、`FourStep` 3.9 秒。单队列另有数分钟等待。首次类型审计打印了 103 条定理的传递公理，均只列 `propext`、`Classical.choice`、`Quot.sound`。这次命令因排版选项 `pp.width` 无效返回非零。已移除选项并增加四个新模块的审计，待重新验收。
+
+* [维数](../output/lean/Boundary/Flag.lean)从有理双向图与开窗口直接算出各坐标截片复闭包的 Krull 维数。它不假设边界递归成功。
+* [局部象限](../output/lean/Boundary/Orthant.lean)和[四层](../output/lean/Boundary/FourStep.lean)证明对任一满足双向象限判据的图，若 `Required 16`，则按真实相对边界闭包取分量，并按 A.1 取实内点再取闭包，四层后必有 `Required 12`。这一步仍需对实际像证明象限判据。单看四个子式的等式不能替代该判据。
+* [必要条件](../output/lean/Boundary/Necessary.lean)保留每对整数、每组原始外部矩阵、每个容许基和图的量词。原题到这个条件的书面对应见 [Correspondence](Correspondence.md)。从该条件推出矛盾以及更完整的射影桥接均尚未核验。
+* [独立恢复说明](../output/lean/README.md)与审计入口在工程内。主模块尚未编过。`Boundary` 中尚有 23 个文件 3,170 行待验，其中两份用于另一个十二维实开片。共享账号在本节前发生周额度重置，04:08 UTC 读取 codex1 周余额为 96%，不计作本项资源消耗。

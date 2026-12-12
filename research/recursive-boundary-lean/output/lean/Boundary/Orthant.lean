@@ -14,7 +14,7 @@ noncomputable section
 open Filter Set Topology
 
 namespace Boundary
-open Affine
+open Boundary.Affine
 
 variable {ι : Type}
 
@@ -113,8 +113,9 @@ theorem tendsto_perturb (J : Finset ι) (u : Point ι) :
     apply continuous_pi
     intro i
     by_cases hi : i ∈ J
-    · simp [perturb, hi]
-    · simp only [perturb, if_neg hi]
+    · simp only [perturb, ite_eq_left hi]
+      exact continuous_const
+    · simp only [perturb, ite_eq_right hi]
       exact continuous_const.add continuous_id
   have h0 : perturb J u 0 = u := by ext i; simp [perturb]
   simpa only [h0] using (hc.continuousWithinAt (x := 0) (s := Ioi 0)).tendsto
@@ -126,7 +127,7 @@ theorem eventually_active {u : Point ι} (hu : u ∈ W.zone)
     self_mem_nhdsWithin] with t hv hpos
   refine ⟨⟨hv, ?_⟩, ?_⟩
   · intro i hi hn
-    simpa only [perturb, if_neg hn] using add_pos_of_nonneg_of_pos (ht i hi) hpos
+    simpa only [perturb, ite_eq_right hn] using add_pos_of_nonneg_of_pos (ht i hi) hpos
   · intro i hi
     simp [perturb, hi, hs i hi]
 
@@ -165,14 +166,14 @@ theorem active_ri (h : Orthant W K S) (step : Follows W K S J P T)
   simpa only [W.e.right_inv hy] using
     h.boundary_mem step hi hn hy'.1 hsl (h.active_nonneg hy' hsl)
 
-theorem advance (h : Orthant W K S) (step : Follows W K S J P T)
-    {i : ι} (hi : i ∈ K) (hn : i ∉ J) (hc : IsClosed T) :
+theorem advance_of_closure_subset (h : Orthant W K S) (step : Follows W K S J P T)
+    {i : ι} (hi : i ∈ K) (hn : i ∉ J) (hc : closure T ⊆ S) :
     Follows W K S (insert i J) (W.face (insert i J))
       (induced P T (W.face (insert i J))) := by
   refine ⟨Finset.insert_subset hi step.included, le_rfl, ?_, ?_⟩
   · intro y hy
-    apply step.subset
-    refine closure_minimal ?_ hc hy.2
+    apply hc
+    refine closure_mono ?_ hy.2
     intro z hz
     exact (mem_of_mem_nhdsWithin hz.1 hz.2).2.1
   · intro u hu hs ht
@@ -180,6 +181,12 @@ theorem advance (h : Orthant W K S) (step : Follows W K S J P T)
     have hf := (W.e.continuousAt (W.subset hu)).tendsto.comp (tendsto_perturb (insert i J) u)
     exact mem_closure_of_tendsto hf <|
       (eventually_active hu hs ht).mono fun _ hv => h.active_ri step hi hn hv.1 hv.2
+
+theorem advance (h : Orthant W K S) (step : Follows W K S J P T)
+    {i : ι} (hi : i ∈ K) (hn : i ∉ J) (hc : IsClosed T) :
+    Follows W K S (insert i J) (W.face (insert i J))
+      (induced P T (W.face (insert i J))) :=
+  h.advance_of_closure_subset step hi hn (hc.closure_eq.le.trans step.subset)
 
 theorem component [Fintype ι] (h : Orthant W K S) (step : Follows W K S J P T)
     {i : ι} (hi : i ∈ K) (hn : i ∉ J) {n : ℕ} (hP : RegularRegion P T (n + 1))

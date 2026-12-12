@@ -17,7 +17,7 @@ open Filter Set Topology MvPolynomial
 
 namespace Boundary
 
-open Affine
+open Boundary.Affine
 
 /-- A rational chart together with the open domain of strict row parameters.
 Signs of the opening coordinates are *not* restricted in the domain. -/
@@ -73,7 +73,6 @@ theorem face_inv {J : Finset ι} {y : Point ι} (hy : y ∈ W.e.target)
   · rintro _ ⟨u, ⟨hu, _⟩, rfl⟩
     exact W.e.map_source (W.subset hu)
   · rintro _ ⟨u, ⟨hu, huJ⟩, rfl⟩
-    change W.e.symm (W.e u) i - W.base i = 0
     rw [W.e.left_inv (W.subset hu), huJ i hi, sub_self]
 
 theorem face_mono {J K : Finset ι} (h : J ⊆ K) : W.face J ≤ W.face K := by
@@ -108,7 +107,7 @@ theorem dim_lower [Fintype ι] (J : Finset ι) :
   classical
   generalize hd : Fintype.card ι - J.card = d
   induction d generalizing J with
-  | zero => simpa using (bot_le : (⊥ : ℕ∞) ≤ dim (W.face J))
+  | zero => simp
   | succ d ih =>
     have hlt : J.card < (Finset.univ : Finset ι).card := by
       rw [Finset.card_univ]
@@ -141,13 +140,12 @@ theorem dim_exact [Fintype ι] (J : Finset ι) :
   | empty => simpa using dim_le_card (W.face ∅)
   | @insert i J hi ih =>
     have hl := Finset.card_lt_univ_of_notMem hi
-    rw [Finset.card_univ] at hl
     have hs : Fintype.card ι - J.card = Fintype.card ι - (insert i J).card + 1 := by
       rw [Finset.card_insert_of_notMem hi]
       omega
     have h := (Order.coheight_add_one_le (W.face_lt_insert hi)).trans ih
     rw [hs, Nat.cast_add, Nat.cast_one] at h
-    exact WithTop.le_of_add_le_add_right (α := ℕ) (z := (1 : ℕ∞)) (by simp) h
+    exact (ENat.add_le_add_iff_right ENat.one_ne_top).mp h
 
 end Window
 end Boundary

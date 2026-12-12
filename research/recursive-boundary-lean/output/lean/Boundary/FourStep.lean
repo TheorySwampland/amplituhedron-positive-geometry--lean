@@ -14,7 +14,7 @@ noncomputable section
 
 namespace Boundary
 
-open Affine
+open Boundary.Affine
 
 namespace FourStep
 
