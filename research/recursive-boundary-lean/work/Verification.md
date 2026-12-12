@@ -70,3 +70,7 @@
 ## 全局维数
 
 05:04 UTC，`../../work/check lake build Boundary.Global`、`../../work/check lake env lean audit/Global.lean` 分别返回 0。[查询](../output/lean/audit/Global.lean)和[原始输出](../output/lean/audit/Global.txt)共记录 22 项传递公理结果，均为三个标准公理。输出共 334 行。第 213–246 行检查定义，第 265–317 行逐项核对全局维数及限制，第 318–334 行检查开族、固定尺寸失败和带明确蕴涵前提的传递定理。完整引理到原稿的映射见 [Projective](Projective.md)。
+
+## 两个实开片
+
+05:06 UTC，`../../work/check lake env lean audit/Trace.lean` 返回 0。[163 行原始输出](../output/lean/audit/Trace.txt) 的 13 条声明只有三个标准公理。第 58–64 行是 `TwoPatches` 的精确定义，第 65–69 行核验第三方 Grassmannian 比较，第 76 行起列出分量选择的四个符号前提，第 140–163 行是边界可达和同一实内点集的两种局部维数。相比仅禁止十二维图册的否证，这里也正面构造了一个十二维开片。

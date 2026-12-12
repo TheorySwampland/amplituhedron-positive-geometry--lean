@@ -1,0 +1,163 @@
+structure Boundary.FourStep.Traces (W : Boundary.Window Boundary.Idx) (S : Set.{0} Boundary.Coord) : Prop
+number of parameters: 2
+fields:
+  Boundary.FourStep.Traces.one : Boundary.Follows W Boundary.FourStep.walls (closure.{0} S) Boundary.FourStep.first
+      (W.face Boundary.FourStep.first) (Boundary.FourStep.S₁ W S)
+  Boundary.FourStep.Traces.two : Boundary.Follows W Boundary.FourStep.walls (closure.{0} S) Boundary.FourStep.second
+      (W.face Boundary.FourStep.second) (Boundary.FourStep.S₂ W S)
+  Boundary.FourStep.Traces.three : Boundary.Follows W Boundary.FourStep.walls (closure.{0} S) Boundary.FourStep.third
+      (W.face Boundary.FourStep.third) (Boundary.FourStep.S₃ W S)
+  Boundary.FourStep.Traces.four : Boundary.Follows W Boundary.FourStep.walls (closure.{0} S) Boundary.FourStep.walls
+      (W.face Boundary.FourStep.walls) (Boundary.FourStep.S₄ W S)
+constructor:
+  Boundary.FourStep.Traces.mk {W : Boundary.Window Boundary.Idx} {S : Set.{0} Boundary.Coord}
+    (one :
+      Boundary.Follows W Boundary.FourStep.walls (closure.{0} S) Boundary.FourStep.first
+        (W.face Boundary.FourStep.first) (Boundary.FourStep.S₁ W S))
+    (two :
+      Boundary.Follows W Boundary.FourStep.walls (closure.{0} S) Boundary.FourStep.second
+        (W.face Boundary.FourStep.second) (Boundary.FourStep.S₂ W S))
+    (three :
+      Boundary.Follows W Boundary.FourStep.walls (closure.{0} S) Boundary.FourStep.third
+        (W.face Boundary.FourStep.third) (Boundary.FourStep.S₃ W S))
+    (four :
+      Boundary.Follows W Boundary.FourStep.walls (closure.{0} S) Boundary.FourStep.walls
+        (W.face Boundary.FourStep.walls) (Boundary.FourStep.S₄ W S)) :
+    Boundary.FourStep.Traces W S
+structure Boundary.FourStep.Selected (W : Boundary.Window Boundary.Idx) (S : Set.{0} Boundary.Coord) : Prop
+number of parameters: 2
+fields:
+  Boundary.FourStep.Selected.one : Boundary.Affine.Component (Boundary.ambient Boundary.Idx) S
+      (W.face Boundary.FourStep.first)
+  Boundary.FourStep.Selected.two : Boundary.Affine.Component (W.face Boundary.FourStep.first) (Boundary.FourStep.S₁ W S)
+      (W.face Boundary.FourStep.second)
+  Boundary.FourStep.Selected.three : Boundary.Affine.Component (W.face Boundary.FourStep.second)
+      (Boundary.FourStep.S₂ W S) (W.face Boundary.FourStep.third)
+  Boundary.FourStep.Selected.four : Boundary.Affine.Component (W.face Boundary.FourStep.third)
+      (Boundary.FourStep.S₃ W S) (W.face Boundary.FourStep.walls)
+constructor:
+  Boundary.FourStep.Selected.mk {W : Boundary.Window Boundary.Idx} {S : Set.{0} Boundary.Coord}
+    (one : Boundary.Affine.Component (Boundary.ambient Boundary.Idx) S (W.face Boundary.FourStep.first))
+    (two :
+      Boundary.Affine.Component (W.face Boundary.FourStep.first) (Boundary.FourStep.S₁ W S)
+        (W.face Boundary.FourStep.second))
+    (three :
+      Boundary.Affine.Component (W.face Boundary.FourStep.second) (Boundary.FourStep.S₂ W S)
+        (W.face Boundary.FourStep.third))
+    (four :
+      Boundary.Affine.Component (W.face Boundary.FourStep.third) (Boundary.FourStep.S₃ W S)
+        (W.face Boundary.FourStep.walls)) :
+    Boundary.FourStep.Selected W S
+def Boundary.Pivot.fourthInterior : {M : Boundary.Data} →
+  Boundary.Positive M → Boundary.Pivot.InBasis M → Set.{0} Boundary.Coord :=
+fun {M} hM hi =>
+  Boundary.Affine.ri.{0} (Boundary.Affine.realLocus ((Boundary.Pivot.window hM hi).face Boundary.FourStep.walls))
+    (Boundary.FourStep.S₄ (Boundary.Pivot.window hM hi) (Boundary.Pivot.region M))
+def Boundary.Pivot.HasPatch : Set.{0} Boundary.Coord → ℕ → Prop :=
+fun S n => ∃ U, IsOpen.{0} U ∧ ∃ V, IsOpen.{0} V ∧ Set.Nonempty.{0} V ∧ Nonempty.{1} (Homeomorph.{0, 0} ↑(S ∩ U) ↑V)
+def Boundary.Pivot.TwoPatches : Boundary.Data → Prop :=
+fun M =>
+  ∀ (hM : Boundary.Positive M) (hi : Boundary.Pivot.InBasis M),
+    Eq.{1} (Boundary.Affine.dim ((Boundary.Pivot.window hM hi).face Boundary.FourStep.walls)) 12 ∧
+      Boundary.Pivot.HasPatch (Boundary.Pivot.fourthInterior hM hi) 8 ∧
+        Boundary.Pivot.HasPatch (Boundary.Pivot.fourthInterior hM hi) 12 ∧
+          ¬Nonempty.{1} (ChartedSpace.{0, 0} (Fin 12 → ℝ) ↑(Boundary.Pivot.fourthInterior hM hi))
+Boundary.Pivot.planeEquivGrassmannian : Equiv.{1, 1} Boundary.Pivot.Plane (Module.Grassmannian.{0, 0} ℝ (Fin 8 → ℝ) 4)
+'Boundary.Pivot.planeEquivGrassmannian' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.planeEquivGrassmannian_toSubmodule : ∀ (V : Boundary.Pivot.Plane),
+  Eq.{1} (Module.Grassmannian.toSubmodule.{0, 0} (Boundary.Pivot.planeEquivGrassmannian V)) V.space
+'Boundary.Pivot.planeEquivGrassmannian_toSubmodule' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Orthant.with_closure : ∀ {ι : Type} {W : Boundary.Window ι} {K : Finset.{0} ι}
+  {S : Set.{0} (Boundary.Affine.Point ι)}, Boundary.Orthant W K S → Boundary.Orthant W K (closure.{0} S)
+'Boundary.Orthant.with_closure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.FourStep.real_traces : ∀ {W : Boundary.Window Boundary.Idx} {S : Set.{0} Boundary.Coord},
+  Boundary.Orthant W Boundary.FourStep.walls S → Boundary.FourStep.Traces W S
+'Boundary.FourStep.real_traces' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.FourStep.select_four : ∀ {W : Boundary.Window Boundary.Idx} {S : Set.{0} Boundary.Coord},
+  Boundary.Orthant W Boundary.FourStep.walls S →
+    Boundary.Affine.FiniteSigns S →
+      Boundary.Affine.FiniteSigns (Boundary.FourStep.S₁ W S) →
+        Boundary.Affine.FiniteSigns (Boundary.FourStep.S₂ W S) →
+          Boundary.Affine.FiniteSigns (Boundary.FourStep.S₃ W S) → Boundary.FourStep.Selected W S
+'Boundary.FourStep.select_four' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.FourStep.exists_twelve_patch : ∀ {W : Boundary.Window Boundary.Idx} {S : Set.{0} Boundary.Coord},
+  Boundary.Orthant W Boundary.FourStep.walls S →
+    Boundary.FourStep.Chain W S →
+      Membership.mem.{0, 0}
+          (Boundary.Affine.ri.{0} (Boundary.Affine.realLocus (W.face Boundary.FourStep.walls))
+            (Boundary.FourStep.S₄ W S))
+          (↑W.e W.base) ∧
+        ∃ U,
+          IsOpen.{0} U ∧
+            Membership.mem.{0, 0} U (↑W.e W.base) ∧
+              ∃ V,
+                IsOpen.{0} V ∧
+                  Set.Nonempty.{0} V ∧
+                    Nonempty.{1}
+                      (Homeomorph.{0, 0}
+                        ↑(Boundary.Affine.ri.{0} (Boundary.Affine.realLocus (W.face Boundary.FourStep.walls))
+                              (Boundary.FourStep.S₄ W S) ∩
+                            U)
+                        ↑V)
+'Boundary.FourStep.exists_twelve_patch' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.bracket_nonneg_of_mem_closure : ∀ {M : Boundary.Data},
+  Boundary.Positive M →
+    Boundary.Pivot.InBasis M →
+      ∀ {y : Boundary.Coord},
+        Membership.mem.{0, 0} (closure.{0} (Boundary.Pivot.region M)) y →
+          ∀ (i : Fin 4),
+            LE.le.{0} 0 (Boundary.bracket (Boundary.Pivot.lift (Boundary.Pivot.unflatten y)) M (Boundary.wallLabels i))
+'Boundary.Pivot.bracket_nonneg_of_mem_closure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.reflect_outside_closure : ∀ {M : Boundary.Data},
+  Boundary.Positive M →
+    Boundary.Pivot.InBasis M →
+      ∀ {a b x : Fin 4 → ℝ},
+        Boundary.StrictCore a b x →
+          ∀ {r : ℝ},
+            LT.lt.{0} 0 r →
+              Boundary.Pivot.reflect
+                  (Boundary.Pivot.flatten
+                    (Boundary.Pivot.coord
+                      (HMul.hMul.{0, 0, 0}
+                        (Boundary.openSource a b x
+                          (Matrix.vecCons.{0} 0
+                            (Matrix.vecCons.{0} 0 (Matrix.vecCons.{0} 0 (Matrix.vecCons.{0} r Matrix.vecEmpty.{0})))))
+                        M))) ∉
+                closure.{0} (Boundary.Pivot.region M)
+'Boundary.Pivot.reflect_outside_closure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.third_trace_subset : ∀ {M : Boundary.Data} (hM : Boundary.Positive M) (hI : Boundary.Pivot.InBasis M),
+  Boundary.Reach.thirdChart M ⊆ Boundary.FourStep.S₃ (Boundary.Pivot.window hM hI) (Boundary.Pivot.region M)
+'Boundary.Pivot.third_trace_subset' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.trace_boundary : ∀ {M : Boundary.Data} (hM : Boundary.Positive M) (hI : Boundary.Pivot.InBasis M)
+  {y : Boundary.Coord},
+  Boundary.central y →
+    Membership.mem.{0, 0} (closure.{0} (Boundary.Reach.thirdChart M)) y →
+      Membership.mem.{0, 0}
+        (Boundary.Affine.boundary ((Boundary.Pivot.window hM hI).face Boundary.FourStep.third)
+          (Boundary.FourStep.S₃ (Boundary.Pivot.window hM hI) (Boundary.Pivot.region M)))
+        y
+'Boundary.Pivot.trace_boundary' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.boundary_of_trace : ∀ {M Z : Boundary.Data} (hM : Boundary.Positive M) (hi : Boundary.Pivot.InBasis M),
+  Boundary.Positive Z →
+    Eq.{1} M (Boundary.normalized Z) →
+      (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} Boundary.Reach.graph₀, Boundary.OpenData Z g) →
+        ∀ᶠ (y : Boundary.Coord) in nhds.{0} Boundary.referencePoint,
+          Boundary.central y →
+            Membership.mem.{0, 0}
+              (Boundary.Affine.boundary ((Boundary.Pivot.window hM hi).face Boundary.FourStep.third)
+                (Boundary.FourStep.S₃ (Boundary.Pivot.window hM hi) (Boundary.Pivot.region M)))
+              y
+'Boundary.Pivot.boundary_of_trace' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.two_patches : ∀ {M Z : Boundary.Data},
+  Boundary.Positive Z →
+    Eq.{1} M (Boundary.normalized Z) →
+      (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} Boundary.Reach.graph₀, Boundary.OpenData Z g) →
+        (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} (Boundary.Reach.graphOf Boundary.Reach.D₁),
+            Boundary.ClosedData Z g) →
+          Boundary.Pivot.TwoPatches M
+'Boundary.Pivot.two_patches' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.open_two_patches : ∀ᶠ (Z : Boundary.Data) in nhds.{0} Boundary.sample,
+  Boundary.Positive Z ∧
+    Boundary.Positive (Boundary.normalized Z) ∧
+      Boundary.Pivot.InBasis (Boundary.normalized Z) ∧ Boundary.Pivot.TwoPatches (Boundary.normalized Z)
+'Boundary.Pivot.open_two_patches' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

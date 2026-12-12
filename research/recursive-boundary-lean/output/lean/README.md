@@ -7,7 +7,7 @@ The [main theorem](Boundary/Main.lean) refutes a necessary consequence of A.1 an
 * `Boundary.generic_failure` refutes the test with the size and matrix quantifiers of the problem. It has no hypotheses. `Boundary.transfer` gives the precise implication that a future formalization of the complete statement must supply.
 * The proof uses the relative interior of the whole real locus. It requires neither a normality convention nor an assumption about residues. The original Comparator is blocked and the complete canonical-form axioms have no formal statement in this project.
 
-The [English correspondence](CORRESPONDENCE.md) and [Chinese account](../../work/Correspondence.md) explain what the chart test retains from the projective statement. The [input record](../../input/README.md) identifies the version of the problem, ABL and the paper drafts. The [dependency record](DEPENDENCY.md) covers revisions, the two imported developments and licenses. Files under `../../draft/` are outside Lake's source roots.
+The [English correspondence](CORRESPONDENCE.md) and [Chinese account](../../work/Correspondence.md) explain what the chart test retains from the projective statement. The [input record](../../input/README.md) identifies the version of the problem, ABL and the paper drafts. The [dependency record](DEPENDENCY.md) covers revisions, the imported developments and licenses. Files under `../../draft/` are outside Lake's source roots.
 
 ## Restoration
 

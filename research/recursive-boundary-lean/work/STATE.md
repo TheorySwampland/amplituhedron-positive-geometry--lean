@@ -92,3 +92,11 @@ Owner 在 03:50 UTC 将资源优先级调整至 Ising 全律唯一性。各子�
 `GlobalRequired` 的后代选择使用齐次复闭包上全部非零射影点构成的空间，用 Mathlib 的 `irreducibleComponents` 与 `topologicalKrullDim`。证明先在任意共同枢轴图内给出上区间的链长上界，再以仿射素理想链补下界，得到十六维母簇与每步的全局维数。整条链不需要假设任意图之间的维数比较。实部分用满秩标架商拓扑下的实四平面。[射影说明](Projective.md#全局维数)详述。
 
 [审计](../output/lean/audit/Global.txt) 中 `global_failure : ¬ GenericPositive GlobalTest` 没有外部前提。`global_counterexample` 保留任意非空实 Zariski 开集。`global_transfer` 唯一待对接的是未来完整题面在正数据 $(4,10)$ 时蕴含该必要条件。A.2 与放宽定义没有被用于否证。原题完整 P2 和定向仍无 Comparator 声明。
+
+## 2026-12-12 05:06 UTC
+
+实取集的独立加强已通过。[Trace](../output/lean/Boundary/Trace.lean)、[Selection](../output/lean/Boundary/Selection.lean)、[ActualTrace](../output/lean/Boundary/ActualTrace.lean) 和 [Grassmannian](../output/lean/Boundary/Grassmannian.lean) 共 346 行，前三份合计 299 行，末份为 47 行 Tau Ceti 点集比较移植。Lake 用时依次 2.6、6.8、11、2.3 秒。配合已核过的两个实开片模块，[审计原始输出](../output/lean/audit/Trace.txt) 13 项仅三个标准公理。
+
+* `open_two_patches` 在整个正数据邻域内直接证明，按指定的四个素理想逐次做 A.1 取集，同一个第四实内点集有八维与十二维开片且不容许十二维图册。这个结论没有前几层正几何成立的前提。由归一化正性和首八行单位阵同时成立，`TwoPatches` 的两个证据均非空。
+* `select_four` 另外证明，这些切割是必须选取的真实分量，只需最初四个父区各有有限符号描述。初始闭性、各层实图册和稠密性都不再作为该引理的前提。没有在这一项里通过量词消去构造所有父区的符号描述。
+* `planeEquivGrassmannian` 核对了四平面与 Mathlib 的四维商点集。所用的欧氏拓扑由满秩标架取商。该移植不依赖外部 Tau Ceti 编译产物。

@@ -28,3 +28,7 @@ $$
 按 [Parameter 上游记录](Parameter.md) 的相同提交核查。直接复用 [Mathlib 的部分同胚 API](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/Topology/OpenPartialHomeomorph/Basic.lean#L89) 和 [ContinuousOn.comp_continuous](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/Topology/ContinuousOn.lean#L538)。[GDM AffineRegularChart](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/Geometry/RealAlgebraic/AffineRegularChart.lean) 从实射影概形的实解析化出发，[OrthantSubspaceIntersections](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/Geometry/Convex/OrthantSubspaceIntersections.lean) 计算线性子空间穿过的严格象限数。[OpenAI FieldAffineChartDimension](https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Smooth/FieldAffineChartDimension.lean) 需要给定相对光滑维数。这里使用已建立的部分同胚和实点的冻结条件即可，未移植这些代码。
 
 [审计入口](../draft/parameter/PatchAudit.lean) 列出相关声明。实际核验状态随构建另记。
+
+## 后续核验
+
+2026-12-12 05:06 UTC，两份开片模块均已编过。[ActualTrace](../output/lean/Boundary/ActualTrace.lean) 与 [审计输出](../output/lean/audit/Trace.txt) 进一步核实，无需预设前三层构成正几何就能比较同一实内点集的两块开片。`Orthant.with_closure` 证明在窗口内对上界取原始像的闭包仍是同一局部象限，原始区域本身始终由所有非负标架的行空间像给出。闭包只用于传递排除条件。第四括号严格负的反射点甚至在该闭包外。各个 `S₁` 至 `S₄` 的定义完全沿用原输入，未用闭包替换起点。选取四个代数分量另见 [Selection](../output/lean/Boundary/Selection.lean)。
