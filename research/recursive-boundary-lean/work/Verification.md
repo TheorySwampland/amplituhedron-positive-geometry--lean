@@ -92,3 +92,7 @@
 05:42 UTC，`../../work/check lake env lean audit/Embedding.lean` 返回 0。[原始输出](../output/lean/audit/Embedding.txt) 173 行，23 项公理清单。已证明齐次像的整数方程、Mathlib 四平面载体、任意齐次闭集的射影闭嵌入。所用射影空间的拓扑由多项式主开集定义。
 
 05:47 UTC，`../../work/check lake env lean audit/Relaxation.lean` 返回 0。[原始输出](../output/lean/audit/Relaxation.txt) 91 行、8 项公理清单。只改动第四步，先以流形子集过滤再闭包，导致非空真子集。两轮均逐项核对名称和类型，无警告或错误，只有三个标准公理。
+
+## 全体源平面
+
+05:59 UTC，`../../work/check lake env lean audit/TotalImage.lean` 返回 0。[输出](../output/lean/audit/TotalImage.txt) 138 行，17 项公理清单全部匹配，仅三个标准公理。拓展、一般保秩和映射主体通过 Lake 增量构建。最后的单模块 `TotalImage` 直接调用 `../../work/check lake env lean -DautoImplicit=false -o .lake/build/lib/lean/Boundary/TotalImage.olean Boundary/TotalImage.lean` 编译，通过后由审计进程导入。这样可以避免再读一批早期 Lake 追踪文件中重复记录的导入风格警告。没有对已编译文件或追踪文件作手工修改。

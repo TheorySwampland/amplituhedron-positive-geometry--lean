@@ -1,0 +1,138 @@
+def Boundary.Nonnegative : {k n : ℕ} → Boundary.Mat k n ℝ → Prop :=
+fun {k n} C =>
+  ∀ (s : Fin k → Fin n),
+    StrictMono.{0, 0} s → LE.le.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} C id.{1} s))
+def Boundary.SourceFrame : {k n : ℕ} → Boundary.Mat k n ℝ → Prop :=
+fun {k n} C =>
+  Boundary.Nonnegative C ∧
+    ∃ s, StrictMono.{0, 0} s ∧ LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} C id.{1} s))
+def Boundary.Positive : {n m : ℕ} → Boundary.Mat n m ℝ → Prop :=
+fun {n m} Z =>
+  ∀ (s : Fin m → Fin n),
+    StrictMono.{0, 0} s → LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))
+def Boundary.CanOmit : {k n : ℕ} → Boundary.Mat k n ℝ → Fin n → Prop :=
+fun {k n} C d =>
+  ∃ t,
+    StrictMono.{0, 0} t ∧
+      LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} C id.{1} t)) ∧ d ∉ Set.range.{0, 1} t
+def Boundary.prepend : {k n : ℕ} → Boundary.Mat k n ℝ → Fin n → Boundary.Mat (HAdd.hAdd.{0, 0, 0} k 1) n ℝ :=
+fun {k n} C d =>
+  Matrix.of.{0, 0, 0}
+    (Fin.cons.{1} (fun j => ite.{1} (Eq.{1} j d) (HPow.hPow.{0, 0, 0} (-1) ↑d) 0) (Matrix.row.{0, 0, 0} C))
+def Boundary.spanRows : {k d : ℕ} → Boundary.Mat k d ℝ → Submodule.{0, 0} ℝ (Fin d → ℝ) :=
+fun {k d} Y => Submodule.span.{0, 0} ℝ (Set.range.{0, 1} (Matrix.row.{0, 0, 0} Y))
+def Boundary.NonnegativePlane : ℕ → ℕ → Type :=
+fun k n =>
+  Subtype.{1} fun W =>
+    Eq.{1} (Module.finrank.{0, 0} ℝ ↥W) k ∧ ∃ C, Boundary.Nonnegative C ∧ Eq.{1} (Boundary.spanRows C) W
+def Boundary.Pivot.treeMap : {Z : Boundary.Data} →
+  Boundary.Positive Z → Boundary.NonnegativePlane 4 10 → Boundary.Pivot.Plane :=
+fun {Z} hz W => { space := Submodule.map.{0, 0, 0, 0} (Matrix.vecMulLinear.{0, 0, 0} Z) ↑W, dimension := ⋯ }
+def Boundary.ABL.tree : Boundary.Mat 10 8 ℝ → Set.{0} Boundary.Pivot.Plane :=
+fun Z =>
+  Set.ofPred.{0} fun Y =>
+    ∃ C,
+      (∀ (s : Fin 4 → Fin 10),
+          StrictMono.{0, 0} s → LE.le.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} C id.{1} s))) ∧
+        Eq.{1} (Module.finrank.{0, 0} ℝ ↥(Boundary.Pivot.rowSpace C)) 4 ∧
+          Eq.{1} (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} C Z)) Y.space
+@Boundary.first_omission : ∀ {k n : ℕ} {C : Boundary.Mat k n ℝ},
+  Boundary.SourceFrame C →
+    LT.lt.{0} k n → ∃ d, Boundary.CanOmit C d ∧ ∀ (i : Fin n), LT.lt.{0} i d → ¬Boundary.CanOmit C i
+'Boundary.first_omission' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.forced_index : ∀ {k n : ℕ} {C : Boundary.Mat k n ℝ} {s : Fin (HAdd.hAdd.{0, 0, 0} k 1) → Fin n},
+  StrictMono.{0, 0} s →
+    ∀ (j : Fin (HAdd.hAdd.{0, 0, 0} k 1)),
+      (∀ (i : Fin n), LT.lt.{0} i (s j) → ¬Boundary.CanOmit C i) →
+        LT.lt.{0} 0
+            (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} C id.{1} (Function.comp.{1, 1, 1} s j.succAbove))) →
+          Eq.{1} ↑j ↑(s j)
+'Boundary.forced_index' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.prepend_minor : ∀ {k n : ℕ} (C : Boundary.Mat k n ℝ) (d : Fin n) (s : Fin (HAdd.hAdd.{0, 0, 0} k 1) → Fin n),
+  Eq.{1} (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} (Boundary.prepend C d) id.{1} s))
+    (∑ j,
+      HMul.hMul.{0, 0, 0}
+        (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} (-1) ↑j) (ite.{1} (Eq.{1} (s j) d) (HPow.hPow.{0, 0, 0} (-1) ↑d) 0))
+        (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} C id.{1} (Function.comp.{1, 1, 1} s j.succAbove))))
+'Boundary.prepend_minor' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.prepend_hit : ∀ {k n : ℕ} {C : Boundary.Mat k n ℝ},
+  Boundary.Nonnegative C →
+    ∀ {d : Fin n},
+      (∀ (i : Fin n), LT.lt.{0} i d → ¬Boundary.CanOmit C i) →
+        ∀ {s : Fin (HAdd.hAdd.{0, 0, 0} k 1) → Fin n},
+          StrictMono.{0, 0} s →
+            ∀ {j : Fin (HAdd.hAdd.{0, 0, 0} k 1)},
+              Eq.{1} (s j) d →
+                Eq.{1} (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} (Boundary.prepend C d) id.{1} s))
+                  (Matrix.det.{0, 0}
+                    (Matrix.submatrix.{0, 0, 0, 0, 0} C id.{1} (Function.comp.{1, 1, 1} s j.succAbove)))
+'Boundary.prepend_hit' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.exists_insertion : ∀ {k n : ℕ} {t : Fin k → Fin n},
+  StrictMono.{0, 0} t →
+    ∀ {d : Fin n},
+      d ∉ Set.range.{0, 1} t →
+        ∃ s, StrictMono.{0, 0} s ∧ ∃ j, Eq.{1} (s j) d ∧ Eq.{1} (Function.comp.{1, 1, 1} s j.succAbove) t
+'Boundary.exists_insertion' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.extend_frame : ∀ {k n : ℕ} {C : Boundary.Mat k n ℝ},
+  Boundary.SourceFrame C → LT.lt.{0} k n → ∃ d, Boundary.SourceFrame (Boundary.prepend C d)
+'Boundary.extend_frame' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.square_product_term : ∀ {k n : ℕ} (C : Boundary.Mat k n ℝ) (Z : Boundary.Mat n k ℝ) {s : Finset.{0} (Fin n)}
+  (hs : Eq.{1} (Finset.card.{0} s) k),
+  Eq.{1}
+    (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} (HMul.hMul.{0, 0, 0} Z C) Subtype.val.{1} Subtype.val.{1}))
+    (HMul.hMul.{0, 0, 0}
+      (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z (⇑(Finset.orderEmbOfFin.{0} s hs)) id.{1}))
+      (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} C id.{1} ⇑(Finset.orderEmbOfFin.{0} s hs))))
+'Boundary.square_product_term' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.square_product_pos : ∀ {k n : ℕ} {C : Boundary.Mat k n ℝ} {Z : Boundary.Mat n k ℝ},
+  Boundary.SourceFrame C → Boundary.Positive Z → LT.lt.{0} 0 (Matrix.det.{0, 0} (HMul.hMul.{0, 0, 0} C Z))
+'Boundary.square_product_pos' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.drop_first_surjective : ∀ {k n m : ℕ} {C : Boundary.Mat k n ℝ} {Z : Boundary.Mat n m ℝ} {d : Fin n},
+  Function.Surjective.{1, 1} (Matrix.mulVec.{0, 0, 0} (HMul.hMul.{0, 0, 0} (Boundary.prepend C d) Z)) →
+    Function.Surjective.{1, 1} (Matrix.mulVec.{0, 0, 0} (HMul.hMul.{0, 0, 0} C Z))
+'Boundary.drop_first_surjective' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.product_full_rank : ∀ {k n m : ℕ} {C : Boundary.Mat k n ℝ} {Z : Boundary.Mat n m ℝ},
+  LE.le.{0} k m →
+    LE.le.{0} m n →
+      Boundary.SourceFrame C → Boundary.Positive Z → Eq.{1} (Matrix.rank.{0, 0, 0} (HMul.hMul.{0, 0, 0} C Z)) k
+'Boundary.product_full_rank' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.product_plane : ∀ {k n m : ℕ} {C : Boundary.Mat k n ℝ} {Z : Boundary.Mat n m ℝ},
+  LE.le.{0} k m →
+    LE.le.{0} m n →
+      Boundary.Nonnegative C →
+        Eq.{1} (Module.finrank.{0, 0} ℝ ↥(Boundary.spanRows C)) k →
+          Boundary.Positive Z → Eq.{1} (Module.finrank.{0, 0} ℝ ↥(Boundary.spanRows (HMul.hMul.{0, 0, 0} C Z))) k
+'Boundary.product_plane' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.map_spanRows : ∀ {k m n : ℕ} (C : Boundary.Mat k n ℝ) (Z : Boundary.Mat n m ℝ),
+  Eq.{1} (Submodule.map.{0, 0, 0, 0} (Matrix.vecMulLinear.{0, 0, 0} Z) (Boundary.spanRows C))
+    (Boundary.spanRows (HMul.hMul.{0, 0, 0} C Z))
+'Boundary.map_spanRows' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.nonnegative_image_dimension : ∀ {k m n : ℕ} {Z : Boundary.Mat n m ℝ},
+  LE.le.{0} k m →
+    LE.le.{0} m n →
+      Boundary.Positive Z →
+        ∀ (W : Boundary.NonnegativePlane k n),
+          Eq.{1} (Module.finrank.{0, 0} ℝ ↥(Submodule.map.{0, 0, 0, 0} (Matrix.vecMulLinear.{0, 0, 0} Z) ↑W)) k
+'Boundary.nonnegative_image_dimension' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.treeMap_rowSpace : ∀ {Z : Boundary.Data} (hz : Boundary.Positive Z) (W : Boundary.NonnegativePlane 4 10)
+  {C : Boundary.Source},
+  Eq.{1} (Boundary.Pivot.rowSpace C) ↑W →
+    Eq.{1} (Boundary.Pivot.treeMap hz W).space (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} C Z))
+'Boundary.Pivot.treeMap_rowSpace' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.amplituhedron_range : ∀ {Z : Boundary.Data} (hz : Boundary.Positive Z),
+  Eq.{1} (Boundary.Pivot.amplituhedron Z) (Set.range.{0, 1} (Boundary.Pivot.treeMap hz))
+'Boundary.Pivot.amplituhedron_range' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ABL.tree_range : ∀ {Z : Boundary.Data} (hp : Boundary.Positive Z),
+  Eq.{1} (Boundary.ABL.tree Z) (Set.range.{0, 1} (Boundary.Pivot.treeMap hp))
+'Boundary.ABL.tree_range' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.ABL.no_open_for_range : ¬∃ U,
+    Boundary.RealZariskiOpen U ∧
+      Set.Nonempty.{0} U ∧
+        ∀ (Z : Boundary.Mat 10 8 ℝ),
+          Membership.mem.{0, 0} U Z →
+            ∀
+              (hp :
+                ∀ (s : Fin 8 → Fin 10),
+                  StrictMono.{0, 0} s → LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))),
+              Boundary.ABL.Recursive 16 Boundary.Pivot.Plucker.grass (Set.range.{0, 1} (Boundary.Pivot.treeMap hp))
+'Boundary.ABL.no_open_for_range' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

@@ -118,3 +118,9 @@ Owner 在 03:50 UTC 将资源优先级调整至 Ising 全律唯一性。各子�
 新增四个已构建、已审计的独立模块 570 行。[PluckerEquation](../output/lean/Boundary/PluckerEquation.lean) 13 秒、[ComplexPlane](../output/lean/Boundary/ComplexPlane.lean) 2 秒、[ProjectiveEmbedding](../output/lean/Boundary/ProjectiveEmbedding.lean) 5.5 秒、[Relaxation](../output/lean/Boundary/Relaxation.lean) 4.3 秒。此刻 `Boundary/` 合计 104 个文件、12,567 行，另有两行根模块和 1,768 行 GDM 源码。两轮审计分别 23、8 项，只用三个标准公理。详见[复点对照](Projective.md#复-grassmannian-的外部对照)和[放宽取集比较](TwelvePatch.md#放宽取集规则的比较)。05:47 UTC 共享 codex1 周余额 57%。
 
 下一项是独立消去分量选择中的有限符号前提。发现 Tau Ceti 历史提交 `e0e414ce` 与本机锁定版本完全匹配，已经核对九项依赖、许可证和实际需要的 128 个源码文件。已开始通过 Lake 的 `--no-build` 分段取得上游发布的对应缓存，未发起大型编译。此项的状态与已验的必要条件否证分开。
+
+## 2026-12-12 05:59 UTC
+
+[保秩证明](Product.md) 一般化到任意 $k\le m\le n$，把本题的实区域确认为整个非负源 Grassmannian 在子模线性像映射下的值域。新增 304 行。`ExtendFrame` 2.1 秒、`ProductRank` 7.2 秒、`TreeMap` 2.1 秒，`TotalImage` 以直接单模块命令编过。[17 项审计](../output/lean/audit/TotalImage.txt) 全部通过。当前 `Boundary/` 共 108 个模块、12,871 行，另有两行根模块和三个 GDM 模块。05:59 UTC 共享 codex1 周余额 53%。
+
+独立补强已通过 `Projection.Lift` 和 `Projection.Path` 的增量编译，尚待半代数性以解除 `Selected` 前提。它们不在上述主工程统计内。
