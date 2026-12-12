@@ -10,23 +10,18 @@
 
 ### 核验入口
 
-[射影区间](work/Interval.md)在同一带定向定义下给出独立正例，含诱导端点、一般坐标中的留数及规范形式唯一性。
+[交付与待审差异](work/Result.md)汇总双语结论和复核顺序。[合并源码](output/projection/Projection.lean)与[实测最终类型和公理](output/projection/audit/Final.txt#L444-L521)均已核验。共享 Comparator 的 #6 仍是 `Blocked`，未对官方原题做比对。
 
-[带定向和 P2 的本地候选](work/Canonical.md)、[英文说明](output/projection/CANONICAL.md)与[实际全尺寸否定](output/projection/audit/Answer.txt#L315-L375)已通过 Lean 核验。共享 Comparator 没有官方完整题面。判断坐标定义与原文的对应时，请一并核对取集、方向、解析坐标和内蕴有理形式的范围说明。
-
-[全尺寸射影递归](work/ProjectiveA1.md)与[实测最终类型](output/projection/audit/AllSizes.txt#L426-L455)直接采用 Mathlib 实、复射影空间。一条否定未定向的递归区域要求，另一条只要求图册并使用非负源平面的完整值域。
-
-[四层实子区](work/Flag.md)和[实测类型](output/projection/audit/Flag.txt#L172-L282)给出每个正矩阵上的真实链、各层实方程、射影半代数性及边界两侧的逼近。双维开片的结论用正数据开族。
-
-[实际四步的最小流形要求](output/projection/Projection/Minimal.lean)及[实测结果](output/projection/audit/Four.txt#L243-L279)直接排除了原题的非空实 Zariski 开集，不需要预先假设父区满足正几何公理。另见[独立恢复](output/projection/README.md)和[同一分量的 A.2 证据](output/projection/audit/Joint.txt)。
-
-[固定坐标的必要递归否证](output/lean/Boundary/Atlas6.lean) 与[实测类型和传递公理](output/lean/audit/Atlas6.txt#L345-L382)是主交付。另见[恢复命令](output/lean/README.md)、[与 ABL 原文的对应](work/Correspondence.md)、[全局分量及维数](work/Projective.md)和[单独的 A.2 结论](work/Normal.md)。完整带定向与留数的原题没有官方 Lean 声明。
+* **必要条件。** [Atlas.no_atlas_family](output/projection/audit/Final.txt#L482-L499) 直接使用 Mathlib 的实、复 Grassmannian 和全部非负源的值域。单独以 A.1 内点图册和 P1 传递，即可排除原题所求的一般数据开集。
+* **全正矩阵反例。** [Universal.all_positive](output/projection/audit/Universal.txt#L488-L513) 对每个正 $10\times 8$ 矩阵给出四次实际赋值，同一第四内点有八维和十二维开片。八维片上每个复局部环都不整闭。[三斜率证书](work/Universal.md)说明与原稿的对应及新计算，另见[放宽取集的区别](work/TwelvePatch.md#放宽取集规则的比较)。
+* **初始对与带定向题面。** [一般尺寸](output/projection/audit/Final.txt#L451-L481)下，实像和定向已核对。[Atlas.no_oriented_family](output/projection/audit/Final.txt#L500-L521) 否定本单元[坐标化候选](work/Canonical.md)。[函数域比较](work/FieldForm.md)覆盖初始 Grassmannian，[射影区间](work/Interval.md)在同一定义中给出正例。奇异后代与内蕴留数的等价仍待审阅。
+* **恢复。** [补充工程入口](output/projection/README.md#restoration)使用并列的 [基础工程](output/lean/README.md)。两者都须保留。另见[实际构建与审计范围](work/Verification.md)、[原始输入](input/README.md)和[阶段记录](work/STATE.md)。基础工程可单独恢复[固定尺寸必要条件](output/lean/audit/Atlas6.txt#L345-L382)。
 
 ### 已有材料
 
 * [输入与版本](input/README.md)列出原题、ABL 版本、候选证明、自足稿和复核记录。按此核对原始量词和定义。
 * [共享 Comparator 的题面说明](https://github.com/ACACIA0047/research-atlas-comparator/blob/e9f369ec3c7d63978e6af2a16a0481c44c794d27/problem/0006-tree-amplituhedron-positive-geometry/statement.md)标为 `Blocked`，没有可核验的完整原题声明。保持题面只读。
-* 接续时先读 `work/STATE.md`，核对 `output/lean/` 的源码、构建范围和未提交结果。
+* 接续时先读 `work/STATE.md`，核对 `output/lean/` 与 `output/projection/` 的源码、构建范围和未提交结果。
 
 ### 资源和权限
 
@@ -45,6 +40,6 @@
 
 ## 交付
 
-正式工程放在 `output/lean/`，交付前实际编译。随附独立恢复所需的证明源码、采用或修改的第三方代码、工具链与依赖版本、许可和恢复说明。参考原文与采用版本保存在 `input/`。
+正式工程包括 `output/lean/` 和依赖它的 `output/projection/`，交付前实际编译。随附独立恢复所需的证明源码、采用或修改的第三方代码、工具链与依赖版本、许可和恢复说明。参考原文与采用版本保存在 `input/`。
 
 核对最终定理的实际完整 Lean 类型，保留全部参数和假设，包括隐式参数与类型类参数。说明自定义概念和未证条件，实际运行 `#print axioms`，适用时按锁定版本运行 Comparator。保留审计记录、引理到原稿的映射和可供双语稿件使用的说明。Owner 核对陈述是否表达了原题，Lean 检查证明的正确性。

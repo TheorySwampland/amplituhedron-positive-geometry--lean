@@ -2,6 +2,10 @@
 
 以 [ENTRY](../ENTRY.md) 和 [输入](../input/README.md) 为准。2026-12-12 03:10 UTC 启动。固定的 `four-wall.tex` 与缓存提交 `6e83ecdb` 一致。共享 Comparator #6 仍是 `Blocked`，没有官方 Lean 声明可供比对。
 
+## 本轮交付
+
+从 [Result](Result.md) 与[合并声明](../output/projection/Projection.lean)进入。源码基于 `020b6b9` 的全正矩阵证明，终验见[打印结果](../output/projection/audit/Final.txt#L418-L521)和[复现范围](Verification.md#合并终验)。截至 2026-12-12 09:37 UTC，已完成原题量词、子空间像和初始定向的合并验收。按协调端收尾指令不再扩展证明，也未整套重建。正式源码无待编模块。历史试验留在 `draft/`。下列各节按时间保留原有进度，早期的待验项与开族限定须对读后续记录。
+
 ## 2026-12-12 03:48 UTC
 
 已过的最大导入范围截至本节时间为 [output/lean/Boundary](../output/lean/Boundary/) 中 35 个独立模块、4,180 行，其中 OpenAI 的 Cauchy–Binet 节选 56 行。另有 [PaperLib](../output/lean/PaperLib/Topology/BorsukUlam/ORIGIN) 最小裁剪移植 1,768 行。按物理源码行计数，含注释和空行，未把草稿、审计输出、依赖缓存和原始文献算入。这是提交到 `92d79b9` 的范围，后续工作树可能另有尚未核验的源码。
@@ -202,3 +206,7 @@ Owner 在 03:50 UTC 将资源优先级调整至 Ising 全律唯一性。各子�
 ## 2026-12-12 09:30 UTC
 
 [每个正矩阵的证明](Universal.md)新增 11 个模块 1,082 行，补充工程累计 115 个模块 11,152 行。09:18 至 09:28 UTC 按单队列分段编译，随后独立核对 [53 项类型和公理](../output/projection/audit/Universal.txt)。同一实际四步在每个正矩阵上同时给出双维内点、全片复局部环不整闭、真边界两侧逼近与非负源。原先的样本邻域限制在本批已解除。09:26 UTC 共享周余额 11%。继续整合全量词与初始条件。
+
+## 2026-12-12 09:37 UTC
+
+在 `020b6b9` 后新增 [Projection.lean](../output/projection/Projection.lean) 96 行。单项编译和 [25 项终验](../output/projection/audit/Final.txt#L418-L521)均通过。最终构建范围、36 份保存报告的静态核对、版本与依赖见[合并终验](Verification.md#合并终验)。[双语交付](Result.md)给出原量词、真实子空间像、初始方向与剩余数学判断。09:32 UTC 收到本轮收尾指令，依指令结束于此节点。共享额度不作本项成本估算。

@@ -1,11 +1,13 @@
 # 核验口径
 
+本轮最新结果见[合并终验](#合并终验)。各阶段的实际输出、依赖与限制按时间保留。
+
 ## 工程
 
 * 锁定版本在 [lean-toolchain](../output/lean/lean-toolchain)、[清单](../output/lean/lake-manifest.json) 和 [来源记录](../output/lean/DEPENDENCY.md)。只使用数学库与随工程保存的证明。源码没有导入 Atlas 的挑战文件。私有题面仓库只提供版本、说明及状态。
 * [Kernel.lean](../output/lean/audit/Kernel.lean) 用独立进程导入第一组通过的模块。它列出实际声明和所用定义，逐项运行 `#print axioms`。该检查与重新构建全部模块、独立检查器回放及 Comparator 比对的含义不同。
 * [Comparator #6](https://github.com/ACACIA0047/research-atlas-comparator/blob/e9f369ec3c7d63978e6af2a16a0481c44c794d27/problem/0006-tree-amplituhedron-positive-geometry/status.toml) 的 `formalization` 为 `Blocked`，没有可比对的官方声明，未运行原题 Comparator。未改动共享题面仓。为本单元的必要条件自制一个挑战文件也不能改变这项结论。
-* [输入](../input/README.md) 的八份快照用 `shasum -a 256 -c SHA256SUMS` 校验通过。文献权限和代码许可分开记录。进入证明的两份移植都以依赖锁定版本重新编译，是否依赖额外公理由实际打印记录决定。
+* [输入](../input/README.md) 的八份快照用 `shasum -a 256 -c SHA256SUMS` 校验通过。文献权限和代码许可分开记录。基础工程中实际使用的移植均按锁定版本编译，是否依赖额外公理由实际打印记录决定。
 
 ## 资源
 
@@ -178,3 +180,15 @@
 ## 每个正矩阵
 
 [Universal](../output/projection/audit/Universal.lean) 导入两侧参数和实际递归的最终合并模块。09:28 UTC 独立进程退出 0。[实测输出](../output/projection/audit/Universal.txt) 513 行，53 项逐个匹配，均仅含 `propext`、`Classical.choice`、`Quot.sound`，无诊断。第 488–513 行直接量化 $10\times 8$ 实矩阵的每个有序最大子式。[公式与映射](Universal.md)另列出两种负号的不同用途。
+
+## 合并终验
+
+2026-12-12 09:33 至 09:35 UTC，工作目录 `output/lean/`。在指定的 `ising.lock` 单队列下先单独编译 [Projection.lean](../output/projection/Projection.lean)，再释放锁重排，使用单独的 Lean 进程运行 [Final.lean](../output/projection/audit/Final.lean)。两项均返回 0，无诊断。复用前面逐模块生成的对象和已核验的依赖缓存。两个进程的 Lake 项目目录均为 `../projection`。本地设置的 `LAKE_CACHE_DIR` 与 `LAKE_CONFIG` 仅用于复用缓存。Lean 的根目录指向该补充工程，编译带 `-DautoImplicit=false`，独立复现见 [Restoration](../output/projection/README.md#restoration)。
+
+* [521 行终验](../output/projection/audit/Final.txt)共 25 次 `#check @声明` 和 `#print axioms 声明` 配对。名称与顺序逐项一致，全部只出现 `propext`、`Classical.choice`、`Quot.sound`。打印时开启全名、宇宙及函数和依赖乘积的绑定类型。省略证明项。
+* [第 418–443 行](../output/projection/audit/Final.txt#L418-L443)量化任意正的 $10\times8$ 矩阵。存在的对象是带四次实际选择及赋值的 `Boundary.Projective.Flag Z`。非负源、相对边界和两侧闭包均绑定在这条链上。
+* [第 444–481 行](../output/projection/audit/Final.txt#L444-L481)给出正数据开性、样本、每个候选开集中的反例、任意尺寸的子模映射与初始定向，以及每个反例矩阵在两种正规性读法下对一切方向和形式类的失败。
+* [第 482–521 行](../output/projection/audit/Final.txt#L482-L521)直接否定两个全尺寸声明。前者只使用普通实内点的递归图册。后者为[原文对读用的本地候选](Result.md#仍须数学审阅的界面)，没有外加蕴涵或反例假设。
+* 静态核对八份输入的 SHA-256、两份 `lean-toolchain` 及 Lake 清单。均为 Lean `v4.37.0-rc1`，基础工程的 9 个 Git 包与补充工程中的相同，mathlib 为 `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`。补充工程另有 Tau Ceti `e0e414ce57522ba17560057ad0d7f2edab91bf0c` 和相对依赖 `../lean`。核对目录下的 36 份已存审计输出，共 1,250 条传递公理记录，1,215 个不同声明。早期 `Kernel.lean` 中 23 个短名按 `open Boundary.Affine` 与 `open Boundary.Reach` 补全，其余直接逐名匹配。所有公理集合都包含在上述三项内。这个汇总读取已有日志，没有重放历史检查。
+* 正式库合计 244 个模块、27,933 物理行。`Boundary` 含根文件 121 个、13,996 行，`PaperLib` 7 个、2,689 行，`Projection` 含合并入口 116 个、11,248 行。单独列出的移植为 PaperLib 全部和基础工程中 56、98、47 行的三个适配文件。扣除这些整文件计 25,043 行，含注释和空行，不含审计、文稿、缓存或历史草稿。所有正式模块都存在晚于源码的本机编译对象。按本地导入关系，合并入口覆盖 238 个模块 27,509 行，其内未发现直接依赖的对象比导入者新。单独编过的其余六项是 `Boundary`、`Boundary.Grassmannian`、`Boundary.Main`、`Boundary.NormalRecursion`、`Boundary.Relaxation` 和 `Boundary.Spectrum`。
+* 只读复核共享 Comparator 当前提交 `1c4585fa33eaed3cd1955143309871a7c79c22c9`。#6 目录、Lean 工具链及依赖清单相对输入固定版 `e9f369ec3c7d63978e6af2a16a0481c44c794d27` 无差异。[状态](../input/README.md#题面与定义)仍是 `Blocked`，不存在适用的官方比对。未修改共享题面、未运行 Comparator、未在新机器做无缓存全编或独立内核重放。

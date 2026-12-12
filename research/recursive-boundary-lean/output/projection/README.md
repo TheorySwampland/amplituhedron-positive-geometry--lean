@@ -1,5 +1,7 @@
 # Actual boundary components
 
+Start with [Projection.lean](Projection.lean), the [final audit](audit/Final.txt#L444-L521) and the [bilingual delivery note](../../work/Result.md). The initial orientation exists in every admissible size. Every positive input of size $10\times 8$ fails the real atlas recursion and the usual normality recursion. The [all-size negative statements](audit/Final.txt#L482-L521) use the actual subspace image. The first tests the necessary atlas condition, and the second tests the local oriented candidate.
+
 This package extends the independent [A.1 and P1 obstruction](../lean/README.md). It tests the actual four-step chain without assuming that the parents satisfy the defining properties of positive geometry. The [verification log](../../work/Verification.md) records which declarations have actually passed.
 
 The base argument uses the finite sign descriptions that any putative positive geometry must have. Here [Formula](Projection/Formula.lean) gives a polynomial formula in the sixteen chart entries and forty source entries. [Image](Projection/Image.lean) projects away the latter and [Closure](Projection/Closure.lean) propagates semialgebraicity under the real operations. [Lift](Projection/Lift.lean) lifts a selected component to a projective component from the inclusion in the parent real locus and the drop in dimension. The [path](Projection/Path.lean) records both the interior and exterior approaches to the third boundary in the ordinary real topology.
@@ -75,6 +77,13 @@ On a separate machine, keep both sibling source directories and the two locked m
 export LEAN_NUM_THREADS=1
 elan toolchain install "$(cat lean-toolchain)"
 lake exe cache get
+lake build Projection
+lake env lean audit/Final.lean
+```
+
+Compare the result to [Final.txt](audit/Final.txt). The following individual entry points recover the earlier, more detailed reports on a separate machine.
+
+```sh
 lake build Projection.Minimal
 lake env lean audit/Image.lean
 lake env lean audit/Four.lean

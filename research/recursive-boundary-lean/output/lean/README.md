@@ -1,5 +1,7 @@
 # The four-wall obstruction to recursive positive geometry
 
+For the combined result on **every** positive matrix of the counterexample size, see the sibling [projective package](../projection/README.md), the [final types and axiom lists](../projection/audit/Final.txt#L444-L521) and the [scope of the comparison](../../work/Result.md). This base package can be built independently.
+
 The [principal theorem](Boundary/Atlas6.lean) rules out a necessary consequence of [Atlas problem 6](../../input/06-tree-amplituhedron-positive-geometry.md). At the admissible size $(k,n)=(4,10)$ no nonempty real Zariski open set works, even for the region axioms of [ABL §2.1 and Appendix A.1](https://arxiv.org/abs/1703.04541v2) propagated by P1. All statements below refer to the ordinary real interior in the entire real locus.
 
 * [Boundary.ABL.tree](Boundary/Atlas6.lean) takes the row spaces of $CZ$ for **all** rank-four sources with nonnegative ordered maximal minors. Only the image depends on $Z$. The ambient complex Grassmannian and its real points stay in the original coordinates.
