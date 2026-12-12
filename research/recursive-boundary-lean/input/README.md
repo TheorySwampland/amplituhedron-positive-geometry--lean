@@ -24,7 +24,7 @@
 | [proof.md](attempt/proof.md) | 四道墙的正交象限、实际递归分量、关联簇和复正规性障碍。 |
 | [real-interior.md](attempt/work/real-interior.md) | 第三层边界的可达性、无实补全、八维开像与 A.1。用共同平移矩阵和插值排除实解。 |
 | [divisor.md](attempt/work/divisor.md) | 继续降维到九维母面与八维除子，分析光滑性与留数约定。 |
-| [four-wall.tex](four-wall.tex) | 同一尝试的 `output/four-wall.tex`，2026-12-12 03:13 UTC 取自当时尚未提交的工作树。第 5 节用外积配对的 Gram 行列式判定实补全，和上面的插值稿有别。 |
+| [four-wall.tex](four-wall.tex) | 同一尝试的 `output/four-wall.tex`，2026-12-12 03:13 UTC 取自工作树，已与[缓存提交 6e83ecd](https://github.com/ACACIA0047/research-atlas-cache/blob/6e83ecdb93e0e2034344cb4a3a36c9bb72096a47/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/output/four-wall.tex) 逐字节比对。第 5 节用外积配对的 Gram 行列式判定实补全，和上面的插值稿有别。 |
 | [amplituhedron-update.md](amplituhedron-update.md) | `research-discussion/zoo/lean/review/` 中的独立复核、具体坐标和 Lean 线索，2026-12-12 03:14 UTC 工作树快照。该复核稿所引自足稿哈希为 `ca3059c7…`，本目录自足稿为 `74eac361…`，两者版本有别。 |
 
 ## 恢复和使用范围
