@@ -46,3 +46,17 @@
 | 1206 起 | `not_required_of_rowEquations` 保留子实簇成员、有效秩图、全体附近实点上的秩方程、附近中央点属于父区真实边界等条件。 |
 
 这份验收覆盖第一批引理，未导入拟议的主结论文件。[主定理查询](../output/lean/audit/Result.lean) 仍需独立通过。检查器运行在此版 Lean 进程内，不含独立外部内核回放。
+
+## 仿射主定理
+
+04:45 UTC，[审计源码](../output/lean/audit/Result.lean) 导入已编过的 `Boundary.Main`，执行 `../../work/check lake env lean audit/Result.lean`，返回 0。[输出](../output/lean/audit/Result.txt) 共 662 行，49 个不同的传递公理清单均为 `[propext, Classical.choice, Quot.sound]`，无警告或错误。前一条构建命令为 `../../work/check lake build Boundary.Main`，仅两份新模块 `Defect` 和 `Main`。Lake 同时重报过往的导入风格警告，均未当作新的构建量。
+
+| 原始输出行号 | 复核内容 |
+| --- | --- |
+| 1–109 | 完整矩阵量词、图像、欧氏相对内点、诱导区域、极小素分量、有限符号、图册与必要条件的定义。递归方程在 [Affine](../output/lean/Boundary/Affine.lean) 中。 |
+| 591–619 | 第四层实内点的八维开片，以及由两个图邻域推出 `¬ Required 16`。 |
+| 629–646 | 归一化图的必要递归与原始矩阵邻域的无条件结论。 |
+| 647–654 | 每个非空实 Zariski 开集都有反例，固定尺寸和全部尺寸的必要条件均失败。 |
+| 655–662 | `transfer` 明确保留从外部完整谓词推出图内必要条件的前提。 |
+
+`generic_failure` 的传递依赖包括由 GDM 球面障碍导出的维数定理和由 OpenAI Cauchy–Binet 导出的物理括号展开。源码中没有使用额外公理、`sorry`、`native_decide` 或挑战题占位。这里仅报告实际 Lean 验收，不用手写比较题面代替原题 Comparator。

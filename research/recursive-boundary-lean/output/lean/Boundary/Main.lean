@@ -13,9 +13,10 @@ noncomputable section
 
 namespace Boundary
 
-open Set Filter Topology Affine
+open Set Filter Topology Boundary.Affine
 
-attribute [local irreducible] Positive Matrix.det
+attribute [local irreducible] Positive Matrix.det Matrix.inv normalized
+set_option maxRecDepth 4096
 
 theorem necessary_in_chart {Z : Data} (hZ : Positive Z)
     (h : Necessary 4 10 Z) :

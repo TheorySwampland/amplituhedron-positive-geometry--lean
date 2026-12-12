@@ -1,4 +1,4 @@
-import Boundary.Necessary
+import Boundary.FrameRank
 import Boundary.PivotTest
 import Boundary.Normalize
 import Boundary.Flatten
@@ -8,7 +8,7 @@ import Boundary.Flatten
 noncomputable section
 namespace Boundary
 
-open Affine Pivot
+open Boundary.Affine Pivot
 
 attribute [local irreducible] Positive Matrix.det
 

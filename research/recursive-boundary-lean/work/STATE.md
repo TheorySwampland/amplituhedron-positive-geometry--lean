@@ -67,3 +67,11 @@ Owner 在 03:50 UTC 将资源优先级调整至 Ising 全律唯一性。各子�
 | LeafRow | 12 | 从实际四叶标架推出秩方程的生成集条件 |
 
 `Defect` 首次汇合时遇到一个闭包引理名和矩阵定义展开深度问题，已修改待验。`Main`、`AtlasChart` 和新增的全尺寸秩判别尚未完成核验。另有 `SlicePatch`、`TwelvePatch` 与 `Spectrum` 三份几何说明模块待验。主线以实际输出为准。目前直接核过的类型和传递公理仍以 04:31 的 [136 项](../output/lean/audit/Kernel.txt) 为界。04:37 UTC 读取 codex1 周余额 84%，属于共享账号。
+
+## 2026-12-12 04:45 UTC
+
+**仿射必要条件的否证链已编译、已审计。** [Main](../output/lean/Boundary/Main.lean) 的递归本地导入闭包为 63 个 `Boundary` 模块 7,904 行，含 OpenAI 的 Cauchy–Binet 56 行。另有三个 GDM 模块 1,768 行。共 9,672 行，不含审计、补强和草稿。相较 04:41 新过四个模块 322 行。Lake 报告 `FrameRank` 8.5 秒、`AtlasChart` 3.6 秒、`Defect` 10 秒、`Main` 3.2 秒。把同一归一化数据的窗口、象限、第四片等式与第三层包含合在 `DataChart`，在一般数据上构造后实例化，避免内核在具体八阶矩阵上展开深层定义。
+
+* `lake build Boundary.Main` 返回 0，随后 `lake env lean audit/Result.lean` 返回 0。均由 [check](check) 逐项排队。后一次的[原始输出](../output/lean/audit/Result.txt)含 49 项，只有 `propext`、`Classical.choice` 和 `Quot.sound`，无诊断。
+* `Boundary.open_counterexample` 在全部 80 个实矩阵条目的空间中给出包含样本的欧氏开集，每个矩阵同时正且违反 `Necessary 4 10`。`Boundary.counterexample_in_every_open` 量化每个非空实 Zariski 开集。`Boundary.generic_failure : ¬Boundary.GenericRecursion` 没有额外假设。
+* `Necessary` 精确位于仿射图上。完整原题传给任意外部谓词的 `Boundary.transfer` 仍有显式蕴涵前提。射影限制目前仍有书面论证和尚未编译的分层草稿。下阶段优先核验射影分量、实拓扑限制与全局 A.1 必要递归。A.2 路线独立，不用于本结论。原题 Comparator 仍为 `Blocked`，没有完整的定向及 P2 题面。

@@ -1,0 +1,662 @@
+@[irreducible] def Boundary.Positive : {n m : ℕ} → Boundary.Mat n m ℝ → Prop :=
+fun {n m} Z =>
+  ∀ (s : Fin m → Fin n),
+    StrictMono.{0, 0} s → LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))
+def Boundary.Nonnegative : {k n : ℕ} → Boundary.Mat k n ℝ → Prop :=
+fun {k n} C =>
+  ∀ (s : Fin k → Fin n),
+    StrictMono.{0, 0} s → LE.le.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} C id.{1} s))
+def Boundary.SourceFrame : {k n : ℕ} → Boundary.Mat k n ℝ → Prop :=
+fun {k n} C =>
+  Boundary.Nonnegative C ∧
+    ∃ s, StrictMono.{0, 0} s ∧ LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} C id.{1} s))
+def Boundary.RealZariskiOpen : {n m : ℕ} → Set.{0} (Boundary.Mat n m ℝ) → Prop :=
+fun {n m} U =>
+  ∃ E,
+    ∀ (Z : Boundary.Mat n m ℝ),
+      Membership.mem.{0, 0} U Z ↔
+        ∃ p, Membership.mem.{0, 0} E p ∧ Ne.{1} ((MvPolynomial.eval.{0, 0} (Boundary.entries Z)) p) 0
+def Boundary.GenericPositive : {n m : ℕ} → (Boundary.Mat n m ℝ → Prop) → Prop :=
+fun {n m} P =>
+  ∃ U,
+    Boundary.RealZariskiOpen U ∧
+      Set.Nonempty.{0} U ∧ ∀ (Z : Boundary.Mat n m ℝ), Membership.mem.{0, 0} U Z → Boundary.Positive Z → P Z
+def Boundary.EverySize : ((k n : ℕ) → Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ → Prop) → Prop :=
+fun P => ∀ (k n : ℕ), LE.le.{0} 1 k → LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n → Boundary.GenericPositive (P k n)
+def Boundary.graphFrameIn : {k : ℕ} →
+  Boundary.Positions k → Boundary.Affine.Point (Boundary.Index k) → Boundary.Mat k (HAdd.hAdd.{0, 0, 0} k 4) ℝ :=
+fun {k} e x =>
+  Matrix.submatrix.{0, 0, 0, 0, 0}
+    (Matrix.fromCols.{0, 0, 0, 0} 1 (Matrix.of.{0, 0, 0} fun i j => x (Prod.mk.{0, 0} i j))) id.{1} ⇑e
+def Boundary.spanRows : {k d : ℕ} → Boundary.Mat k d ℝ → Submodule.{0, 0} ℝ (Fin d → ℝ) :=
+fun {k d} Y => Submodule.span.{0, 0} ℝ (Set.range.{0, 1} (Matrix.row.{0, 0, 0} Y))
+def Boundary.chartImage : {k n : ℕ} →
+  Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ →
+    Boundary.Mat (HAdd.hAdd.{0, 0, 0} k 4) (HAdd.hAdd.{0, 0, 0} k 4) ℝ →
+      Boundary.Positions k → Set.{0} (Boundary.Affine.Point (Boundary.Index k)) :=
+fun {k n} Z B e =>
+  Set.ofPred.{0} fun x =>
+    ∃ C,
+      Boundary.SourceFrame C ∧
+        Eq.{1} (Boundary.spanRows (HMul.hMul.{0, 0, 0} C Z))
+          (Boundary.spanRows (HMul.hMul.{0, 0, 0} (Boundary.graphFrameIn e x) B))
+def Boundary.Affine.dim : {ι : Type} → Boundary.Affine.Variety ι → ℕ∞ :=
+fun {ι} P => Order.coheight.{0} P
+def Boundary.Affine.equations : {ι : Type} → Set.{0} (Boundary.Affine.Point ι) → Ideal.{0} (Boundary.Affine.Poly ι) :=
+fun {ι} S => MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ (Set.image.{0, 0} Boundary.Affine.cx S)
+def Boundary.Affine.realLocus : {ι : Type} → Boundary.Affine.Variety ι → Set.{0} (Boundary.Affine.Point ι) :=
+fun {ι} P => Set.preimage.{0, 0} Boundary.Affine.cx (MvPolynomial.zeroLocus.{0, 0, 0} ℂ (PrimeSpectrum.asIdeal.{0} P))
+def Boundary.Affine.ri.{u_1} : {α : Type u_1} → [TopologicalSpace.{u_1} α] → Set.{u_1} α → Set.{u_1} α → Set.{u_1} α :=
+fun {α} [TopologicalSpace.{u_1} α] A S =>
+  Set.ofPred.{u_1} fun x => Membership.mem.{u_1, u_1} A x ∧ Membership.mem.{u_1, u_1} (nhdsWithin.{u_1} x A) S
+def Boundary.Affine.boundary : {ι : Type} →
+  Boundary.Affine.Variety ι → Set.{0} (Boundary.Affine.Point ι) → Set.{0} (Boundary.Affine.Point ι) :=
+fun {ι} P S => SDiff.sdiff.{0} S (Boundary.Affine.ri.{0} (Boundary.Affine.realLocus P) S)
+def Boundary.Affine.induced : {ι : Type} →
+  Boundary.Affine.Variety ι →
+    Set.{0} (Boundary.Affine.Point ι) → Boundary.Affine.Variety ι → Set.{0} (Boundary.Affine.Point ι) :=
+fun {ι} P S Q =>
+  Boundary.Affine.realLocus Q ∩
+    closure.{0}
+      (Boundary.Affine.ri.{0} (Boundary.Affine.realLocus Q)
+        (Boundary.Affine.realLocus Q ∩ Boundary.Affine.boundary P S))
+def Boundary.Affine.Component : {ι : Type} →
+  Boundary.Affine.Variety ι → Set.{0} (Boundary.Affine.Point ι) → Boundary.Affine.Variety ι → Prop :=
+fun {ι} P S Q =>
+  Ideal.IsMinimalPrime.{0} (Boundary.Affine.equations (Boundary.Affine.boundary P S)) (PrimeSpectrum.asIdeal.{0} Q) ∧
+    Eq.{1} (HAdd.hAdd.{0, 0, 0} (Boundary.Affine.dim Q) 1) (Boundary.Affine.dim P)
+def Boundary.Affine.FiniteSigns : {ι : Type} → Set.{0} (Boundary.Affine.Point ι) → Prop :=
+fun {ι} S =>
+  ∃ L,
+    ∀ (x y : Boundary.Affine.Point ι),
+      (∀ (p : MvPolynomial.{0, 0} ι ℝ),
+          Membership.mem.{0, 0} L p →
+            (LT.lt.{0} 0 ((MvPolynomial.eval.{0, 0} x) p) ↔ LT.lt.{0} 0 ((MvPolynomial.eval.{0, 0} y) p)) ∧
+              (LT.lt.{0} ((MvPolynomial.eval.{0, 0} x) p) 0 ↔ LT.lt.{0} ((MvPolynomial.eval.{0, 0} y) p) 0)) →
+        (Membership.mem.{0, 0} S x ↔ Membership.mem.{0, 0} S y)
+structure Boundary.Affine.RegularRegion {ι : Type} (P : Boundary.Affine.Variety ι)
+  (S : Set.{0} (Boundary.Affine.Point ι)) (n : ℕ) : Prop
+number of parameters: 4
+fields:
+  Boundary.Affine.RegularRegion.dimension : Eq.{1} (Boundary.Affine.dim P) ↑n
+  Boundary.Affine.RegularRegion.subset : S ⊆ Boundary.Affine.realLocus P
+  Boundary.Affine.RegularRegion.signs : Boundary.Affine.FiniteSigns S
+  Boundary.Affine.RegularRegion.closed : IsClosed.{0} S
+  Boundary.Affine.RegularRegion.denseInterior : Eq.{1}
+      (Boundary.Affine.realLocus P ∩ closure.{0} (Boundary.Affine.ri.{0} (Boundary.Affine.realLocus P) S)) S
+  Boundary.Affine.RegularRegion.chart : Nonempty.{1}
+      (ChartedSpace.{0, 0} (Fin n → ℝ) ↑(Boundary.Affine.ri.{0} (Boundary.Affine.realLocus P) S))
+constructor:
+  Boundary.Affine.RegularRegion.mk {ι : Type} {P : Boundary.Affine.Variety ι} {S : Set.{0} (Boundary.Affine.Point ι)}
+    {n : ℕ} (dimension : Eq.{1} (Boundary.Affine.dim P) ↑n) (subset : S ⊆ Boundary.Affine.realLocus P)
+    (signs : Boundary.Affine.FiniteSigns S) (closed : IsClosed.{0} S)
+    (denseInterior :
+      Eq.{1} (Boundary.Affine.realLocus P ∩ closure.{0} (Boundary.Affine.ri.{0} (Boundary.Affine.realLocus P) S)) S)
+    (chart : Nonempty.{1} (ChartedSpace.{0, 0} (Fin n → ℝ) ↑(Boundary.Affine.ri.{0} (Boundary.Affine.realLocus P) S))) :
+    Boundary.Affine.RegularRegion P S n
+def Boundary.Affine.Required : {ι : Type} → ℕ → Boundary.Affine.Variety ι → Set.{0} (Boundary.Affine.Point ι) → Prop :=
+fun {ι} x x_1 x_2 =>
+  Nat.brecOn.{1} (motive := fun x => Boundary.Affine.Variety ι → Set.{0} (Boundary.Affine.Point ι) → Prop) x
+    Boundary.Affine.Required._f x_1 x_2
+def Boundary.Necessary : (k n : ℕ) → Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ → Prop :=
+fun k n Z =>
+  ∀ (B : Boundary.Mat (HAdd.hAdd.{0, 0, 0} k 4) (HAdd.hAdd.{0, 0, 0} k 4) ℝ),
+    Ne.{1} (Matrix.det.{0, 0} B) 0 →
+      ∀ (e : Boundary.Positions k),
+        Boundary.Affine.Required (HMul.hMul.{0, 0, 0} 4 k) (PrimeSpectrum.mk.{0} Bot.bot.{0} ⋯)
+          (Boundary.chartImage Z B e)
+def Boundary.GenericRecursion : Prop :=
+Boundary.EverySize Boundary.Necessary
+def Boundary.sample : Boundary.Data :=
+Matrix.of.{0, 0, 0} fun i j =>
+  if h : LT.lt.{0} (↑i) 8 then ite.{1} (Eq.{1} ↑i ↑j) 1 0
+  else
+    HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} (-1) (HAdd.hAdd.{0, 0, 0} (↑j) 1))
+      (HSub.hSub.{0, 0, 0} (HSub.hSub.{0, 0, 0} (HSub.hSub.{0, 0, 0} 18 ↑↑i) ↑↑j) 1)
+def Boundary.normalized : {n : ℕ} →
+  Boundary.Mat (HAdd.hAdd.{0, 0, 0} n 2) n ℝ → Boundary.Mat (HAdd.hAdd.{0, 0, 0} n 2) n ℝ :=
+fun {n} Z => HMul.hMul.{0, 0, 0} Z (Inv.inv.{0} (Boundary.headBlock Z))
+def Boundary.positions1278 : Boundary.Positions 4 :=
+Equiv.symm.{1, 1} (Equiv.trans.{1, 1, 1} finSumFinEquiv Boundary.Pivot.pivotOrder)
+def Boundary.Pivot.region : Boundary.Data → Set.{0} Boundary.Coord :=
+fun M =>
+  Set.ofPred.{0} fun y =>
+    ∃ C,
+      Boundary.SourceFrame C ∧
+        Eq.{1} (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} C M))
+          (Boundary.Pivot.rowSpace (Boundary.Pivot.lift (Boundary.Pivot.unflatten y)))
+def Boundary.Pivot.window : {M : Boundary.Data} →
+  Boundary.Positive M → Boundary.Pivot.InBasis M → Boundary.Window Boundary.Idx :=
+fun {M} hM hI =>
+  { chart := (Boundary.Pivot.rowFamily M).bichart,
+    zone :=
+      PartialEquiv.source.{0, 0}
+          (PartialHomeomorph.toPartialEquiv.{0, 0}
+            (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} (Boundary.Pivot.rowFamily M).coordEquiv)) ∩
+        Set.preimage.{0, 0} Boundary.Pivot.unflatten Boundary.Pivot.strict,
+    isOpen_zone := ⋯, subset := ⋯, base := Boundary.Pivot.flatten Boundary.Pivot.corner, at_base := ⋯ }
+structure Boundary.Pivot.DataChart (M : Boundary.Data) : Type
+number of parameters: 1
+fields:
+  Boundary.Pivot.DataChart.win : Boundary.Window Boundary.Idx
+  Boundary.Pivot.DataChart.model : Boundary.Orthant self.win Boundary.FourStep.walls (Boundary.Pivot.region M)
+  Boundary.Pivot.DataChart.last : Eq.{1} (self.win.patch Boundary.FourStep.walls) (Boundary.Reach.fourthChart M)
+  Boundary.Pivot.DataChart.inside : Boundary.FourStep.Chain self.win (Boundary.Pivot.region M) →
+      Boundary.Reach.thirdChart M ⊆ Boundary.FourStep.S₃ self.win (Boundary.Pivot.region M)
+  Boundary.Pivot.DataChart.outside : ∀ (v : Boundary.Chart),
+      (Boundary.Pivot.rowFamily M).Good v →
+        (∀ (i : Fin 4), LT.lt.{0} i 3 → Eq.{1} (v i (Boundary.Pivot.opening i)) 0) →
+          Membership.mem.{0, 0} (Boundary.Affine.realLocus (self.win.face Boundary.FourStep.third))
+            (Boundary.Pivot.flatten ((Boundary.Pivot.rowFamily M).forward v))
+constructor:
+  Boundary.Pivot.DataChart.mk {M : Boundary.Data} (win : Boundary.Window Boundary.Idx)
+    (model : Boundary.Orthant win Boundary.FourStep.walls (Boundary.Pivot.region M))
+    (last : Eq.{1} (win.patch Boundary.FourStep.walls) (Boundary.Reach.fourthChart M))
+    (inside :
+      Boundary.FourStep.Chain win (Boundary.Pivot.region M) →
+        Boundary.Reach.thirdChart M ⊆ Boundary.FourStep.S₃ win (Boundary.Pivot.region M))
+    (outside :
+      ∀ (v : Boundary.Chart),
+        (Boundary.Pivot.rowFamily M).Good v →
+          (∀ (i : Fin 4), LT.lt.{0} i 3 → Eq.{1} (v i (Boundary.Pivot.opening i)) 0) →
+            Membership.mem.{0, 0} (Boundary.Affine.realLocus (win.face Boundary.FourStep.third))
+              (Boundary.Pivot.flatten ((Boundary.Pivot.rowFamily M).forward v))) :
+    Boundary.Pivot.DataChart M
+def Boundary.Pivot.dataChart : {M : Boundary.Data} →
+  Boundary.Positive M → Boundary.Pivot.InBasis M → Boundary.Pivot.DataChart M :=
+fun {M} h hi => { win := Boundary.Pivot.window h hi, model := ⋯, last := ⋯, inside := ⋯, outside := ⋯ }
+def Boundary.Pivot.normalizedChart : {Z : Boundary.Data} →
+  Boundary.Positive Z → Boundary.Pivot.DataChart (Boundary.normalized Z) :=
+fun {Z} hZ => Boundary.Pivot.dataChart ⋯ ⋯
+@[reducible] def Boundary.Pivot.physicalWindow : {Z : Boundary.Data} →
+  Boundary.Positive Z → Boundary.Window Boundary.Idx :=
+fun {Z} hZ => (Boundary.Pivot.normalizedChart hZ).win
+def Boundary.FourStep.first : Finset.{0} Boundary.Idx :=
+Insert.insert.{0, 0} (Prod.mk.{0, 0} 0 3) EmptyCollection.emptyCollection.{0}
+def Boundary.FourStep.second : Finset.{0} Boundary.Idx :=
+Insert.insert.{0, 0} (Prod.mk.{0, 0} 1 2) Boundary.FourStep.first
+def Boundary.FourStep.third : Finset.{0} Boundary.Idx :=
+Insert.insert.{0, 0} (Prod.mk.{0, 0} 2 3) Boundary.FourStep.second
+def Boundary.FourStep.walls : Finset.{0} Boundary.Idx :=
+Insert.insert.{0, 0} (Prod.mk.{0, 0} 3 2) Boundary.FourStep.third
+def Boundary.FourStep.S₁ : Boundary.Window Boundary.Idx → Set.{0} Boundary.Coord → Set.{0} Boundary.Coord :=
+fun W S => Boundary.Affine.induced (Boundary.ambient Boundary.Idx) S (W.face Boundary.FourStep.first)
+def Boundary.FourStep.S₂ : Boundary.Window Boundary.Idx → Set.{0} Boundary.Coord → Set.{0} Boundary.Coord :=
+fun W S =>
+  Boundary.Affine.induced (W.face Boundary.FourStep.first) (Boundary.FourStep.S₁ W S) (W.face Boundary.FourStep.second)
+def Boundary.FourStep.S₃ : Boundary.Window Boundary.Idx → Set.{0} Boundary.Coord → Set.{0} Boundary.Coord :=
+fun W S =>
+  Boundary.Affine.induced (W.face Boundary.FourStep.second) (Boundary.FourStep.S₂ W S) (W.face Boundary.FourStep.third)
+def Boundary.FourStep.S₄ : Boundary.Window Boundary.Idx → Set.{0} Boundary.Coord → Set.{0} Boundary.Coord :=
+fun W S =>
+  Boundary.Affine.induced (W.face Boundary.FourStep.third) (Boundary.FourStep.S₃ W S) (W.face Boundary.FourStep.walls)
+def Boundary.Reach.thirdChart : Boundary.Data → Set.{0} Boundary.Coord :=
+fun M =>
+  Set.ofPred.{0} fun y =>
+    ∃ a b x t,
+      Boundary.StrictCore a b x ∧
+        LT.lt.{0} 0 t ∧
+          Ne.{1}
+              (Matrix.det.{0, 0}
+                (Boundary.Pivot.piv
+                  (HMul.hMul.{0, 0, 0}
+                    (Boundary.openSource a b x
+                      (Matrix.vecCons.{0} 0
+                        (Matrix.vecCons.{0} 0 (Matrix.vecCons.{0} 0 (Matrix.vecCons.{0} t Matrix.vecEmpty.{0})))))
+                    M)))
+              0 ∧
+            Eq.{1} y
+              (Boundary.Pivot.flatten
+                (Boundary.Pivot.coord
+                  (HMul.hMul.{0, 0, 0}
+                    (Boundary.openSource a b x
+                      (Matrix.vecCons.{0} 0
+                        (Matrix.vecCons.{0} 0 (Matrix.vecCons.{0} 0 (Matrix.vecCons.{0} t Matrix.vecEmpty.{0})))))
+                    M)))
+def Boundary.Reach.fourthChart : Boundary.Data → Set.{0} Boundary.Coord :=
+fun M =>
+  Set.ofPred.{0} fun y =>
+    ∃ a b x,
+      Boundary.StrictCore a b x ∧
+        Ne.{1} (Matrix.det.{0, 0} (Boundary.Pivot.piv (HMul.hMul.{0, 0, 0} (Boundary.sparse a b x) M))) 0 ∧
+          Eq.{1} y (Boundary.Pivot.flatten (Boundary.Pivot.coord (HMul.hMul.{0, 0, 0} (Boundary.sparse a b x) M)))
+def Boundary.FourLeafRows : Boundary.Reach.Leaf → Boundary.Reach.Leaf → Boundary.Coord → Prop :=
+fun u v y =>
+  ∃ a b x,
+    ∀ (i : Fin 4),
+      Eq.{1}
+        (HAdd.hAdd.{0, 0, 0} (HSMul.hSMul.{0, 0, 0} (a i) (Boundary.topRow y 0))
+          (HSMul.hSMul.{0, 0, 0} (b i) (Boundary.topRow y 1)))
+        (Boundary.projectedLeaves (Boundary.bottomExt y) u v x i)
+def Boundary.rowEquations : Boundary.Reach.Leaf → Boundary.Reach.Leaf → Boundary.Coord → Prop :=
+fun u v y =>
+  ∀ (i : Fin 2),
+    Boundary.Transversal.MinorsVanish
+      (Boundary.Transversal.system (Boundary.Transversal.third (Boundary.bottomExt y))
+        (Boundary.Transversal.fourth (Boundary.bottomExt y) u v) (Boundary.topRow y i))
+def Boundary.central : Boundary.Coord → Prop :=
+fun y => ∀ (i : Fin 2), Eq.{1} (Boundary.topRow y i) 0
+def Boundary.referencePoint : Boundary.Coord :=
+Boundary.centralPoint (Boundary.Transversal.normalize Boundary.Reach.D₀)
+@Boundary.rank_iff_ordered_minor : ∀ {k n : ℕ} {K : Type} [inst : Field.{0} K] (A : Boundary.Mat k n K),
+  Eq.{1} (Matrix.rank.{0, 0, 0} A) k ↔
+    ∃ s, StrictMono.{0, 0} s ∧ Ne.{1} (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} A id.{1} s)) 0
+'Boundary.rank_iff_ordered_minor' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.sourceFrame_iff_finrank : ∀ {k n : ℕ} (A : Boundary.Mat k n ℝ),
+  Boundary.SourceFrame A ↔ Boundary.Nonnegative A ∧ Eq.{1} (Module.finrank.{0, 0} ℝ ↥(Boundary.spanRows A)) k
+'Boundary.sourceFrame_iff_finrank' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.chartImage_iff_finrank : ∀ {k n : ℕ} (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ)
+  (B : Boundary.Mat (HAdd.hAdd.{0, 0, 0} k 4) (HAdd.hAdd.{0, 0, 0} k 4) ℝ) (e : Boundary.Positions k)
+  (x : Boundary.Affine.Point (Boundary.Index k)),
+  Membership.mem.{0, 0} (Boundary.chartImage Z B e) x ↔
+    ∃ A,
+      Boundary.Nonnegative A ∧
+        Eq.{1} (Module.finrank.{0, 0} ℝ ↥(Boundary.spanRows A)) k ∧
+          Eq.{1} (Boundary.spanRows (HMul.hMul.{0, 0, 0} A Z))
+            (Boundary.spanRows (HMul.hMul.{0, 0, 0} (Boundary.graphFrameIn e x) B))
+'Boundary.chartImage_iff_finrank' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.GenericRecursion.of_everySize : ∀ {P : (k n : ℕ) → Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ → Prop},
+  Boundary.EverySize P →
+    (∀ (k n : ℕ),
+        LE.le.{0} 1 k →
+          LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+            ∀ (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ),
+              Boundary.Positive Z → P k n Z → Boundary.Necessary k n Z) →
+      Boundary.GenericRecursion
+'Boundary.GenericRecursion.of_everySize' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Window.dim_exact : ∀ {ι : Type} (W : Boundary.Window ι) [inst : Fintype.{0} ι] (J : Finset.{0} ι),
+  Eq.{1} (Boundary.Affine.dim (W.face J)) ↑(HSub.hSub.{0, 0, 0} (Fintype.card.{0} ι) (Finset.card.{0} J))
+'Boundary.Window.dim_exact' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.FourStep.descend_four : ∀ {W : Boundary.Window Boundary.Idx} {S : Set.{0} Boundary.Coord},
+  Boundary.Orthant W Boundary.FourStep.walls S →
+    Boundary.Affine.Required 16 (Boundary.ambient Boundary.Idx) S →
+      Boundary.FourStep.Chain W S ∧
+        Boundary.Affine.Required 12 (W.face Boundary.FourStep.walls) (Boundary.FourStep.S₄ W S)
+'Boundary.FourStep.descend_four' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Family.rat_forward : ∀ (A : Boundary.Pivot.Family) {S : Set.{0} Boundary.Coord},
+  (∀ (v : Boundary.Coord),
+      Membership.mem.{0, 0} S v → Ne.{1} (Matrix.det.{0, 0} (A.P (Boundary.Pivot.unflatten v))) 0) →
+    ∀ (i j : Fin 4), Boundary.Affine.RatOn S fun v => A.forward (Boundary.Pivot.unflatten v) i j
+'Boundary.Pivot.Family.rat_forward' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Family.rat_inverse : ∀ (A : Boundary.Pivot.Family) {S : Set.{0} Boundary.Coord} (i : Fin 4),
+  (∀ (y : Boundary.Coord),
+      Membership.mem.{0, 0} S y → Ne.{1} (Matrix.det.{0, 0} (A.M (Boundary.Pivot.unflatten y) i)) 0) →
+    ∀ (j : Fin 4), Boundary.Affine.RatOn S fun y => A.inverse (Boundary.Pivot.unflatten y) i j
+'Boundary.Pivot.Family.rat_inverse' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Family.coordEquiv : Boundary.Pivot.Family → OpenPartialHomeomorph.{0, 0} Boundary.Coord Boundary.Coord
+'Boundary.Pivot.Family.coordEquiv' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Family.bichart : Boundary.Pivot.Family → Boundary.Bichart Boundary.Idx
+'Boundary.Pivot.Family.bichart' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.bracket_openSource_factor : ∀ (Z : Boundary.Data) (a b x t : Fin 4 → ℝ) (i : Fin 4),
+  Eq.{1} (Boundary.bracket (HMul.hMul.{0, 0, 0} (Boundary.openSource a b x t) Z) Z (Boundary.wallLabels i))
+    (HMul.hMul.{0, 0, 0} (t i)
+      (Boundary.bracket (HMul.hMul.{0, 0, 0} (Boundary.openSource a b x (Function.update.{1, 1} t i 1)) Z) Z
+        (Boundary.wallLabels i)))
+'Boundary.bracket_openSource_factor' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.bracket_openSource_coeff_pos : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z →
+    ∀ {a b x t : Fin 4 → ℝ},
+      Boundary.StrictCore a b x →
+        (∀ (i : Fin 4), LE.le.{0} 0 (t i)) →
+          ∀ (i : Fin 4),
+            LT.lt.{0} 0
+              (Boundary.bracket (HMul.hMul.{0, 0, 0} (Boundary.openSource a b x (Function.update.{1, 1} t i 1)) Z) Z
+                (Boundary.wallLabels i))
+'Boundary.bracket_openSource_coeff_pos' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.opening_nonneg_of_source : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z →
+    ∀ {a b x t : Fin 4 → ℝ},
+      LT.lt.{0} 0
+          (Boundary.bracket (HMul.hMul.{0, 0, 0} (Boundary.openSource a b x t) Z) Z Boundary.denominatorLabels) →
+        (∀ (i : Fin 4),
+            LT.lt.{0} 0
+              (Boundary.bracket (HMul.hMul.{0, 0, 0} (Boundary.openSource a b x (Function.update.{1, 1} t i 1)) Z) Z
+                (Boundary.wallLabels i))) →
+          ∀ {C : Boundary.Source} {U : Boundary.Chart},
+            Boundary.Nonnegative C →
+              Eq.{1} (HMul.hMul.{0, 0, 0} (Boundary.openSource a b x t) Z)
+                  (HMul.hMul.{0, 0, 0} U (HMul.hMul.{0, 0, 0} C Z)) →
+                ∀ (i : Fin 4), LE.le.{0} 0 (t i)
+'Boundary.opening_nonneg_of_source' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.openSource_image_iff : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z →
+    ∀ {a b x t : Fin 4 → ℝ},
+      Boundary.StrictCore a b x →
+        LT.lt.{0} 0
+            (Boundary.bracket (HMul.hMul.{0, 0, 0} (Boundary.openSource a b x t) Z) Z Boundary.denominatorLabels) →
+          (∀ (i : Fin 4),
+              LT.lt.{0} 0
+                (Boundary.bracket (HMul.hMul.{0, 0, 0} (Boundary.openSource a b x (Function.update.{1, 1} t i 1)) Z) Z
+                  (Boundary.wallLabels i))) →
+            ((∃ C,
+                Boundary.SourceFrame C ∧
+                  ∃ U,
+                    Ne.{1} (Matrix.det.{0, 0} U) 0 ∧
+                      Eq.{1} (HMul.hMul.{0, 0, 0} (Boundary.openSource a b x t) Z)
+                        (HMul.hMul.{0, 0, 0} U (HMul.hMul.{0, 0, 0} C Z))) ↔
+              ∀ (i : Fin 4), LE.le.{0} 0 (t i))
+'Boundary.openSource_image_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.rowSource_physical_iff : ∀ {Z : Boundary.Data} {u : Boundary.Chart},
+  Boundary.Positive Z →
+    Membership.mem.{0, 0} Boundary.Pivot.strict u →
+      (∀ (i : Fin 4), LE.le.{0} 0 (u i (Boundary.Pivot.opening i))) →
+        ∀ᶠ (v : Boundary.Chart) in nhds.{0} u,
+          LT.lt.{0} 0
+              (Boundary.bracket (HMul.hMul.{0, 0, 0} (Boundary.Pivot.rowSource v) Z) Z Boundary.denominatorLabels) ∧
+            ((∃ C,
+                Boundary.SourceFrame C ∧
+                  Eq.{1} (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} C Z))
+                    (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} (Boundary.Pivot.rowSource v) Z))) ↔
+              ∀ (i : Fin 4), LE.le.{0} 0 (v i (Boundary.Pivot.opening i)))
+'Boundary.Pivot.rowSource_physical_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.rowSource_image_iff : ∀ {Z : Boundary.Data} {u : Boundary.Chart},
+  Boundary.Positive Z →
+    Eq.{1} (Matrix.submatrix.{0, 0, 0, 0, 0} Z (fun i => i.castSucc.castSucc) id.{1}) 1 →
+      Membership.mem.{0, 0} Boundary.Pivot.strict u →
+        (∀ (i : Fin 4), LE.le.{0} 0 (u i (Boundary.Pivot.opening i))) →
+          ∀ᶠ (v : Boundary.Chart) in nhds.{0} u,
+            (∃ C,
+                Boundary.SourceFrame C ∧
+                  Eq.{1} (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} C Z))
+                    (Boundary.Pivot.rowSpace
+                      (Boundary.Pivot.lift
+                        (Boundary.Pivot.coord (HMul.hMul.{0, 0, 0} (Boundary.Pivot.rowSource v) Z))))) ↔
+              ∀ (i : Fin 4), LE.le.{0} 0 (v i (Boundary.Pivot.opening i))
+'Boundary.Pivot.rowSource_image_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.actual_orthant : ∀ {M : Boundary.Data} (hM : Boundary.Positive M) (hI : Boundary.Pivot.InBasis M),
+  Boundary.Orthant (Boundary.Pivot.window hM hI) Boundary.FourStep.walls (Boundary.Pivot.region M)
+'Boundary.Pivot.actual_orthant' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.third_region : ∀ {M : Boundary.Data} (hM : Boundary.Positive M) (hI : Boundary.Pivot.InBasis M),
+  Boundary.FourStep.Chain (Boundary.Pivot.window hM hI) (Boundary.Pivot.region M) →
+    ∀ {a b x : Fin 4 → ℝ} {r : ℝ},
+      Boundary.StrictCore a b x →
+        LT.lt.{0} 0 r →
+          Membership.mem.{0, 0} (Boundary.FourStep.S₃ (Boundary.Pivot.window hM hI) (Boundary.Pivot.region M))
+            (Boundary.Pivot.flatten
+              (Boundary.Pivot.coord
+                (HMul.hMul.{0, 0, 0}
+                  (Boundary.openSource a b x
+                    (Matrix.vecCons.{0} 0
+                      (Matrix.vecCons.{0} 0 (Matrix.vecCons.{0} 0 (Matrix.vecCons.{0} r Matrix.vecEmpty.{0})))))
+                  M)))
+'Boundary.Pivot.third_region' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.fourth_patch : ∀ {M : Boundary.Data} (hM : Boundary.Positive M) (hI : Boundary.Pivot.InBasis M)
+  {y : Boundary.Coord},
+  Membership.mem.{0, 0} ((Boundary.Pivot.window hM hI).patch Boundary.FourStep.walls) y ↔
+    ∃ a b x,
+      Boundary.StrictCore a b x ∧
+        Ne.{1} (Matrix.det.{0, 0} (Boundary.Pivot.piv (HMul.hMul.{0, 0, 0} (Boundary.sparse a b x) M))) 0 ∧
+          Eq.{1} y (Boundary.Pivot.flatten (Boundary.Pivot.coord (HMul.hMul.{0, 0, 0} (Boundary.sparse a b x) M)))
+'Boundary.Pivot.fourth_patch' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.reflect_third : ∀ {M : Boundary.Data},
+  Eq.{1} (Matrix.submatrix.{0, 0, 0, 0, 0} M (fun i => i.castSucc.castSucc) id.{1}) 1 →
+    Boundary.Positive M →
+      ∀ {a b x : Fin 4 → ℝ},
+        Boundary.StrictCore a b x →
+          ∀ {t : ℝ},
+            LT.lt.{0} 0 t →
+              have y :=
+                Boundary.Pivot.flatten
+                  (Boundary.Pivot.coord
+                    (HMul.hMul.{0, 0, 0}
+                      (Boundary.openSource a b x
+                        (Matrix.vecCons.{0} 0
+                          (Matrix.vecCons.{0} 0 (Matrix.vecCons.{0} 0 (Matrix.vecCons.{0} t Matrix.vecEmpty.{0})))))
+                      M));
+              (¬∃ C,
+                    Boundary.SourceFrame C ∧
+                      Eq.{1} (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} C M))
+                        (Boundary.Pivot.rowSpace
+                          (Boundary.Pivot.lift (Boundary.Pivot.unflatten (Boundary.Pivot.reflect y))))) ∧
+                ∃ v,
+                  (Boundary.Pivot.rowFamily M).Good v ∧
+                    (∀ (i : Fin 4), LT.lt.{0} i 3 → Eq.{1} (v i (Boundary.Pivot.opening i)) 0) ∧
+                      Eq.{1} (Boundary.Pivot.reflect y)
+                        (Boundary.Pivot.flatten ((Boundary.Pivot.rowFamily M).forward v))
+'Boundary.Pivot.reflect_third' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.boundary_of_third : ∀ {M : Boundary.Data},
+  Eq.{1} (Matrix.submatrix.{0, 0, 0, 0, 0} M (fun i => i.castSucc.castSucc) id.{1}) 1 →
+    Boundary.Positive M →
+      ∀ {P : Boundary.Affine.Variety Boundary.Idx} {S T : Set.{0} Boundary.Coord} {p : Boundary.Coord},
+        Boundary.central p →
+          Membership.mem.{0, 0} (closure.{0} T) p →
+            IsClosed.{0} S →
+              T ⊆ S →
+                (∀ (y : Boundary.Coord),
+                    Membership.mem.{0, 0} S y →
+                      ∃ C,
+                        Boundary.SourceFrame C ∧
+                          Eq.{1} (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} C M))
+                            (Boundary.Pivot.rowSpace (Boundary.Pivot.lift (Boundary.Pivot.unflatten y)))) →
+                  (∀ (y : Boundary.Coord),
+                      Membership.mem.{0, 0} T y →
+                        ∃ a b x t,
+                          Boundary.StrictCore a b x ∧
+                            LT.lt.{0} 0 t ∧
+                              Ne.{1}
+                                  (Matrix.det.{0, 0}
+                                    (Boundary.Pivot.piv
+                                      (HMul.hMul.{0, 0, 0}
+                                        (Boundary.openSource a b x
+                                          (Matrix.vecCons.{0} 0
+                                            (Matrix.vecCons.{0} 0
+                                              (Matrix.vecCons.{0} 0 (Matrix.vecCons.{0} t Matrix.vecEmpty.{0})))))
+                                        M)))
+                                  0 ∧
+                                Eq.{1} y
+                                  (Boundary.Pivot.flatten
+                                    (Boundary.Pivot.coord
+                                      (HMul.hMul.{0, 0, 0}
+                                        (Boundary.openSource a b x
+                                          (Matrix.vecCons.{0} 0
+                                            (Matrix.vecCons.{0} 0
+                                              (Matrix.vecCons.{0} 0 (Matrix.vecCons.{0} t Matrix.vecEmpty.{0})))))
+                                        M)))) →
+                    (∀ (v : Boundary.Chart),
+                        (Boundary.Pivot.rowFamily M).Good v →
+                          (∀ (i : Fin 4), LT.lt.{0} i 3 → Eq.{1} (v i (Boundary.Pivot.opening i)) 0) →
+                            Membership.mem.{0, 0} (Boundary.Affine.realLocus P)
+                              (Boundary.Pivot.flatten ((Boundary.Pivot.rowFamily M).forward v))) →
+                      Membership.mem.{0, 0} (Boundary.Affine.boundary P S) p
+'Boundary.Pivot.boundary_of_third' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Reach.LeadingBasis.exists_strict_path : ∀ {W : Fin 4 → Boundary.Reach.Vec} {x : Fin 4 → ℝ}
+  {M : Boundary.Data},
+  Boundary.Reach.LeadingBasis M →
+    Boundary.Reach.PositiveWeights W →
+      (∀ (i : Fin 4), LT.lt.{0} 0 (x i)) →
+        ∀ (t : ℝ),
+          ∃ f,
+            Continuous.{0, 0} f ∧
+              Eq.{1} (f 0)
+                  (Boundary.Reach.centerFrame (Boundary.Reach.projected W x t (Boundary.Reach.tailSum M (x 3)))) ∧
+                ∀ (ε : ℝ), LT.lt.{0} 0 ε → Membership.mem.{0, 0} (Boundary.Reach.strictLift M x t) (f ε)
+'Boundary.Reach.LeadingBasis.exists_strict_path' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Reach.centerFrame_mem_closure : ∀ {Z : Boundary.Data} {D : Boundary.Reach.Columns},
+  Boundary.Positive Z →
+    Boundary.Reach.Reachable (Boundary.externalLeaf Z) D →
+      Membership.mem.{0, 0} (closure.{0} (Boundary.Reach.thirdFrames (Boundary.normalized Z)))
+        (Boundary.Reach.centerFrame D)
+'Boundary.Reach.centerFrame_mem_closure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Reach.centerFrame_mem_closed_closure : ∀ {Z : Boundary.Data} {D : Boundary.Reach.Columns},
+  Boundary.Positive Z →
+    Boundary.Reach.ClosedReachable (Boundary.leafNine Z) (Boundary.leafTen Z) D →
+      Membership.mem.{0, 0} (closure.{0} (Boundary.Reach.fourthFrames (Boundary.normalized Z)))
+        (Boundary.Reach.centerFrame D)
+'Boundary.Reach.centerFrame_mem_closed_closure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.OpenData.mem_thirdChart_closure : ∀ {Z : Boundary.Data} {g : Boundary.Reach.Graph},
+  Boundary.OpenData Z g →
+    Boundary.Positive Z →
+      Membership.mem.{0, 0} (closure.{0} (Boundary.Reach.thirdChart (Boundary.normalized Z))) (Boundary.centralGraph g)
+'Boundary.OpenData.mem_thirdChart_closure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.ClosedData.mem_fourthChart_closure : ∀ {Z : Boundary.Data} {g : Boundary.Reach.Graph},
+  Boundary.ClosedData Z g →
+    Boundary.Positive Z →
+      Membership.mem.{0, 0} (closure.{0} (Boundary.Reach.fourthChart (Boundary.normalized Z))) (Boundary.centralGraph g)
+'Boundary.ClosedData.mem_fourthChart_closure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Transversal.Common.rank : ∀ {A B : Boundary.Transversal.Block}
+  {P : Submodule.{0, 0} ℝ Boundary.Transversal.V},
+  Boundary.Transversal.Common P A B →
+    ∀ {x : Boundary.Transversal.V},
+      Membership.mem.{0, 0} P x → LE.le.{0} (Matrix.rank.{0, 0, 0} (Boundary.Transversal.system A B x)) 2
+'Boundary.Transversal.Common.rank' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.FourLeafRows.common : ∀ {u v : Boundary.Reach.Leaf} {y : Boundary.Coord},
+  Boundary.FourLeafRows u v y →
+    Boundary.Pivots (Boundary.bottomExt y) u v →
+      Boundary.Transversal.Common (Submodule.span.{0, 0} ℝ (Set.range.{0, 1} (Boundary.topRow y)))
+        (Boundary.Transversal.third (Boundary.bottomExt y)) (Boundary.Transversal.fourth (Boundary.bottomExt y) u v)
+'Boundary.FourLeafRows.common' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.FourLeafRows.equations : ∀ {u v : Boundary.Reach.Leaf} {y : Boundary.Coord},
+  Boundary.FourLeafRows u v y → Boundary.Pivots (Boundary.bottomExt y) u v → Boundary.rowEquations u v y
+'Boundary.FourLeafRows.equations' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.transfer_nonzero_chart : ∀ {ι : Type} {T : Set.{0} (Boundary.Affine.Point ι)}
+  {f g : Boundary.Affine.Point ι → ℝ} {z : Boundary.Affine.Point ι},
+  Boundary.Affine.RatOn Set.univ.{0} g →
+    Boundary.Affine.RatOn (Set.ofPred.{0} fun y => Ne.{1} (g y) 0) f →
+      (∀ (y : Boundary.Affine.Point ι), Membership.mem.{0, 0} T y → Ne.{1} (g y) 0 → Eq.{1} (f y) 0) →
+        Membership.mem.{0, 0} (MvPolynomial.zeroLocus.{0, 0, 0} ℂ (Boundary.Affine.equations T))
+            (Boundary.Affine.cx z) →
+          Ne.{1} (g z) 0 → Eq.{1} (f z) 0
+'Boundary.transfer_nonzero_chart' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.eventually_rowEquations_of_fourLeafRows : ∀ {T : Set.{0} Boundary.Coord}
+  {Q : Boundary.Affine.Variety Boundary.Idx} {p : Boundary.Coord} {u v : Boundary.Reach.Leaf},
+  Eq.{1} (PrimeSpectrum.asIdeal.{0} Q) (Boundary.Affine.equations T) →
+    (∀ (y : Boundary.Coord), Membership.mem.{0, 0} T y → Boundary.FourLeafRows u v y) →
+      Boundary.Transversal.Valid (Boundary.bottomExt p) u v →
+        ∀ᶠ (y : Boundary.Affine.Point Boundary.Idx) in nhds.{0} p,
+          Membership.mem.{0, 0} (Boundary.Affine.realLocus Q) y → Boundary.rowEquations u v y
+'Boundary.eventually_rowEquations_of_fourLeafRows' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.fourLeafRows_normalized_sparse : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z →
+    ∀ {a b x : Fin 4 → ℝ},
+      Ne.{1}
+          (Matrix.det.{0, 0} (Boundary.Pivot.piv (HMul.hMul.{0, 0, 0} (Boundary.sparse a b x) (Boundary.normalized Z))))
+          0 →
+        Boundary.FourLeafRows (Boundary.leafNine Z) (Boundary.leafTen Z)
+          (Boundary.Pivot.flatten
+            (Boundary.Pivot.coord (HMul.hMul.{0, 0, 0} (Boundary.sparse a b x) (Boundary.normalized Z))))
+'Boundary.Pivot.fourLeafRows_normalized_sparse' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.fourth_patch_of_two_graphs : ∀ {Q P : Boundary.Affine.Variety Boundary.Idx} {S : Set.{0} Boundary.Coord}
+  {g : Boundary.Reach.Graph} {Z : Boundary.Data},
+  (∀ᶠ (t : Boundary.Reach.Graph) in nhds.{0} g,
+      Membership.mem.{0, 0} (Boundary.Affine.realLocus Q) (Boundary.centralGraph t)) →
+    Boundary.OpenData Z Boundary.Reach.graph₀ →
+      (∀ᶠ (y : Boundary.Affine.Point Boundary.Idx) in nhds.{0} Boundary.referencePoint,
+          Membership.mem.{0, 0} (Boundary.Affine.realLocus Q) y →
+            Boundary.rowEquations (Boundary.leafNine Z) (Boundary.leafTen Z) y) →
+        (∀ᶠ (y : Boundary.Coord) in nhds.{0} Boundary.referencePoint,
+            Boundary.central y → Membership.mem.{0, 0} (Boundary.Affine.boundary P S) y) →
+          ¬Boundary.Affine.Required 12 Q (Boundary.Affine.induced P S Q) ∧
+            ∃ U,
+              IsOpen.{0} U ∧
+                Membership.mem.{0, 0} U Boundary.referencePoint ∧
+                  ∃ V,
+                    IsOpen.{0} V ∧
+                      Set.Nonempty.{0} V ∧
+                        Nonempty.{1}
+                          (Homeomorph.{0, 0}
+                            ↑(Boundary.Affine.ri.{0} (Boundary.Affine.realLocus Q) (Boundary.Affine.induced P S Q) ∩ U)
+                            ↑V)
+'Boundary.fourth_patch_of_two_graphs' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.closed_graph_mem : ∀ {Z : Boundary.Data} (hZ : Boundary.Positive Z) {g : Boundary.Reach.Graph},
+  Boundary.ClosedData Z g →
+    Membership.mem.{0, 0} (Boundary.Affine.realLocus ((Boundary.Pivot.physicalWindow hZ).face Boundary.FourStep.walls))
+      (Boundary.centralGraph g)
+'Boundary.Pivot.closed_graph_mem' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.third_inclusion : ∀ {Z : Boundary.Data} (hZ : Boundary.Positive Z),
+  Boundary.FourStep.Chain (Boundary.Pivot.physicalWindow hZ) (Boundary.Pivot.region (Boundary.normalized Z)) →
+    Boundary.Reach.thirdChart (Boundary.normalized Z) ⊆
+      Boundary.FourStep.S₃ (Boundary.Pivot.physicalWindow hZ) (Boundary.Pivot.region (Boundary.normalized Z))
+'Boundary.Pivot.third_inclusion' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.physical_orthant : ∀ {Z : Boundary.Data} (hZ : Boundary.Positive Z),
+  Boundary.Orthant (Boundary.Pivot.physicalWindow hZ) Boundary.FourStep.walls
+    (Boundary.Pivot.region (Boundary.normalized Z))
+'Boundary.Pivot.physical_orthant' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.rank_equations_near : ∀ {Z : Boundary.Data} (hZ : Boundary.Positive Z),
+  Boundary.OpenData Z Boundary.Reach.graph₀ →
+    ∀ᶠ (y : Boundary.Affine.Point Boundary.Idx) in nhds.{0} Boundary.referencePoint,
+      Membership.mem.{0, 0}
+          (Boundary.Affine.realLocus ((Boundary.Pivot.physicalWindow hZ).face Boundary.FourStep.walls)) y →
+        Boundary.rowEquations (Boundary.leafNine Z) (Boundary.leafTen Z) y
+'Boundary.Pivot.rank_equations_near' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.true_boundary_near : ∀ {Z : Boundary.Data} (hZ : Boundary.Positive Z),
+  Boundary.FourStep.Chain (Boundary.Pivot.physicalWindow hZ) (Boundary.Pivot.region (Boundary.normalized Z)) →
+    (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} Boundary.Reach.graph₀, Boundary.OpenData Z g) →
+      ∀ᶠ (y : Boundary.Coord) in nhds.{0} Boundary.referencePoint,
+        Boundary.central y →
+          Membership.mem.{0, 0}
+            (Boundary.Affine.boundary ((Boundary.Pivot.physicalWindow hZ).face Boundary.FourStep.third)
+              (Boundary.FourStep.S₃ (Boundary.Pivot.physicalWindow hZ) (Boundary.Pivot.region (Boundary.normalized Z))))
+            y
+'Boundary.Pivot.true_boundary_near' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.fourth_defect : ∀ {Z : Boundary.Data} (hZ : Boundary.Positive Z),
+  (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} Boundary.Reach.graph₀, Boundary.OpenData Z g) →
+    (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} (Boundary.Reach.graphOf Boundary.Reach.D₁), Boundary.ClosedData Z g) →
+      Boundary.FourStep.Chain (Boundary.Pivot.physicalWindow hZ) (Boundary.Pivot.region (Boundary.normalized Z)) →
+        ¬Boundary.Affine.Required 12 ((Boundary.Pivot.physicalWindow hZ).face Boundary.FourStep.walls)
+              (Boundary.FourStep.S₄ (Boundary.Pivot.physicalWindow hZ)
+                (Boundary.Pivot.region (Boundary.normalized Z))) ∧
+          ∃ U,
+            IsOpen.{0} U ∧
+              Membership.mem.{0, 0} U Boundary.referencePoint ∧
+                ∃ V,
+                  IsOpen.{0} V ∧
+                    Set.Nonempty.{0} V ∧
+                      Nonempty.{1}
+                        (Homeomorph.{0, 0}
+                          ↑(Boundary.Affine.ri.{0}
+                                (Boundary.Affine.realLocus
+                                  ((Boundary.Pivot.physicalWindow hZ).face Boundary.FourStep.walls))
+                                (Boundary.FourStep.S₄ (Boundary.Pivot.physicalWindow hZ)
+                                  (Boundary.Pivot.region (Boundary.normalized Z))) ∩
+                              U)
+                          ↑V)
+'Boundary.Pivot.fourth_defect' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.recursion_fails : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z →
+    (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} Boundary.Reach.graph₀, Boundary.OpenData Z g) →
+      (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} (Boundary.Reach.graphOf Boundary.Reach.D₁), Boundary.ClosedData Z g) →
+        ¬Boundary.Affine.Required 16 (Boundary.ambient Boundary.Idx) (Boundary.Pivot.region (Boundary.normalized Z))
+'Boundary.Pivot.recursion_fails' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.chartImage_1278 : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z →
+    ∀ (y : Boundary.Coord),
+      Membership.mem.{0, 0} (Boundary.chartImage Z (Boundary.headBlock Z) Boundary.positions1278) y ↔
+        ∃ C,
+          Boundary.SourceFrame C ∧
+            Eq.{1} (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} C (Boundary.normalized Z)))
+              (Boundary.Pivot.rowSpace (Boundary.Pivot.lift (Boundary.Pivot.unflatten y)))
+'Boundary.chartImage_1278' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.necessary_in_chart : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z →
+    Boundary.Necessary 4 10 Z →
+      Boundary.Affine.Required 16 (Boundary.ambient Boundary.Idx) (Boundary.Pivot.region (Boundary.normalized Z))
+'Boundary.necessary_in_chart' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.eventually_bothData : ∀ᶠ (Z : Boundary.Mat 10 8 ℝ) in nhds.{0} Boundary.sample,
+  Boundary.Positive Z ∧
+    (∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} Boundary.Reach.graph₀, Boundary.OpenData Z g) ∧
+      ∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} (Boundary.Reach.graphOf Boundary.Reach.D₁), Boundary.ClosedData Z g
+'Boundary.eventually_bothData' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.eventually_not_necessary : ∀ᶠ (Z : Boundary.Data) in nhds.{0} Boundary.sample,
+  Boundary.Positive Z ∧ ¬Boundary.Necessary 4 10 Z
+'Boundary.eventually_not_necessary' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.open_counterexample : ∃ V,
+  IsOpen.{0} V ∧
+    Membership.mem.{0, 0} V Boundary.sample ∧
+      ∀ (Z : Boundary.Data), Membership.mem.{0, 0} V Z → Boundary.Positive Z ∧ ¬Boundary.Necessary 4 10 Z
+'Boundary.open_counterexample' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.counterexample_in_every_open : ∀ {U : Set.{0} Boundary.Data},
+  Boundary.RealZariskiOpen U →
+    Set.Nonempty.{0} U → ∃ Z, Membership.mem.{0, 0} U Z ∧ Boundary.Positive Z ∧ ¬Boundary.Necessary 4 10 Z
+'Boundary.counterexample_in_every_open' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.fixed_failure : ¬Boundary.GenericPositive (Boundary.Necessary 4 10)
+'Boundary.fixed_failure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.generic_failure : ¬Boundary.GenericRecursion
+'Boundary.generic_failure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.transfer : ∀ {P : (k n : ℕ) → Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ → Prop},
+  (∀ (k n : ℕ),
+      LE.le.{0} 1 k →
+        LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+          ∀ (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ),
+            Boundary.Positive Z → P k n Z → Boundary.Necessary k n Z) →
+    ¬Boundary.EverySize P
+'Boundary.transfer' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

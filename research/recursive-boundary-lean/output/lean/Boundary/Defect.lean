@@ -20,12 +20,13 @@ open Filter Topology Set
 
 namespace Boundary
 
-open Affine FourStep Pivot
+open Boundary.Affine FourStep Pivot
 
-attribute [local irreducible] Positive Matrix.det
+attribute [local irreducible] Positive Matrix.det Matrix.inv normalized
+set_option maxRecDepth 4096
 
 theorem Affine.realLocus_closed {ι : Type} (P : Variety ι) : IsClosed (realLocus P) := by
-  apply isClosed_iff_closure_subset.mpr
+  apply isClosed_of_closure_subset
   intro x hx
   refine mem_realLocus.mpr fun p hp => ?_
   let f := fun y => MvPolynomial.eval (cx y) p
@@ -37,17 +38,39 @@ namespace Pivot
 
 variable {Z : Data}
 
-def physicalWindow (hZ : Positive Z) : Window Idx :=
-  window (normalized_positive (n := 8) hZ) (headBlock_normalized (n := 8) hZ)
+/-- Assemble the chart identities before applying normalization. The domain
+and the physical matrix are kept together for each later specialization. -/
+structure DataChart (M : Data) where
+  win : Window Idx
+  model : Orthant win walls (region M)
+  last : win.patch walls = Reach.fourthChart M
+  inside : Chain win (region M) → Reach.thirdChart M ⊆ S₃ win (region M)
+  outside : ∀ v : Chart, (rowFamily M).Good v →
+    (∀ i : Fin 4, i < 3 → v i (opening i) = 0) →
+    flatten ((rowFamily M).forward v) ∈ realLocus (win.face third)
+
+def dataChart {M : Data} (h : Positive M) (hi : InBasis M) : DataChart M where
+  win := window h hi
+  model := actual_orthant h hi
+  last := Set.ext fun y => fourth_patch h hi (y := y)
+  inside := by
+    rintro chain _ ⟨a,b,x,t,hc,ht,_,rfl⟩
+    exact third_region h hi chain hc ht
+  outside := third_locus h hi
+
+def normalizedChart (hZ : Positive Z) : DataChart (normalized Z) :=
+  dataChart (M := normalized Z) (normalized_positive (n := 8) hZ)
+    (headBlock_normalized (n := 8) hZ)
+
+abbrev physicalWindow (hZ : Positive Z) : Window Idx := (normalizedChart hZ).win
 
 theorem physical_orthant (hZ : Positive Z) :
     Orthant (physicalWindow hZ) walls (region (normalized Z)) :=
-  actual_orthant (normalized_positive (n := 8) hZ) (headBlock_normalized (n := 8) hZ)
+  (normalizedChart hZ).model
 
 theorem fourth_patch_eq (hZ : Positive Z) :
     (physicalWindow hZ).patch walls = Reach.fourthChart (normalized Z) :=
-  Set.ext fun _ => fourth_patch (normalized_positive (n := 8) hZ)
-    (headBlock_normalized (n := 8) hZ)
+  (normalizedChart hZ).last
 
 theorem closed_graph_mem (hZ : Positive Z) {g : Reach.Graph} (hc : ClosedData Z g) :
     centralGraph g ∈ realLocus ((physicalWindow hZ).face walls) := by
@@ -66,10 +89,8 @@ theorem rank_equations_near (hZ : Positive Z) (ho : OpenData Z Reach.graph₀) :
   exact fourLeafRows_normalized_sparse hZ hp
 
 theorem third_inclusion (hZ : Positive Z) (chain : Chain (physicalWindow hZ) (region (normalized Z))) :
-    Reach.thirdChart (normalized Z) ⊆ S₃ (physicalWindow hZ) (region (normalized Z)) := by
-  rintro _ ⟨a, b, x, t, hc, ht, _, rfl⟩
-  exact third_region (normalized_positive (n := 8) hZ)
-    (headBlock_normalized (n := 8) hZ) chain hc ht
+    Reach.thirdChart (normalized Z) ⊆ S₃ (physicalWindow hZ) (region (normalized Z)) :=
+  (normalizedChart hZ).inside chain
 
 theorem true_boundary_near (hZ : Positive Z)
     (chain : Chain (physicalWindow hZ) (region (normalized Z)))
@@ -83,7 +104,7 @@ theorem true_boundary_near (hZ : Positive Z)
   have hcl : y ∈ closure (Reach.thirdChart (normalized Z)) := by
     simpa only [centralGraph_bottom hcent] using hy.mem_thirdChart_closure hZ
   exact boundary_of_third hI hM hcent hcl chain.thirdClosed (third_inclusion hZ chain)
-    (fun _ h => chain.thirdPatch.subset h) (fun _ h => h) (third_locus hM hI)
+    (fun _ h => chain.thirdPatch.subset h) (fun _ h => h) (normalizedChart hZ).outside
 
 /-- An independent geometric conclusion on a verified chain. It gives the
 wrong-dimensional open patch itself in addition to failure of the recursion. -/
