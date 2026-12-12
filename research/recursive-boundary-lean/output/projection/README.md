@@ -4,6 +4,10 @@ This package extends the independent [A.1 and P1 obstruction](../lean/README.md)
 
 The base argument uses the finite sign descriptions that any putative positive geometry must have. Here [Formula](Projection/Formula.lean) gives a polynomial formula in the sixteen chart entries and forty source entries. [Image](Projection/Image.lean) projects away the latter and [Closure](Projection/Closure.lean) propagates semialgebraicity under the real operations. [Lift](Projection/Lift.lean) lifts a selected component to a projective component from the inclusion in the parent real locus and the drop in dimension. The [path](Projection/Path.lean) records both the interior and exterior approaches to the third boundary in the ordinary real topology.
 
+## Every positive matrix at the counterexample size
+
+[Universal.Failure](Projection/Universal/Failure.lean) proves the [joint result](audit/Universal.txt#L486-L513) for **every** real $10\times 8$ matrix with positive ordered maximal minors. The fourth assigned interior contains open patches of dimensions eight and twelve. At every point of the smaller patch the complex local ring fails integral closedness. [The proof and explicit formulas](../../work/Universal.md) use two different perturbations of one frame for each matrix. This extends the earlier neighborhood result.
+
 ## Oriented statement for review
 
 [Answer](Projection/Answer.lean) refutes a local coordinate formulation with induced orientations, canonical rational top forms and residues for every dimension of the recursion. The [statement and review notes](CANONICAL.md), [definition audit](audit/Form.txt) and [checked conclusions](audit/Answer.txt#L315-L375) separate this formulation from the independent necessary-condition proof. Both readings of the normality convention have been checked. The shared Comparator still has no formal statement for this problem.
@@ -109,6 +113,8 @@ lake build Projection.Orient.Existence
 lake env lean audit/Orientation.lean
 lake build Projection.Form.Bijection
 lake env lean audit/Field.lean
+lake build Projection.Universal.Failure
+lake env lean audit/Universal.lean
 ```
 
 The topology and local-ring extensions have separate entry points. On the shared workstation follow [the unit resource instructions](../../ENTRY.md). No whole package build or replay is required to read the saved reports.

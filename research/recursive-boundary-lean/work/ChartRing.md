@@ -1,5 +1,7 @@
 # 原始射影坐标中的正规性障碍
 
+本页记录样本邻域阶段。[全正矩阵证明](Universal.md)现已对每个正的 $10\times8$ 矩阵建立同一对障碍。
+
 ## 声明
 
 [Normal.in_every_open](../output/projection/audit/Normal.txt#L434-L448)对每个非空实 Zariski 开集给出一个有序最大子式全正的 $10\times8$ 矩阵。对这个矩阵，[同一条四步链](Witness.md)同时违反以下条件。

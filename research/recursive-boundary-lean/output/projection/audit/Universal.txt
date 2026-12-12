@@ -1,0 +1,513 @@
+structure Boundary.Universal.Ordered (u v : Boundary.Reach.Leaf) : Prop
+number of parameters: 2
+fields:
+  Boundary.Universal.Ordered.low : ∀ (i : Fin 3),
+      LT.lt.{0} (u (Boundary.Universal.lo i)) 0 ∧ LT.lt.{0} (v (Boundary.Universal.lo i)) 0
+  Boundary.Universal.Ordered.high : ∀ (i : Fin 3),
+      LT.lt.{0} 0 (u (Boundary.Universal.hi i)) ∧ LT.lt.{0} 0 (v (Boundary.Universal.hi i))
+  Boundary.Universal.Ordered.near : ∀ (i : Fin 5),
+      LT.lt.{0} 0
+        (HSub.hSub.{0, 0, 0} (HMul.hMul.{0, 0, 0} (u i.castSucc) (v i.succ))
+          (HMul.hMul.{0, 0, 0} (v i.castSucc) (u i.succ)))
+constructor:
+  Boundary.Universal.Ordered.mk {u v : Boundary.Reach.Leaf}
+    (low : ∀ (i : Fin 3), LT.lt.{0} (u (Boundary.Universal.lo i)) 0 ∧ LT.lt.{0} (v (Boundary.Universal.lo i)) 0)
+    (high : ∀ (i : Fin 3), LT.lt.{0} 0 (u (Boundary.Universal.hi i)) ∧ LT.lt.{0} 0 (v (Boundary.Universal.hi i)))
+    (near :
+      ∀ (i : Fin 5),
+        LT.lt.{0} 0
+          (HSub.hSub.{0, 0, 0} (HMul.hMul.{0, 0, 0} (u i.castSucc) (v i.succ))
+            (HMul.hMul.{0, 0, 0} (v i.castSucc) (u i.succ)))) :
+    Boundary.Universal.Ordered u v
+def Boundary.Universal.span : Boundary.Reach.Leaf → Boundary.Reach.Leaf → Fin 3 → ℝ :=
+fun u v i =>
+  HSub.hSub.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} u v (Boundary.Universal.hi i))
+    (HAdd.hAdd.{0, 0, 0} u v (Boundary.Universal.lo i))
+def Boundary.Universal.slope : Boundary.Reach.Leaf → Boundary.Reach.Leaf → Fin 3 → ℝ :=
+fun u v i =>
+  HDiv.hDiv.{0, 0, 0} (HSub.hSub.{0, 0, 0} (v (Boundary.Universal.hi i)) (v (Boundary.Universal.lo i)))
+    (Boundary.Universal.span u v i)
+def Boundary.Universal.offset : Boundary.Reach.Leaf → Boundary.Reach.Leaf → Fin 3 → ℝ :=
+fun u v i =>
+  HSub.hSub.{0, 0, 0}
+    (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} u v (Boundary.Universal.lo i)) (Boundary.Universal.slope u v i))
+    (v (Boundary.Universal.lo i))
+def Boundary.Universal.area : Boundary.Reach.Leaf → Boundary.Reach.Leaf → Fin 3 → ℝ :=
+fun u v i =>
+  HSub.hSub.{0, 0, 0}
+    (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} u v (Boundary.Universal.lo i)) (v (Boundary.Universal.hi i)))
+    (HMul.hMul.{0, 0, 0} (v (Boundary.Universal.lo i)) (HAdd.hAdd.{0, 0, 0} u v (Boundary.Universal.hi i)))
+def Boundary.Universal.base : Boundary.Reach.Leaf → Boundary.Reach.Leaf → Fin 3 → Boundary.Transversal.Block :=
+fun u v i => Boundary.Universal.leaves (HAdd.hAdd.{0, 0, 0} u v) v i
+def Boundary.Universal.factor : ℝ → ℝ → Boundary.Transversal.Block :=
+fun b c =>
+  Matrix.of.{0, 0, 0}
+    (Matrix.vecCons.{0}
+      (Matrix.vecCons.{0} (HAdd.hAdd.{0, 0, 0} c (HMul.hMul.{0, 0, 0} b (HSub.hSub.{0, 0, 0} 1 b)))
+        (Matrix.vecCons.{0} (Neg.neg.{0} b) Matrix.vecEmpty.{0}))
+      (Matrix.vecCons.{0} (Matrix.vecCons.{0} (HSub.hSub.{0, 0, 0} b 1) (Matrix.vecCons.{0} 1 Matrix.vecEmpty.{0}))
+        Matrix.vecEmpty.{0}))
+def Boundary.Universal.height : ℝ → Fin 3 → ℝ :=
+fun t => Matrix.vecCons.{0} 1 (Matrix.vecCons.{0} 1 (Matrix.vecCons.{0} (HAdd.hAdd.{0, 0, 0} 1 t) Matrix.vecEmpty.{0}))
+def Boundary.Universal.family : Boundary.Reach.Leaf → Boundary.Reach.Leaf → ℝ → Boundary.Reach.Columns :=
+fun u v t =>
+  Matrix.vecCons.{0} (Boundary.Universal.arm u v t 0 0)
+    (Matrix.vecCons.{0} (Boundary.Universal.arm u v t 0 1)
+      (Matrix.vecCons.{0} (Boundary.Universal.arm u v t 1 2)
+        (Matrix.vecCons.{0} (Boundary.Universal.arm u v t 1 3)
+          (Matrix.vecCons.{0} (Boundary.Universal.arm u v t 2 4)
+            (Matrix.vecCons.{0} (Boundary.Universal.arm u v t 2 5) Matrix.vecEmpty.{0})))))
+def Boundary.Universal.test : Boundary.Reach.Leaf → Boundary.Reach.Leaf → ℝ → Boundary.Reach.ClosedInput :=
+fun u v t => Prod.mk.{0, 0} (Prod.mk.{0, 0} u v) (Boundary.Universal.family u v t)
+def Boundary.Universal.limit : Boundary.Reach.Leaf → Boundary.Reach.Leaf → ℝ :=
+fun u v =>
+  HDiv.hDiv.{0, 0, 0}
+    (HMul.hMul.{0, 0, 0}
+      (HMul.hMul.{0, 0, 0} 4 (HSub.hSub.{0, 0, 0} (Boundary.Universal.slope u v 0) (Boundary.Universal.slope u v 2)))
+      (HSub.hSub.{0, 0, 0} (Boundary.Universal.slope u v 1) (Boundary.Universal.slope u v 2)))
+    (HPow.hPow.{0, 0, 0} (HSub.hSub.{0, 0, 0} (Boundary.Universal.slope u v 0) (Boundary.Universal.slope u v 1)) 2)
+structure Boundary.Projective.Flag (Z : Boundary.Mat 10 8 ℝ) : Type
+number of parameters: 1
+fields:
+  Boundary.Projective.Flag.X₁ : Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels 4))
+  Boundary.Projective.Flag.S₁ : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels 4))
+  Boundary.Projective.Flag.X₂ : Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels 4))
+  Boundary.Projective.Flag.S₂ : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels 4))
+  Boundary.Projective.Flag.X₃ : Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels 4))
+  Boundary.Projective.Flag.S₃ : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels 4))
+  Boundary.Projective.Flag.X₄ : Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels 4))
+  Boundary.Projective.Flag.S₄ : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels 4))
+  Boundary.Projective.Flag.initial : Boundary.Projective.Face 16 (Boundary.Projective.grass 4)
+      (Boundary.Projective.tree Z)
+  Boundary.Projective.Flag.start : Boundary.Projective.Region 16 (Boundary.Projective.grass 4)
+      (Boundary.Projective.tree Z)
+  Boundary.Projective.Flag.first : Boundary.Projective.Step 15 (Boundary.Projective.grass 4)
+      (Boundary.Projective.tree Z) self.X₁ self.S₁
+  Boundary.Projective.Flag.second : Boundary.Projective.Step 14 self.X₁ self.S₁ self.X₂ self.S₂
+  Boundary.Projective.Flag.third : Boundary.Projective.Step 13 self.X₂ self.S₂ self.X₃ self.S₃
+  Boundary.Projective.Flag.fourth : Boundary.Projective.Step 12 self.X₃ self.S₃ self.X₄ self.S₄
+constructor:
+  Boundary.Projective.Flag.mk {Z : Boundary.Mat 10 8 ℝ}
+    (X₁ : Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels 4)))
+    (S₁ : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels 4)))
+    (X₂ : Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels 4)))
+    (S₂ : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels 4)))
+    (X₃ : Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels 4)))
+    (S₃ : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels 4)))
+    (X₄ : Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels 4)))
+    (S₄ : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels 4)))
+    (initial : Boundary.Projective.Face 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z))
+    (start : Boundary.Projective.Region 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z))
+    (first : Boundary.Projective.Step 15 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) X₁ S₁)
+    (second : Boundary.Projective.Step 14 X₁ S₁ X₂ S₂) (third : Boundary.Projective.Step 13 X₂ S₂ X₃ S₃)
+    (fourth : Boundary.Projective.Step 12 X₃ S₃ X₄ S₄) : Boundary.Projective.Flag Z
+structure Boundary.Projective.Step {ι : Type} (n : ℕ) (X : Set.{0} (Boundary.Projective.CLine ι))
+  (S : Set.{0} (Boundary.Projective.RLine ι)) (Y : Set.{0} (Boundary.Projective.CLine ι))
+  (T : Set.{0} (Boundary.Projective.RLine ι)) : Prop
+number of parameters: 6
+fields:
+  Boundary.Projective.Step.component : Boundary.Projective.divisor X S Y n
+  Boundary.Projective.Step.assigned : Eq.{1} T (Boundary.Projective.piece X S Y)
+  Boundary.Projective.Step.proper : Y ⊂ X
+  Boundary.Projective.Step.strict : T ⊂ S
+  Boundary.Projective.Step.reached : T ⊆ Boundary.Projective.boundary X S
+  Boundary.Projective.Step.approach : T ⊆
+      closure.{0} (Boundary.Projective.inside X S) ∩ closure.{0} (SDiff.sdiff.{0} (Boundary.Projective.real X) S)
+  Boundary.Projective.Step.child : Boundary.Projective.Face n Y T
+constructor:
+  Boundary.Projective.Step.mk {ι : Type} {n : ℕ} {X : Set.{0} (Boundary.Projective.CLine ι)}
+    {S : Set.{0} (Boundary.Projective.RLine ι)} {Y : Set.{0} (Boundary.Projective.CLine ι)}
+    {T : Set.{0} (Boundary.Projective.RLine ι)} (component : Boundary.Projective.divisor X S Y n)
+    (assigned : Eq.{1} T (Boundary.Projective.piece X S Y)) (proper : Y ⊂ X) (strict : T ⊂ S)
+    (reached : T ⊆ Boundary.Projective.boundary X S)
+    (approach :
+      T ⊆ closure.{0} (Boundary.Projective.inside X S) ∩ closure.{0} (SDiff.sdiff.{0} (Boundary.Projective.real X) S))
+    (child : Boundary.Projective.Face n Y T) : Boundary.Projective.Step n X S Y T
+def Boundary.Normal.BadPoint : {ι : Type} →
+  Set.{0} (Boundary.Projective.CLine ι) → Boundary.Projective.RLine ι → Prop :=
+fun {ι} V x =>
+  ∃ i,
+    Membership.mem.{0, 0} (V ∩ Projectivization.affineOpen.{0, 0} i) (Boundary.Projective.inclusion x) ∧
+      IsDomain.{0} (Boundary.Canonical.ChartRing V i) ∧
+        ¬IsIntegrallyClosed.{0} (Boundary.Canonical.ChartRing V i) ∧
+          ∃ P,
+            Eq.{1} (PrimeSpectrum.asIdeal.{0} P)
+                (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ (Boundary.Canonical.affinePart V i)) ∧
+              ∃ (hp : Membership.mem.{0, 0} (Boundary.Affine.realLocus P) (Boundary.Canonical.affine i x)),
+                ¬IsIntegrallyClosed.{0} (Boundary.Normal.LocalRingAt hp)
+def Boundary.Normal.BadPatch : {ι : Type} →
+  Set.{0} (Boundary.Projective.CLine ι) → Set.{0} (Boundary.Projective.RLine ι) → Prop :=
+fun {ι} V S =>
+  Boundary.Normal.Throughout (Boundary.Projective.real V) 8 fun x =>
+    Membership.mem.{0, 0} (Boundary.Projective.inside V S) x ∧ Boundary.Normal.BadPoint V x
+def Boundary.Normal.Failure : Boundary.Mat 10 8 ℝ → Prop :=
+fun Z => ∃ f, Boundary.Normal.BadPatch f.X₄ f.S₄
+@Boundary.minor_of_row_relation : ∀ {R : Type} [inst : CommRing.{0} R] {n : ℕ}
+  (M : Boundary.Mat (HAdd.hAdd.{0, 0, 0} n 1) n R) (c : Fin (HAdd.hAdd.{0, 0, 0} n 1) → R),
+  Eq.{1} (∑ k, HSMul.hSMul.{0, 0, 0} (c k) (M k)) 0 →
+    ∀ (i j : Fin (HAdd.hAdd.{0, 0, 0} n 1)),
+      Eq.{1}
+        (HMul.hMul.{0, 0, 0} (c j)
+          (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} (-1) ↑i)
+            (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} M i.succAbove id.{1}))))
+        (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} (-1) ↑j) (c i))
+          (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} M j.succAbove id.{1})))
+'Boundary.minor_of_row_relation' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.sum_relation : ∀ {M : Boundary.Data},
+  Eq.{1} (Boundary.headBlock M) 1 →
+    ∀ (a b : ℝ), Eq.{1} (∑ j, HSMul.hSMul.{0, 0, 0} (Boundary.Universal.relation M a b j) (M j)) 0
+'Boundary.Universal.sum_relation' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.omit_relation : ∀ {M : Boundary.Data},
+  Eq.{1} (Boundary.headBlock M) 1 →
+    ∀ (a b : ℝ) (r : Fin 10),
+      Eq.{1} (Boundary.Universal.relation M a b r) 0 →
+        Eq.{1}
+          (∑ j,
+            HSMul.hSMul.{0, 0, 0} (Function.comp.{1, 1, 1} (Boundary.Universal.relation M a b) r.succAbove j)
+              (Matrix.submatrix.{0, 0, 0, 0, 0} M r.succAbove id.{1} j))
+          0
+'Boundary.Universal.omit_relation' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.signed : ∀ {M : Boundary.Data},
+  Boundary.Positive M →
+    Eq.{1} (Boundary.headBlock M) 1 →
+      ∀ (i : Fin 8) (a b : ℝ) (r : Fin 10),
+        Eq.{1} (Boundary.Universal.relation M a b r) 0 →
+          Eq.{1} (Boundary.Universal.relation M a b (r.succAbove (Fin.last 8))) (-1) →
+            Eq.{1} (r.succAbove i.castSucc) i.castSucc.castSucc →
+              LT.lt.{0} 0
+                (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} (-1) ↑i)
+                  (Neg.neg.{0} (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} a (M 8 i)) (HMul.hMul.{0, 0, 0} b (M 9 i)))))
+'Boundary.Universal.signed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.signs : ∀ {M : Boundary.Data},
+  Boundary.Positive M →
+    Eq.{1} (Boundary.headBlock M) 1 →
+      ∀ (i : Fin 8),
+        LT.lt.{0} 0 (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} (-1) ↑i) (Neg.neg.{0} (M 8 i))) ∧
+          LT.lt.{0} 0 (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} (-1) ↑i) (Neg.neg.{0} (M 9 i)))
+'Boundary.Universal.signs' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.adjacent : ∀ {M : Boundary.Data},
+  Boundary.Positive M →
+    Eq.{1} (Boundary.headBlock M) 1 →
+      ∀ (i : Fin 7),
+        LT.lt.{0} 0
+          (HSub.hSub.{0, 0, 0} (HMul.hMul.{0, 0, 0} (M 8 i.castSucc) (M 9 i.succ))
+            (HMul.hMul.{0, 0, 0} (M 9 i.castSucc) (M 8 i.succ)))
+'Boundary.Universal.adjacent' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.ordered : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z → Boundary.Universal.Ordered (Boundary.leafNine Z) (Boundary.leafTen Z)
+'Boundary.Universal.ordered' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.area_pos : ∀ {u v : Boundary.Reach.Leaf},
+  Boundary.Universal.Ordered u v → ∀ (i : Fin 3), LT.lt.{0} 0 (Boundary.Universal.area u v i)
+'Boundary.Universal.area_pos' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.slope_bounds : ∀ {u v : Boundary.Reach.Leaf},
+  Boundary.Universal.Ordered u v →
+    ∀ (i : Fin 3),
+      LT.lt.{0} (HDiv.hDiv.{0, 0, 0} (v (Boundary.Universal.hi i)) (HAdd.hAdd.{0, 0, 0} u v (Boundary.Universal.hi i)))
+          (Boundary.Universal.slope u v i) ∧
+        LT.lt.{0} (Boundary.Universal.slope u v i)
+          (HDiv.hDiv.{0, 0, 0} (v (Boundary.Universal.lo i)) (HAdd.hAdd.{0, 0, 0} u v (Boundary.Universal.lo i)))
+'Boundary.Universal.slope_bounds' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.offset_pos : ∀ {u v : Boundary.Reach.Leaf},
+  Boundary.Universal.Ordered u v → ∀ (i : Fin 3), LT.lt.{0} 0 (Boundary.Universal.offset u v i)
+'Boundary.Universal.offset_pos' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.slope01 : ∀ {u v : Boundary.Reach.Leaf},
+  Boundary.Universal.Ordered u v → LT.lt.{0} (Boundary.Universal.slope u v 1) (Boundary.Universal.slope u v 0)
+'Boundary.Universal.slope01' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.slope12 : ∀ {u v : Boundary.Reach.Leaf},
+  Boundary.Universal.Ordered u v → LT.lt.{0} (Boundary.Universal.slope u v 2) (Boundary.Universal.slope u v 1)
+'Boundary.Universal.slope12' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Universal.factor_det : ∀ (b c : ℝ), Eq.{1} (Matrix.det.{0, 0} (Boundary.Universal.factor b c)) c
+'Boundary.Universal.factor_det' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Universal.difference_det : ∀ (x y c d : ℝ),
+  Eq.{1} (Matrix.det.{0, 0} (HSub.hSub.{0, 0, 0} (Boundary.Universal.factor x c) (Boundary.Universal.factor y d)))
+    (HPow.hPow.{0, 0, 0} (HSub.hSub.{0, 0, 0} x y) 2)
+'Boundary.Universal.difference_det' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Universal.part_family : ∀ (u v : Boundary.Reach.Leaf) (t : ℝ) (i : Fin 3),
+  Eq.{1} (Boundary.Universal.part (Boundary.Universal.family u v t) i)
+    (HMul.hMul.{0, 0, 0} (Boundary.Universal.base u v i)
+      (Boundary.Universal.factor (Boundary.Universal.slope u v i) (Boundary.Universal.height t i)))
+'Boundary.Universal.part_family' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Universal.family_minor : ∀ (u v : Boundary.Reach.Leaf) (t : ℝ) (i : Fin 3),
+  Eq.{1}
+    (Boundary.Reach.minor (Boundary.Universal.family u v t (Boundary.Universal.lo i))
+      (Boundary.Universal.family u v t (Boundary.Universal.hi i)))
+    (HMul.hMul.{0, 0, 0} (Boundary.Universal.area u v i) (Boundary.Universal.height t i))
+'Boundary.Universal.family_minor' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Universal.family_row : ∀ (u v : Boundary.Reach.Leaf) (t : ℝ) (i : Fin 3) (s : ℝ),
+  Eq.{1}
+    (Boundary.Reach.row (Boundary.Universal.lo i) (Boundary.Universal.hi i)
+      (Prod.mk.{0, 0} (HAdd.hAdd.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} u v) (HSMul.hSMul.{0, 0, 0} s v))
+        (Boundary.Universal.family u v t)))
+    (HSMul.hSMul.{0, 0, 0} (Boundary.Universal.area u v i)
+      (Boundary.Universal.ray (Boundary.Universal.slope u v i) (Boundary.Universal.height t i) s))
+'Boundary.Universal.family_row' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.pivot_pos : ∀ {u v : Boundary.Reach.Leaf},
+  Boundary.Universal.Ordered u v →
+    ∀ (t : ℝ),
+      LT.lt.{0} 0 (Boundary.Reach.pivot (Prod.mk.{0, 0} (HAdd.hAdd.{0, 0, 0} u v) (Boundary.Universal.family u v t)))
+'Boundary.Universal.pivot_pos' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.last_eq : ∀ {u v : Boundary.Reach.Leaf},
+  Boundary.Universal.Ordered u v →
+    ∀ (t : ℝ),
+      Eq.{1} (Boundary.Reach.last (Prod.mk.{0, 0} (HAdd.hAdd.{0, 0, 0} u v) (Boundary.Universal.family u v t)))
+        (Matrix.vecCons.{0} 1 (Matrix.vecCons.{0} 0 Matrix.vecEmpty.{0}))
+'Boundary.Universal.last_eq' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.weights_start : ∀ {u v : Boundary.Reach.Leaf},
+  Boundary.Universal.Ordered u v →
+    Eq.{1} (Boundary.Reach.weights (Boundary.Universal.start u v))
+      (Matrix.vecCons.{0} (Boundary.Universal.direction u v 0)
+        (Matrix.vecCons.{0} (Boundary.Universal.direction u v 1)
+          (Matrix.vecCons.{0} (Boundary.Universal.direction u v 2)
+            (Matrix.vecCons.{0} (Matrix.vecCons.{0} 1 (Matrix.vecCons.{0} 0 Matrix.vecEmpty.{0}))
+              Matrix.vecEmpty.{0}))))
+'Boundary.Universal.weights_start' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.ready : ∀ {u v : Boundary.Reach.Leaf},
+  Boundary.Universal.Ordered u v → Boundary.Reach.Closed.Ready (Boundary.Universal.start u v)
+'Boundary.Universal.ready' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.opening_eq : ∀ {u v : Boundary.Reach.Leaf},
+  Boundary.Universal.Ordered u v →
+    ∀ (t : ℝ),
+      Eq.{1} (Boundary.Reach.opening (Boundary.Universal.input u v t))
+        (HMul.hMul.{0, 0, 0} (Boundary.Universal.span u v 2) t)
+'Boundary.Universal.opening_eq' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.small_good : ∀ {u v : Boundary.Reach.Leaf},
+  Boundary.Universal.Ordered u v →
+    ∀ᶠ (t : ℝ) in nhds.{0} 0, LT.lt.{0} 0 t → Boundary.Reach.Good (Boundary.Universal.input u v t)
+'Boundary.Universal.small_good' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.open_image : ∀ {u v : Boundary.Reach.Leaf} {D : Boundary.Reach.Columns},
+  Boundary.Reach.Good (Prod.mk.{0, 0} (HAdd.hAdd.{0, 0, 0} u v) D) →
+    ∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} (Boundary.Reach.graphOf D),
+      Boundary.Reach.Reachable (HAdd.hAdd.{0, 0, 0} u v) (Boundary.Reach.frameOf D g)
+'Boundary.Universal.open_image' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Universal.compatibility : ∀ (u v : Boundary.Reach.Leaf) (t s : ℝ),
+  Eq.{1}
+    (HAdd.hAdd.{0, 0, 0}
+      (HAdd.hAdd.{0, 0, 0}
+        (HMul.hMul.{0, 0, 0} (Boundary.Reach.Closed.quad (Boundary.Universal.test u v t))
+          (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} 1 s) (HAdd.hAdd.{0, 0, 0} 1 s)))
+        (HMul.hMul.{0, 0, 0} (Boundary.Reach.Closed.lin (Boundary.Universal.test u v t)) (HAdd.hAdd.{0, 0, 0} 1 s)))
+      (Boundary.Reach.Closed.constTerm (Boundary.Universal.test u v t)))
+    (HMul.hMul.{0, 0, 0} (Neg.neg.{0} (Boundary.Universal.gain u v))
+      (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} (Boundary.Universal.gapProduct u v) (HPow.hPow.{0, 0, 0} s 2))
+        (HMul.hMul.{0, 0, 0}
+          (HMul.hMul.{0, 0, 0} t (HAdd.hAdd.{0, 0, 0} 1 (HMul.hMul.{0, 0, 0} s (Boundary.Universal.slope u v 0))))
+          (HAdd.hAdd.{0, 0, 0} 1 (HMul.hMul.{0, 0, 0} s (Boundary.Universal.slope u v 1))))))
+'Boundary.Universal.compatibility' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Universal.disc_zero : ∀ (u v : Boundary.Reach.Leaf),
+  Eq.{1} (Boundary.Reach.Closed.disc (Boundary.Universal.test u v 0)) 0
+'Boundary.Universal.disc_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.quad_neg : ∀ {u v : Boundary.Reach.Leaf},
+  Boundary.Universal.Ordered u v → LT.lt.{0} (Boundary.Reach.Closed.quad (Boundary.Universal.test u v 0)) 0
+'Boundary.Universal.quad_neg' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.root_zero : ∀ {u v : Boundary.Reach.Leaf},
+  Boundary.Universal.Ordered u v → Eq.{1} (Boundary.Reach.Closed.root (Boundary.Universal.test u v 0)) 1
+'Boundary.Universal.root_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.disc_pos : ∀ {u v : Boundary.Reach.Leaf},
+  Boundary.Universal.Ordered u v →
+    ∀ {t : ℝ},
+      LT.lt.{0} t 0 →
+        LT.lt.{0} (Boundary.Reach.Closed.quad (Boundary.Universal.test u v t)) 0 →
+          LT.lt.{0} 0 (Boundary.Reach.Closed.disc (Boundary.Universal.test u v t))
+'Boundary.Universal.disc_pos' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.closed_image : ∀ {u v : Boundary.Reach.Leaf},
+  Boundary.Universal.Ordered u v →
+    ∃ D,
+      LT.lt.{0} 0 (Boundary.Reach.minor (D 4) (D 5)) ∧
+        ∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} (Boundary.Reach.graphOf D),
+          Boundary.Reach.ClosedReachable u v (Boundary.Reach.frameOf D g)
+'Boundary.Universal.closed_image' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.part_normalize : ∀ {D : Boundary.Reach.Columns},
+  Ne.{1} (Boundary.Reach.minor (D 4) (D 5)) 0 →
+    ∀ (i : Fin 3),
+      Eq.{1}
+        (HMul.hMul.{0, 0, 0} (Boundary.Universal.part (Boundary.Transversal.normalize D) i)
+          (Boundary.Universal.part D 2))
+        (Boundary.Universal.part D i)
+'Boundary.Universal.part_normalize' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.third_product : ∀ {E : Boundary.Reach.Columns},
+  Ne.{1} (Matrix.det.{0, 0} (Boundary.Universal.part E 0)) 0 →
+    Eq.{1} (HMul.hMul.{0, 0, 0} (Boundary.Transversal.third E) (Boundary.Universal.part E 0))
+      (Boundary.Universal.part E 1)
+'Boundary.Universal.third_product' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.fourth_product : ∀ {E : Boundary.Reach.Columns} {u v : Boundary.Reach.Leaf},
+  Ne.{1} (Matrix.det.{0, 0} (Boundary.Universal.imagePair u v E 0)) 0 →
+    Eq.{1} (HMul.hMul.{0, 0, 0} (Boundary.Transversal.fourth E u v) (Boundary.Universal.imagePair u v E 0))
+      (Boundary.Universal.imagePair u v E 1)
+'Boundary.Universal.fourth_product' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.part_product : ∀ {u v : Boundary.Reach.Leaf} {t : ℝ},
+  Ne.{1} (Boundary.Reach.minor (Boundary.Universal.family u v t 4) (Boundary.Universal.family u v t 5)) 0 →
+    ∀ (i : Fin 3),
+      Eq.{1}
+        (HMul.hMul.{0, 0, 0} (Boundary.Universal.part (Boundary.Universal.E u v t) i)
+          (HMul.hMul.{0, 0, 0} (Boundary.Universal.base u v 2) (Boundary.Universal.F u v t 2)))
+        (HMul.hMul.{0, 0, 0} (Boundary.Universal.base u v i) (Boundary.Universal.F u v t i))
+'Boundary.Universal.part_product' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.pair_product : ∀ {u v : Boundary.Reach.Leaf} {t : ℝ},
+  Ne.{1} (Boundary.Reach.minor (Boundary.Universal.family u v t 4) (Boundary.Universal.family u v t 5)) 0 →
+    ∀ (i : Fin 3),
+      Eq.{1}
+        (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} (Boundary.Universal.G u v t i) Boundary.Universal.shear)
+          (Boundary.Universal.F u v t 2))
+        (HMul.hMul.{0, 0, 0} (Boundary.Universal.base u v i)
+          (HSub.hSub.{0, 0, 0} (Boundary.Universal.F u v t 2) (Boundary.Universal.F u v t i)))
+'Boundary.Universal.pair_product' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.Gdet : ∀ {u v : Boundary.Reach.Leaf} {t : ℝ},
+  Ne.{1} (Boundary.Reach.minor (Boundary.Universal.family u v t 4) (Boundary.Universal.family u v t 5)) 0 →
+    ∀ (i : Fin 3),
+      Eq.{1} (HMul.hMul.{0, 0, 0} (Matrix.det.{0, 0} (Boundary.Universal.G u v t i)) (HAdd.hAdd.{0, 0, 0} 1 t))
+        (HMul.hMul.{0, 0, 0} (Boundary.Universal.area u v i)
+          (HPow.hPow.{0, 0, 0} (HSub.hSub.{0, 0, 0} (Boundary.Universal.slope u v 2) (Boundary.Universal.slope u v i))
+            2))
+'Boundary.Universal.Gdet' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.difference_image : ∀ {u v : Boundary.Reach.Leaf} {t : ℝ},
+  Boundary.Universal.Ordered u v →
+    Ne.{1} (Boundary.Reach.minor (Boundary.Universal.family u v t 4) (Boundary.Universal.family u v t 5)) 0 →
+      Eq.{1}
+        (HMul.hMul.{0, 0, 0}
+          (HMul.hMul.{0, 0, 0}
+            (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} (Boundary.Universal.A u v t) (Boundary.Universal.B u v t))
+              (Boundary.Universal.G u v t 0))
+            Boundary.Universal.shear)
+          (Boundary.Universal.F u v t 0))
+        (HMul.hMul.{0, 0, 0} (Boundary.Universal.base u v 1)
+          (HSub.hSub.{0, 0, 0} (Boundary.Universal.F u v t 1) (Boundary.Universal.F u v t 0)))
+'Boundary.Universal.difference_image' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.detA : ∀ {u v : Boundary.Reach.Leaf} {t : ℝ},
+  Boundary.Universal.Ordered u v →
+    Ne.{1} (Boundary.Reach.minor (Boundary.Universal.family u v t 4) (Boundary.Universal.family u v t 5)) 0 →
+      Eq.{1} (HMul.hMul.{0, 0, 0} (Matrix.det.{0, 0} (Boundary.Universal.A u v t)) (Boundary.Universal.scale u v t))
+        (HMul.hMul.{0, 0, 0} (Boundary.Universal.area u v 1)
+          (HPow.hPow.{0, 0, 0} (HSub.hSub.{0, 0, 0} (Boundary.Universal.slope u v 0) (Boundary.Universal.slope u v 2))
+            2))
+'Boundary.Universal.detA' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.detB : ∀ {u v : Boundary.Reach.Leaf} {t : ℝ},
+  Boundary.Universal.Ordered u v →
+    Ne.{1} (Boundary.Reach.minor (Boundary.Universal.family u v t 4) (Boundary.Universal.family u v t 5)) 0 →
+      Eq.{1} (HMul.hMul.{0, 0, 0} (Matrix.det.{0, 0} (Boundary.Universal.B u v t)) (Boundary.Universal.scale u v t))
+        (HMul.hMul.{0, 0, 0} (Boundary.Universal.area u v 1)
+          (HPow.hPow.{0, 0, 0} (HSub.hSub.{0, 0, 0} (Boundary.Universal.slope u v 1) (Boundary.Universal.slope u v 2))
+            2))
+'Boundary.Universal.detB' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.detAB : ∀ {u v : Boundary.Reach.Leaf} {t : ℝ},
+  Boundary.Universal.Ordered u v →
+    Ne.{1} (Boundary.Reach.minor (Boundary.Universal.family u v t 4) (Boundary.Universal.family u v t 5)) 0 →
+      Eq.{1}
+        (HMul.hMul.{0, 0, 0}
+          (Matrix.det.{0, 0} (HSub.hSub.{0, 0, 0} (Boundary.Universal.A u v t) (Boundary.Universal.B u v t)))
+          (Boundary.Universal.scale u v t))
+        (HMul.hMul.{0, 0, 0} (Boundary.Universal.area u v 1)
+          (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} 1 t)
+            (HPow.hPow.{0, 0, 0} (HSub.hSub.{0, 0, 0} (Boundary.Universal.slope u v 0) (Boundary.Universal.slope u v 1))
+              2)))
+'Boundary.Universal.detAB' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Universal.scaled_discriminant : ∀ (P Q : Boundary.Transversal.Block) (c d x y z t : ℝ),
+  Eq.{1} (HMul.hMul.{0, 0, 0} (Matrix.det.{0, 0} P) c)
+      (HMul.hMul.{0, 0, 0} d (HPow.hPow.{0, 0, 0} (HSub.hSub.{0, 0, 0} x z) 2)) →
+    Eq.{1} (HMul.hMul.{0, 0, 0} (Matrix.det.{0, 0} Q) c)
+        (HMul.hMul.{0, 0, 0} d (HPow.hPow.{0, 0, 0} (HSub.hSub.{0, 0, 0} y z) 2)) →
+      Eq.{1} (HMul.hMul.{0, 0, 0} (Matrix.det.{0, 0} (HSub.hSub.{0, 0, 0} P Q)) c)
+          (HMul.hMul.{0, 0, 0} d
+            (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} 1 t) (HPow.hPow.{0, 0, 0} (HSub.hSub.{0, 0, 0} x y) 2))) →
+        Eq.{1} (HMul.hMul.{0, 0, 0} (Boundary.Transversal.disc P Q) (HPow.hPow.{0, 0, 0} c 2))
+          (HMul.hMul.{0, 0, 0}
+            (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} d 2) t)
+              (HPow.hPow.{0, 0, 0} (HSub.hSub.{0, 0, 0} x y) 2))
+            (HSub.hSub.{0, 0, 0} (HMul.hMul.{0, 0, 0} t (HPow.hPow.{0, 0, 0} (HSub.hSub.{0, 0, 0} x y) 2))
+              (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} 4 (HSub.hSub.{0, 0, 0} x z)) (HSub.hSub.{0, 0, 0} y z))))
+'Boundary.Universal.scaled_discriminant' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.limit_pos : ∀ {u v : Boundary.Reach.Leaf},
+  Boundary.Universal.Ordered u v → LT.lt.{0} 0 (Boundary.Universal.limit u v)
+'Boundary.Universal.limit_pos' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.disc_negative : ∀ {u v : Boundary.Reach.Leaf} {t : ℝ},
+  Boundary.Universal.Ordered u v →
+    LT.lt.{0} 0 t →
+      LT.lt.{0} t (Boundary.Universal.limit u v) →
+        LT.lt.{0}
+          (Boundary.Transversal.disc (Boundary.Transversal.third (Boundary.Universal.E u v t))
+            (Boundary.Transversal.fourth (Boundary.Universal.E u v t) u v))
+          0
+'Boundary.Universal.disc_negative' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.valid : ∀ {u v : Boundary.Reach.Leaf} {t : ℝ},
+  Boundary.Universal.Ordered u v →
+    LT.lt.{0} 0 t →
+      LT.lt.{0} t (Boundary.Universal.limit u v) → Boundary.Transversal.Valid (Boundary.Universal.E u v t) u v
+'Boundary.Universal.valid' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.opened : ∀ {u v : Boundary.Reach.Leaf},
+  Boundary.Universal.Ordered u v →
+    ∃ D,
+      LT.lt.{0} 0 (Boundary.Reach.minor (D 4) (D 5)) ∧
+        Boundary.Transversal.Valid (Boundary.Transversal.normalize D) u v ∧
+          ∀ᶠ (g : Boundary.Reach.Graph) in nhds.{0} (Boundary.Reach.graphOf D),
+            Boundary.Reach.Reachable (HAdd.hAdd.{0, 0, 0} u v) (Boundary.Reach.frameOf D g)
+'Boundary.Universal.opened' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.central_family : ∀ {Z : Boundary.Data} (hz : Boundary.Positive Z) (y : Boundary.Coord),
+  Boundary.central y →
+    Membership.mem.{0, 0} (Boundary.Affine.realLocus ((Boundary.Pivot.physicalWindow hz).face Boundary.FourStep.walls))
+      y
+'Boundary.Universal.central_family' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.boundary_patch : ∀ {Z : Boundary.Data} (hz : Boundary.Positive Z),
+  ∃ p,
+    Boundary.central p ∧
+      Boundary.Transversal.Valid (Boundary.bottomExt p) (Boundary.leafNine Z) (Boundary.leafTen Z) ∧
+        ∀ᶠ (y : Boundary.Coord) in nhds.{0} p,
+          Boundary.central y →
+            Membership.mem.{0, 0}
+              (Boundary.Affine.boundary ((Boundary.Pivot.physicalWindow hz).face Boundary.FourStep.third)
+                (Boundary.FourStep.S₃ (Boundary.Pivot.physicalWindow hz)
+                  (Boundary.Pivot.region (Boundary.normalized Z))))
+              y
+'Boundary.Universal.boundary_patch' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.locus_patch : ∀ {Z : Boundary.Data} (hz : Boundary.Positive Z),
+  ∃ p,
+    Boundary.central p ∧
+      ∀ᶠ (y : Boundary.Affine.Point Boundary.Idx) in nhds.{0} p,
+        (Membership.mem.{0, 0}
+              (Boundary.Affine.realLocus ((Boundary.Pivot.physicalWindow hz).face Boundary.FourStep.walls)) y ↔
+            Boundary.central y) ∧
+          (Membership.mem.{0, 0}
+                (Boundary.Affine.ri.{0}
+                  (Boundary.Affine.realLocus ((Boundary.Pivot.physicalWindow hz).face Boundary.FourStep.walls))
+                  (Boundary.FourStep.S₄ (Boundary.Pivot.physicalWindow hz)
+                    (Boundary.Pivot.region (Boundary.normalized Z))))
+                y ↔
+              Boundary.central y) ∧
+            Boundary.Transversal.Valid (Boundary.bottomExt y) (Boundary.leafNine Z) (Boundary.leafTen Z)
+'Boundary.Universal.locus_patch' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.two_patches : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z → Boundary.Pivot.TwoPatches (Boundary.normalized Z)
+'Boundary.Universal.two_patches' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.bad_patch : ∀ {Z : Boundary.Data} {Y : Boundary.Pivot.Plucker.Cone}
+  {R : Set.{0} Boundary.Pivot.Plane} (hz : Boundary.Positive Z),
+  Boundary.ABL.ChartTrace (Boundary.headBlock Z) ⋯ 12 Y R
+      ((Boundary.Pivot.physicalWindow hz).face Boundary.FourStep.walls)
+      (Boundary.FourStep.S₄ (Boundary.Pivot.physicalWindow hz) (Boundary.Pivot.region (Boundary.normalized Z))) →
+    Boundary.Normal.BadPatch (Boundary.Projective.model ↑Y) (Set.image.{0, 0} Boundary.Projective.embed R)
+'Boundary.Universal.bad_patch' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Universal.failure : ∀ {Z : Boundary.Data}, Boundary.Positive Z → Boundary.Normal.Failure Z
+'Boundary.Universal.failure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Universal.all_positive : ∀ (Z : Boundary.Mat 10 8 ℝ)
+  (hp :
+    ∀ (s : Fin 8 → Fin 10),
+      StrictMono.{0, 0} s → LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))),
+  ∃ f,
+    Boundary.Normal.BadPatch f.X₄ f.S₄ ∧
+      ¬Boundary.Canonical.Normal f.X₄ ∧
+        Boundary.Projective.Patch (Boundary.Projective.inside f.X₄ f.S₄) 8 ∧
+          Boundary.Projective.Patch (Boundary.Projective.inside f.X₄ f.S₄) 12 ∧
+            (∀ (d : ℕ), ¬Boundary.Projective.atlas d f.X₄ f.S₄) ∧
+              ∀ (x : Boundary.Projective.RLine (Boundary.Projective.Labels 4)),
+                Membership.mem.{0, 0} f.S₄ x →
+                  (∃ W, Eq.{1} (Boundary.Projective.mapPlane ⋯ hp W) x) ∧
+                    Membership.mem.{0, 0} (Boundary.Projective.boundary f.X₃ f.S₃) x ∧
+                      Membership.mem.{0, 0} (closure.{0} (Boundary.Projective.inside f.X₃ f.S₃)) x ∧
+                        Membership.mem.{0, 0} (closure.{0} (SDiff.sdiff.{0} (Boundary.Projective.real f.X₃) f.S₃)) x
+'Boundary.Universal.all_positive' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Universal.all_fail : ∀ (Z : Boundary.Mat 10 8 ℝ),
+  (∀ (s : Fin 8 → Fin 10),
+      StrictMono.{0, 0} s → LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))) →
+    ¬Boundary.Normal.AllNormal 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) ∧
+      ¬Boundary.Projective.Atlases 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) ∧
+        ¬Boundary.Projective.Recursive 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) ∧
+          ∀ (normal : Bool),
+            ¬Boundary.Canonical.PositiveGeometry normal 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z)
+'Boundary.Universal.all_fail' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

@@ -1,5 +1,7 @@
 # 同一射影反例中的全部实赋值
 
+本页记录样本邻域阶段。[全正矩阵证明](Universal.md)现已对每个正的 $10\times8$ 矩阵建立同一对障碍。
+
 ## 最终结论
 
 [Witness](../output/projection/Projection/Witness.lean) 与[类型审计](../output/projection/audit/Witness.txt#L194-L270)完全使用最终递归中的实、复射影点空间。取 $(k,n)=(4,10)$。

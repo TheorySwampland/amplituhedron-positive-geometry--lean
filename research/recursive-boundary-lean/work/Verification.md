@@ -174,3 +174,7 @@
 ## 初始复簇上的有理形式
 
 [Field](../output/projection/audit/Field.lean) 的 [406 行实测输出](../output/projection/audit/Field.txt)核对了 48 个不同的名称、类型和传递公理，包括 6 项上游声明。均仅含标准三个公理，无诊断。[说明](FieldForm.md)逐项区分函数域、图上的有效域、商和比较双射。
+
+## 每个正矩阵
+
+[Universal](../output/projection/audit/Universal.lean) 导入两侧参数和实际递归的最终合并模块。09:28 UTC 独立进程退出 0。[实测输出](../output/projection/audit/Universal.txt) 513 行，53 项逐个匹配，均仅含 `propext`、`Classical.choice`、`Quot.sound`，无诊断。第 488–513 行直接量化 $10\times 8$ 实矩阵的每个有序最大子式。[公式与映射](Universal.md)另列出两种负号的不同用途。
