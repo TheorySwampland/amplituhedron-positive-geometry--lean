@@ -170,3 +170,7 @@
 ## 初始定向
 
 [Orientation](../output/projection/audit/Orientation.lean) 对六个模块执行 [51 项审计](../output/projection/audit/Orientation.txt)。每项均只含 `propext`、`Classical.choice` 和 `Quot.sound`，无诊断。共同枢轴、开嵌入、浸入、光滑定向及[所有定向下的否定](../output/projection/audit/Orientation.txt#L426-L465)已在同一导入环境中核对。见[逐步对应](Orientation.md)。
+
+## 初始复簇上的有理形式
+
+[Field](../output/projection/audit/Field.lean) 的 [406 行实测输出](../output/projection/audit/Field.txt)核对了 48 个不同的名称、类型和传递公理，包括 6 项上游声明。均仅含标准三个公理，无诊断。[说明](FieldForm.md)逐项区分函数域、图上的有效域、商和比较双射。

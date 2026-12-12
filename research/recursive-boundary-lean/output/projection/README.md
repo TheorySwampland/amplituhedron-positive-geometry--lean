@@ -24,6 +24,10 @@ The [all-size proof](Projection/AllSizes.lean) gives two [closed negative statem
 
 [Existence](Projection/Orient/Existence.lean) constructs a [smooth orientation](audit/Orientation.txt#L426-L465) on the whole real interior for every positive input. The [common pivot argument](../../work/Orientation.md) uses four successive projections and only positivity of ordered maximal minors. The counterexamples admit initial orientations, and every choice fails the recursive requirements.
 
+## Rational forms on the initial target
+
+[Bijection](Projection/Form/Bijection.lean) proves that on each complex target Grassmannian the quotient used for P2 gives [exactly the top Kähler differentials](audit/Field.txt#L378-L406) over the function field of any standard graph chart. See [the scope of this comparison](../../work/FieldForm.md).
+
 ## A single projective witness
 
 [Witness](Projection/Witness.lean) combines all four assignments with the starting region in the projective spaces of the final recursion. See the [checked statements](audit/Witness.txt#L194-L270) and [proof map](../../work/Witness.md). For a Euclidean open family meeting every nonempty real Zariski open, no single atlas dimension works at the fourth step. The proof uses the two open patches on the same assigned region.
@@ -103,6 +107,8 @@ lake build Projection.Grass.Initial
 lake env lean audit/Initial.lean
 lake build Projection.Orient.Existence
 lake env lean audit/Orientation.lean
+lake build Projection.Form.Bijection
+lake env lean audit/Field.lean
 ```
 
 The topology and local-ring extensions have separate entry points. On the shared workstation follow [the unit resource instructions](../../ENTRY.md). No whole package build or replay is required to read the saved reports.

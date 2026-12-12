@@ -1,0 +1,406 @@
+@[reducible] def Boundary.Canonical.FieldForm.R : ℕ → Type :=
+fun d => MvPolynomial.{0, 0} (Fin d) ℂ
+@[reducible] def Boundary.Canonical.FieldForm.K : ℕ → Type :=
+fun d => FractionRing.{0} (Boundary.Canonical.FieldForm.R d)
+@[reducible] def Boundary.Canonical.FieldForm.Differential : ℕ → Type :=
+fun d => KaehlerDifferential.{0, 0} ℂ (Boundary.Canonical.FieldForm.K d)
+@[reducible] def Boundary.Canonical.FieldForm.Top : (d : ℕ) →
+  Submodule.{0, 0} (Boundary.Canonical.FieldForm.K d)
+    (ExteriorAlgebra.{0, 0} (Boundary.Canonical.FieldForm.K d) (Boundary.Canonical.FieldForm.Differential d)) :=
+fun d =>
+  ExteriorAlgebra.exteriorPower.{0, 0} (Boundary.Canonical.FieldForm.K d) d
+    (Boundary.Canonical.FieldForm.Differential d)
+def Boundary.Canonical.FieldForm.embed : (d : ℕ) →
+  RingHom.{0, 0} (Boundary.Canonical.FieldForm.R d) (Boundary.Canonical.FieldForm.K d) :=
+fun d => Algebra.algebraMap.{0, 0} (Boundary.Canonical.FieldForm.R d) (Boundary.Canonical.FieldForm.K d)
+def Boundary.Canonical.FieldForm.basis : (d : ℕ) →
+  Module.Basis.{0, 0, 0} (Fin d) (Boundary.Canonical.FieldForm.K d) (Boundary.Canonical.FieldForm.Differential d) :=
+fun d =>
+  Module.Basis.ofIsLocalizedModule.{0, 0, 0, 0, 0} (Boundary.Canonical.FieldForm.K d)
+    (nonZeroDivisors.{0} (Boundary.Canonical.FieldForm.R d))
+    (KaehlerDifferential.map.{0, 0, 0, 0} ℂ ℂ (Boundary.Canonical.FieldForm.R d) (Boundary.Canonical.FieldForm.K d))
+    (KaehlerDifferential.mvPolynomialBasis.{0, 0} ℂ (Fin d))
+def Boundary.Canonical.FieldForm.derive : {d : ℕ} →
+  Fin d → Derivation.{0, 0, 0} ℂ (Boundary.Canonical.FieldForm.K d) (Boundary.Canonical.FieldForm.K d) :=
+fun {d} i =>
+  (LinearMap.compDer.{0, 0, 0, 0} (Module.Basis.coord.{0, 0, 0} (Boundary.Canonical.FieldForm.basis d) i))
+    (KaehlerDifferential.D.{0, 0} ℂ (Boundary.Canonical.FieldForm.K d))
+def Boundary.Canonical.FieldForm.coefficient : (d : ℕ) →
+  LinearMap.{0, 0, 0, 0} (RingHom.id.{0} (Boundary.Canonical.FieldForm.K d)) (↥(Boundary.Canonical.FieldForm.Top d))
+    (Boundary.Canonical.FieldForm.K d) :=
+fun d =>
+  Module.Basis.coord.{0, 0, 0} (Module.Basis.exteriorPower.{0, 0, 0} d (Boundary.Canonical.FieldForm.basis d))
+    (Boundary.Canonical.FieldForm.fullIndex d)
+def Boundary.Canonical.FieldForm.volume : (d : ℕ) → ↥(Boundary.Canonical.FieldForm.Top d) :=
+fun d =>
+  (Module.Basis.exteriorPower.{0, 0, 0} d (Boundary.Canonical.FieldForm.basis d))
+    (Boundary.Canonical.FieldForm.fullIndex d)
+@[reducible] def Boundary.Canonical.FieldForm.Space : ℕ → Type :=
+fun d => Fin d → ℂ
+def Boundary.Canonical.FieldForm.Rep : {d : ℕ} →
+  Set.{0} (Boundary.Canonical.FieldForm.Space d) →
+    (Boundary.Canonical.FieldForm.Space d → ℂ) → Boundary.Canonical.FieldForm.K d → Prop :=
+fun {d} S f r =>
+  ∃ p q,
+    Eq.{1} ((Boundary.Canonical.FieldForm.embed d) p)
+        (HMul.hMul.{0, 0, 0} r ((Boundary.Canonical.FieldForm.embed d) q)) ∧
+      ∀ (x : Boundary.Canonical.FieldForm.Space d),
+        Membership.mem.{0, 0} S x →
+          Ne.{1} ((MvPolynomial.eval.{0, 0} x) q) 0 ∧
+            Eq.{1} ((MvPolynomial.eval.{0, 0} x) p) (HMul.hMul.{0, 0, 0} (f x) ((MvPolynomial.eval.{0, 0} x) q))
+def Boundary.Canonical.FieldForm.order : (k : ℕ) → Equiv.{1, 1} (Fin (HMul.hMul.{0, 0, 0} 4 k)) (Boundary.Index k) :=
+fun k => Fintype.equivOfCardEq.{0, 0} ⋯
+def Boundary.Canonical.FieldForm.ordered : {k : ℕ} →
+  Boundary.Positions k → Fin (HMul.hMul.{0, 0, 0} 4 k) → Boundary.Projective.Labels k :=
+fun {k} e i => Boundary.Projective.Chart.entry e ((Boundary.Canonical.FieldForm.order k) i)
+def Boundary.Canonical.FieldForm.minor : {k : ℕ} →
+  Boundary.Positions k → Boundary.Projective.Labels k → Boundary.Canonical.FieldForm.R (HMul.hMul.{0, 0, 0} 4 k) :=
+fun {k} e I =>
+  (MvPolynomial.rename.{0, 0, 0} ⇑(Equiv.symm.{1, 1} (Boundary.Canonical.FieldForm.order k)))
+    (Boundary.Projective.Chart.polynomial e ℂ I)
+def Boundary.Canonical.FieldForm.graph : {k : ℕ} →
+  Boundary.Positions k →
+    Boundary.Canonical.FieldForm.Space (HMul.hMul.{0, 0, 0} 4 k) →
+      Boundary.Projective.CLine (Boundary.Projective.Labels k) :=
+fun {k} e u => Boundary.Projective.Chart.param e ((Boundary.Canonical.FieldForm.arrange k) u)
+def Boundary.Canonical.FieldForm.ratio : {k : ℕ} →
+  Boundary.Positions k →
+    Boundary.Canonical.FieldForm.Expression k →
+      Boundary.Projective.Labels k → Boundary.Canonical.FieldForm.K (HMul.hMul.{0, 0, 0} 4 k) :=
+fun {k} e a j =>
+  HDiv.hDiv.{0, 0, 0}
+    ((Boundary.Canonical.FieldForm.embed (HMul.hMul.{0, 0, 0} 4 k)) (Boundary.Canonical.FieldForm.minor e j))
+    ((Boundary.Canonical.FieldForm.embed (HMul.hMul.{0, 0, 0} 4 k)) (Boundary.Canonical.FieldForm.minor e a.pivot))
+def Boundary.Canonical.FieldForm.scalar : {k : ℕ} →
+  Boundary.Positions k →
+    Boundary.Canonical.FieldForm.Expression k →
+      (Fin (HMul.hMul.{0, 0, 0} 4 k) → Boundary.Projective.Labels k) →
+        Boundary.Canonical.FieldForm.K (HMul.hMul.{0, 0, 0} 4 k) :=
+fun {k} e a I =>
+  HDiv.hDiv.{0, 0, 0}
+    ((Boundary.Canonical.FieldForm.substitute (Boundary.Canonical.FieldForm.ratio e a)) (a.numerator I))
+    ((Boundary.Canonical.FieldForm.substitute (Boundary.Canonical.FieldForm.ratio e a)) a.denominator)
+def Boundary.Canonical.FieldForm.symbol : {k : ℕ} →
+  Boundary.Positions k →
+    Boundary.Canonical.FieldForm.Expression k → ↥(Boundary.Canonical.FieldForm.Top (HMul.hMul.{0, 0, 0} 4 k)) :=
+fun {k} e a =>
+  ∑ I,
+    HSMul.hSMul.{0, 0, 0} (Boundary.Canonical.FieldForm.scalar e a I)
+      ((exteriorPower.ιMulti.{0, 0} (Boundary.Canonical.FieldForm.K (HMul.hMul.{0, 0, 0} 4 k))
+          (HMul.hMul.{0, 0, 0} 4 k))
+        fun j =>
+        (KaehlerDifferential.D.{0, 0} ℂ (Boundary.Canonical.FieldForm.K (HMul.hMul.{0, 0, 0} 4 k)))
+          (Boundary.Canonical.FieldForm.ratio e a (I j)))
+def Boundary.Canonical.FieldForm.fraction : {k : ℕ} →
+  Boundary.Positions k →
+    Boundary.Canonical.FieldForm.R (HMul.hMul.{0, 0, 0} 4 k) →
+      Boundary.Canonical.FieldForm.R (HMul.hMul.{0, 0, 0} 4 k) → Boundary.Canonical.FieldForm.Expression k :=
+fun {k} e p q =>
+  { pivot := Boundary.Projective.Chart.pivot e,
+    numerator := fun I =>
+      ite.{1} (Eq.{1} I (Boundary.Canonical.FieldForm.ordered e))
+        ((MvPolynomial.rename.{0, 0, 0} (Boundary.Canonical.FieldForm.ordered e)) p) 0,
+    denominator := (MvPolynomial.rename.{0, 0, 0} (Boundary.Canonical.FieldForm.ordered e)) q }
+def Boundary.Canonical.FieldForm.interpret : {k : ℕ} →
+  Boundary.Positions k →
+    Boundary.Canonical.FieldForm.Classes k → ↥(Boundary.Canonical.FieldForm.Top (HMul.hMul.{0, 0, 0} 4 k)) :=
+fun {k} e => Quotient.lift.{1, 1} (fun a => Boundary.Canonical.FieldForm.symbol e ↑a) ⋯
+def Boundary.Canonical.FieldForm.comparison : {k : ℕ} →
+  Boundary.Positions k →
+    LE.le.{0} 1 k →
+      Equiv.{1, 1} (Boundary.Canonical.FieldForm.Classes k)
+        ↥(Boundary.Canonical.FieldForm.Top (HMul.hMul.{0, 0, 0} 4 k)) :=
+fun {k} e hk => Equiv.ofBijective.{1, 1} (Boundary.Canonical.FieldForm.interpret e) ⋯
+KaehlerDifferential.mvPolynomialBasis_repr_apply.{u_1,
+  u_2} : ∀ (R : Type u_1) [inst : CommRing.{u_1} R] (σ : Type u_2) (x : MvPolynomial.{u_2, u_1} σ R) (i : σ),
+  Eq.{max (u_1 + 1) (u_2 + 1)}
+    (((Module.Basis.repr.{u_2, max u_1 u_2, max u_1 u_2} (KaehlerDifferential.mvPolynomialBasis.{u_1, u_2} R σ))
+        ((KaehlerDifferential.D.{u_1, max u_1 u_2} R (MvPolynomial.{u_2, u_1} σ R)) x))
+      i)
+    ((MvPolynomial.pderiv.{u_1, u_2} i) x)
+'KaehlerDifferential.mvPolynomialBasis_repr_apply' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+KaehlerDifferential.isLocalizedModule_map.{u_1, u_2,
+  u_3} : ∀ (R : Type u_1) (S : Type u_2) (T : Type u_3) [inst : CommRing.{u_1} R] [inst_1 : CommRing.{u_2} S]
+  [inst_2 : CommRing.{u_3} T] [inst_3 : Algebra.{u_1, u_2} R S] [inst_4 : Algebra.{u_1, u_3} R T]
+  [inst_5 : Algebra.{u_2, u_3} S T] [inst_6 : IsScalarTower.{u_1, u_2, u_3} R S T] (M : Submonoid.{u_2} S)
+  [IsLocalization.{u_2, u_3} M T],
+  IsLocalizedModule.{u_2, u_2, u_3} M (KaehlerDifferential.map.{u_1, u_1, u_2, u_3} R R S T)
+'KaehlerDifferential.isLocalizedModule_map' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Module.Basis.ofIsLocalizedModule_repr_apply.{u_1, u_2, u_3, u_4,
+    u_5} : ∀ {R : Type u_1} (Rₛ : Type u_2) [inst : CommSemiring.{u_1} R] (S : Submonoid.{u_1} R)
+  [inst_1 : CommSemiring.{u_2} Rₛ] [inst_2 : Algebra.{u_1, u_2} R Rₛ] [inst_3 : IsLocalization.{u_1, u_2} S Rₛ]
+  {M : Type u_3} {Mₛ : Type u_4} [inst_4 : AddCommMonoid.{u_3} M] [inst_5 : Module.{u_1, u_3} R M]
+  [inst_6 : AddCommMonoid.{u_4} Mₛ] [inst_7 : Module.{u_1, u_4} R Mₛ] [inst_8 : Module.{u_2, u_4} Rₛ Mₛ]
+  [inst_9 : IsScalarTower.{u_1, u_2, u_4} R Rₛ Mₛ] (f : LinearMap.{u_1, u_1, u_3, u_4} (RingHom.id.{u_1} R) M Mₛ)
+  [inst_10 : IsLocalizedModule.{u_1, u_3, u_4} S f] {ι : Type u_5} (b : Module.Basis.{u_5, u_1, u_3} ι R M) (m : M)
+  (i : ι),
+  Eq.{u_2 + 1}
+    (((Module.Basis.repr.{u_5, u_2, u_4} (Module.Basis.ofIsLocalizedModule.{u_1, u_2, u_3, u_4, u_5} Rₛ S f b)) (f m))
+      i)
+    ((Algebra.algebraMap.{u_1, u_2} R Rₛ) (((Module.Basis.repr.{u_5, u_1, u_3} b) m) i))
+'Module.Basis.ofIsLocalizedModule_repr_apply' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+exteriorPower.basis_coord.{u_1, u_2,
+  u_3} : ∀ (R : Type u_1) {M : Type u_2} (n : ℕ) [inst : CommRing.{u_1} R] [inst_1 : AddCommGroup.{u_2} M]
+  [inst_2 : Module.{u_1, u_2} R M] {I : Type u_3} [inst_3 : LinearOrder.{u_3} I]
+  (b : Module.Basis.{u_3, u_1, u_2} I R M) (s : ↑(Set.powersetCard.{u_3} I n)),
+  Eq.{max (u_1 + 1) (u_2 + 1)}
+    (Module.Basis.coord.{u_3, u_1, max u_1 u_2} (Module.Basis.exteriorPower.{u_1, u_2, u_3} n b) s)
+    (exteriorPower.ιMultiDual.{u_1, u_2, u_3} R n b s)
+'exteriorPower.basis_coord' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+exteriorPower.ιMultiDual_apply_ιMulti.{u_1, u_2,
+  u_3} : ∀ (R : Type u_1) {M : Type u_2} (n : ℕ) [inst : CommRing.{u_1} R] [inst_1 : AddCommGroup.{u_2} M]
+  [inst_2 : Module.{u_1, u_2} R M] {I : Type u_3} [inst_3 : LinearOrder.{u_3} I]
+  (b : Module.Basis.{u_3, u_1, u_2} I R M) (s : ↑(Set.powersetCard.{u_3} I n)) (v : Fin n → M),
+  Eq.{u_1 + 1} ((exteriorPower.ιMultiDual.{u_1, u_2, u_3} R n b s) ((exteriorPower.ιMulti.{u_1, u_2} R n) v))
+    (Matrix.det.{u_1, 0}
+      (Matrix.of.{u_1, 0, 0} fun i j =>
+        (Module.Basis.coord.{u_3, u_1, u_2} b
+            (((Equiv.symm.{u_3 + 1, u_3 + 1} Set.powersetCard.ofFinEmbEquiv.{u_3}) s) j))
+          (v i)))
+'exteriorPower.ιMultiDual_apply_ιMulti' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+IsFractionRing.div_surjective.{u_1,
+  u_2} : ∀ (A : Type u_1) [inst : CommRing.{u_1} A] {K : Type u_2} [inst_1 : Field.{u_2} K]
+  [inst_2 : Algebra.{u_1, u_2} A K] [IsFractionRing.{u_1, u_2} A K] (z : K),
+  ∃ x y,
+    Membership.mem.{u_1, u_1} (nonZeroDivisors.{u_1} A) y ∧
+      Eq.{u_2 + 1}
+        (HDiv.hDiv.{u_2, u_2, u_2} ((Algebra.algebraMap.{u_1, u_2} A K) x) ((Algebra.algebraMap.{u_1, u_2} A K) y)) z
+'IsFractionRing.div_surjective' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.basis_apply : ∀ {d : ℕ} (i : Fin d),
+  Eq.{1} ((Boundary.Canonical.FieldForm.basis d) i)
+    ((KaehlerDifferential.D.{0, 0} ℂ (Boundary.Canonical.FieldForm.K d))
+      ((Boundary.Canonical.FieldForm.embed d) (MvPolynomial.X.{0, 0} i)))
+'Boundary.Canonical.FieldForm.basis_apply' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.derive_embed : ∀ {d : ℕ} (i : Fin d) (p : Boundary.Canonical.FieldForm.R d),
+  Eq.{1} ((Boundary.Canonical.FieldForm.derive i) ((Boundary.Canonical.FieldForm.embed d) p))
+    ((Boundary.Canonical.FieldForm.embed d) ((MvPolynomial.pderiv.{0, 0} i) p))
+'Boundary.Canonical.FieldForm.derive_embed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.coefficient_derivatives : ∀ {d : ℕ} (v : Fin d → Boundary.Canonical.FieldForm.K d),
+  Eq.{1}
+    ((Boundary.Canonical.FieldForm.coefficient d)
+      ((exteriorPower.ιMulti.{0, 0} (Boundary.Canonical.FieldForm.K d) d) fun i =>
+        (KaehlerDifferential.D.{0, 0} ℂ (Boundary.Canonical.FieldForm.K d)) (v i)))
+    (Matrix.det.{0, 0} (Matrix.of.{0, 0, 0} fun i j => (Boundary.Canonical.FieldForm.derive j) (v i)))
+'Boundary.Canonical.FieldForm.coefficient_derivatives' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.coefficient_injective : ∀ {d : ℕ},
+  Function.Injective.{1, 1} ⇑(Boundary.Canonical.FieldForm.coefficient d)
+'Boundary.Canonical.FieldForm.coefficient_injective' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.FieldForm.coefficient_volume : ∀ (d : ℕ),
+  Eq.{1} ((Boundary.Canonical.FieldForm.coefficient d) (Boundary.Canonical.FieldForm.volume d)) 1
+'Boundary.Canonical.FieldForm.coefficient_volume' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.FieldForm.coefficientEquiv : (d : ℕ) →
+  LinearEquiv.{0, 0, 0, 0} (RingHom.id.{0} (Boundary.Canonical.FieldForm.K d)) (↥(Boundary.Canonical.FieldForm.Top d))
+    (Boundary.Canonical.FieldForm.K d)
+'Boundary.Canonical.FieldForm.coefficientEquiv' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.Rep.same_value : ∀ {d : ℕ} {S T : Set.{0} (Boundary.Canonical.FieldForm.Space d)}
+  {f g : Boundary.Canonical.FieldForm.Space d → ℂ} {r : Boundary.Canonical.FieldForm.K d},
+  Boundary.Canonical.FieldForm.Rep S f r →
+    Boundary.Canonical.FieldForm.Rep T g r →
+      ∀ {x : Boundary.Canonical.FieldForm.Space d},
+        Membership.mem.{0, 0} S x → Membership.mem.{0, 0} T x → Eq.{1} (f x) (g x)
+'Boundary.Canonical.FieldForm.Rep.same_value' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.Rep.unique : ∀ {d : ℕ} {S : Set.{0} (Boundary.Canonical.FieldForm.Space d)}
+  {f g : Boundary.Canonical.FieldForm.Space d → ℂ} {r s : Boundary.Canonical.FieldForm.K d},
+  Boundary.Canonical.FieldForm.Rep S f r →
+    Boundary.Canonical.FieldForm.Rep S g s → IsOpen.{0} S → Set.Nonempty.{0} S → Set.EqOn.{0, 0} f g S → Eq.{1} r s
+'Boundary.Canonical.FieldForm.Rep.unique' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.eval_partial : ∀ {d : ℕ} (i : Fin d) (p : Boundary.Canonical.FieldForm.R d)
+  (x : Boundary.Canonical.FieldForm.Space d),
+  Eq.{1} ((fderiv.{0, 0, 0} ℂ (fun y => (MvPolynomial.eval.{0, 0} y) p) x) (Pi.single.{0, 0} i 1))
+    ((MvPolynomial.eval.{0, 0} x) ((MvPolynomial.pderiv.{0, 0} i) p))
+'Boundary.Canonical.FieldForm.eval_partial' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.Rep.polynomial : ∀ {d : ℕ} {S : Set.{0} (Boundary.Canonical.FieldForm.Space d)} {ι : Type}
+  {g : Boundary.Canonical.FieldForm.Space d → ι → ℂ} {z : ι → Boundary.Canonical.FieldForm.K d},
+  (∀ (i : ι), Boundary.Canonical.FieldForm.Rep S (fun x => g x i) (z i)) →
+    ∀ (p : MvPolynomial.{0, 0} ι ℂ),
+      Boundary.Canonical.FieldForm.Rep S (fun x => (MvPolynomial.eval.{0, 0} (g x)) p)
+        ((Boundary.Canonical.FieldForm.substitute z) p)
+'Boundary.Canonical.FieldForm.Rep.polynomial' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.Rep.differentiate : ∀ {d : ℕ} {S : Set.{0} (Boundary.Canonical.FieldForm.Space d)}
+  {f : Boundary.Canonical.FieldForm.Space d → ℂ} {r : Boundary.Canonical.FieldForm.K d},
+  Boundary.Canonical.FieldForm.Rep S f r →
+    IsOpen.{0} S →
+      ∀ (i : Fin d),
+        Boundary.Canonical.FieldForm.Rep S (fun x => (fderiv.{0, 0, 0} ℂ f x) (Pi.single.{0, 0} i 1))
+          ((Boundary.Canonical.FieldForm.derive i) r)
+'Boundary.Canonical.FieldForm.Rep.differentiate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.Rep.jacobian : ∀ {d : ℕ} {S : Set.{0} (Boundary.Canonical.FieldForm.Space d)}
+  {g : Boundary.Canonical.FieldForm.Space d → Boundary.Canonical.FieldForm.Space d}
+  {z : Fin d → Boundary.Canonical.FieldForm.K d},
+  (∀ (i : Fin d), Boundary.Canonical.FieldForm.Rep S (fun x => g x i) (z i)) →
+    IsOpen.{0} S →
+      Boundary.Canonical.FieldForm.Rep S (fun x => ContinuousLinearMap.det.{0, 0} (fderiv.{0, 0, 0} ℂ g x))
+        (Matrix.det.{0, 0} (Matrix.of.{0, 0, 0} fun i j => (Boundary.Canonical.FieldForm.derive j) (z i)))
+'Boundary.Canonical.FieldForm.Rep.jacobian' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.coordinates : {k : ℕ} →
+  (e : Boundary.Positions k) →
+    AlgEquiv.{0, 0, 0} ℂ
+      (Boundary.Canonical.ChartRing (Boundary.Projective.grass k) (Boundary.Projective.Chart.pivot e))
+      (Boundary.Canonical.FieldForm.R (HMul.hMul.{0, 0, 0} 4 k))
+'Boundary.Canonical.FieldForm.coordinates' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.graph_range : ∀ {k : ℕ} (e : Boundary.Positions k),
+  Eq.{1} (Set.range.{0, 1} (Boundary.Canonical.FieldForm.graph e))
+    (Boundary.Projective.grass k ∩ Projectivization.affineOpen.{0, 0} (Boundary.Projective.Chart.pivot e))
+'Boundary.Canonical.FieldForm.graph_range' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.graph_cover : ∀ {k : ℕ} {x : Boundary.Projective.CLine (Boundary.Projective.Labels k)},
+  Membership.mem.{0, 0} (Boundary.Projective.grass k) x →
+    ∃ e, Membership.mem.{0, 0} (Set.range.{0, 1} (Boundary.Canonical.FieldForm.graph e)) x
+'Boundary.Canonical.FieldForm.graph_cover' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.eval_minor : ∀ {k : ℕ} (e : Boundary.Positions k)
+  (u : Boundary.Canonical.FieldForm.Space (HMul.hMul.{0, 0, 0} 4 k)) (I : Boundary.Projective.Labels k),
+  Eq.{1} ((MvPolynomial.eval.{0, 0} u) (Boundary.Canonical.FieldForm.minor e I))
+    (Boundary.Canonical.affine (Boundary.Projective.Chart.pivot e) (Boundary.Canonical.FieldForm.graph e u) I)
+'Boundary.Canonical.FieldForm.eval_minor' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.minor_one : ∀ {k : ℕ} (e : Boundary.Positions k),
+  Eq.{1} (Boundary.Canonical.FieldForm.minor e (Boundary.Projective.Chart.pivot e)) 1
+'Boundary.Canonical.FieldForm.minor_one' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.minor_ordered : ∀ {k : ℕ} (e : Boundary.Positions k) (i : Fin (HMul.hMul.{0, 0, 0} 4 k)),
+  Eq.{1} (Boundary.Canonical.FieldForm.minor e (Boundary.Canonical.FieldForm.ordered e i)) (MvPolynomial.X.{0, 0} i)
+'Boundary.Canonical.FieldForm.minor_ordered' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.analytic_embedding : ∀ {k : ℕ} (e : Boundary.Positions k),
+  Topology.IsOpenEmbedding.{0, 0} (Boundary.Projective.Chart.chart e ⋯)
+'Boundary.Canonical.FieldForm.analytic_embedding' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.graphChart : {k : ℕ} →
+  Boundary.Positions k → Boundary.Canonical.HolChart (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k)
+'Boundary.Canonical.FieldForm.graphChart' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.smooth_iff : ∀ {k : ℕ} {x : Boundary.Projective.CLine (Boundary.Projective.Labels k)},
+  Boundary.Canonical.Smooth (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k) x ↔
+    Membership.mem.{0, 0} (Boundary.Projective.grass k) x
+'Boundary.Canonical.FieldForm.smooth_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.zariski_analytic : ∀ {ι : Type} {U : Set.{0} (Boundary.Projective.CLine ι)},
+  IsOpen.{0} U → IsOpen.{0} U
+'Boundary.Canonical.FieldForm.zariski_analytic' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.domain_open : ∀ {ι : Type} {d : ℕ} (a : Boundary.Canonical.TopForm ι d),
+  IsOpen.{0} a.domain
+'Boundary.Canonical.FieldForm.domain_open' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.graph_generates : ∀ {k : ℕ} (e : Boundary.Positions k)
+  {U : Set.{0} (Boundary.Index k → ℂ)},
+  IsOpen.{0} U →
+    Set.Nonempty.{0} U →
+      Boundary.Projective.grass k ⊆ closure.{0} (Set.image.{0, 0} (Boundary.Projective.Chart.param e) U)
+'Boundary.Canonical.FieldForm.graph_generates' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.frequent : ∀ {d k : ℕ}
+  {D : Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels k))},
+  Boundary.Canonical.DenseOpen (Boundary.Projective.grass k) D →
+    ∀ (c : Boundary.Canonical.HolChart d (Boundary.Projective.grass k)) {u : Boundary.Canonical.FieldForm.Space d},
+      Membership.mem.{0, 0}
+          (PartialEquiv.target.{0, 0}
+            (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+          u →
+        ∃ᶠ (v : Boundary.Canonical.Parameter ℂ d) in nhds.{0} u, Membership.mem.{0, 0} D (c.point v)
+'Boundary.Canonical.FieldForm.frequent' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.rational_iff : ∀ {k : ℕ},
+  LE.le.{0} 1 k →
+    ∀ (a : Boundary.Canonical.TopForm (Boundary.Projective.Labels k) (HMul.hMul.{0, 0, 0} 4 k)),
+      a.RationalOn (Boundary.Projective.grass k) ↔ Set.Nonempty.{0} (Boundary.Projective.grass k ∩ a.domain)
+'Boundary.Canonical.FieldForm.rational_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.pivot_ne : ∀ {k : ℕ} (e : Boundary.Positions k)
+  (a : Boundary.Canonical.FieldForm.Expression k),
+  Boundary.Canonical.TopForm.RationalOn a (Boundary.Projective.grass k) →
+    Ne.{1}
+      ((Boundary.Canonical.FieldForm.embed (HMul.hMul.{0, 0, 0} 4 k)) (Boundary.Canonical.FieldForm.minor e a.pivot)) 0
+'Boundary.Canonical.FieldForm.pivot_ne' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.denominator_ne : ∀ {k : ℕ} (e : Boundary.Positions k)
+  (a : Boundary.Canonical.FieldForm.Expression k),
+  Boundary.Canonical.TopForm.RationalOn a (Boundary.Projective.grass k) →
+    Ne.{1} ((Boundary.Canonical.FieldForm.substitute (Boundary.Canonical.FieldForm.ratio e a)) a.denominator) 0
+'Boundary.Canonical.FieldForm.denominator_ne' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.pull_rep : ∀ {k : ℕ} (e : Boundary.Positions k)
+  (a : Boundary.Canonical.FieldForm.Expression k),
+  Boundary.Canonical.FieldForm.Rep
+    (Set.preimage.{0, 0} (Boundary.Canonical.FieldForm.graph e) (Boundary.Canonical.TopForm.domain a))
+    (Boundary.Canonical.TopForm.pull a (Boundary.Canonical.FieldForm.graph e))
+    ((Boundary.Canonical.FieldForm.coefficient (HMul.hMul.{0, 0, 0} 4 k)) (Boundary.Canonical.FieldForm.symbol e a))
+'Boundary.Canonical.FieldForm.pull_rep' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.change : ∀ {k : ℕ} (e : Boundary.Positions k)
+  (a : Boundary.Canonical.FieldForm.Expression k)
+  (c : Boundary.Canonical.HolChart (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k))
+  {u : Boundary.Canonical.FieldForm.Space (HMul.hMul.{0, 0, 0} 4 k)},
+  Membership.mem.{0, 0}
+      (PartialEquiv.target.{0, 0}
+        (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+      u →
+    Membership.mem.{0, 0} (Boundary.Canonical.TopForm.domain a) (c.point u) →
+      Membership.mem.{0, 0} (Projectivization.affineOpen.{0, 0} (Boundary.Projective.Chart.pivot e)) (c.point u) →
+        Eq.{1} (Boundary.Canonical.TopForm.pull a c.point u)
+          (HMul.hMul.{0, 0, 0}
+            (Boundary.Canonical.TopForm.pull a (Boundary.Canonical.FieldForm.graph e)
+              (Boundary.Canonical.FieldForm.back e (c.point u)))
+            (ContinuousLinearMap.det.{0, 0}
+              (fderiv.{0, 0, 0} ℂ (Function.comp.{1, 1, 1} (Boundary.Canonical.FieldForm.back e) c.point) u)))
+'Boundary.Canonical.FieldForm.change' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.symbol_eq : ∀ {k : ℕ} (e : Boundary.Positions k)
+  {a b : Boundary.Canonical.FieldForm.Expression k},
+  Boundary.Canonical.TopForm.Same a b (Boundary.Projective.grass k) →
+    Eq.{1} (Boundary.Canonical.FieldForm.symbol e a) (Boundary.Canonical.FieldForm.symbol e b)
+'Boundary.Canonical.FieldForm.symbol_eq' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.same_iff : ∀ {k : ℕ} (e : Boundary.Positions k)
+  {a b : Boundary.Canonical.FieldForm.Expression k},
+  LE.le.{0} 1 k →
+    Boundary.Canonical.TopForm.RationalOn a (Boundary.Projective.grass k) →
+      Boundary.Canonical.TopForm.RationalOn b (Boundary.Projective.grass k) →
+        (Boundary.Canonical.TopForm.Same a b (Boundary.Projective.grass k) ↔
+          Eq.{1} (Boundary.Canonical.FieldForm.symbol e a) (Boundary.Canonical.FieldForm.symbol e b))
+'Boundary.Canonical.FieldForm.same_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.nonzero_iff : ∀ {k : ℕ} (e : Boundary.Positions k)
+  {a : Boundary.Canonical.FieldForm.Expression k},
+  LE.le.{0} 1 k →
+    Boundary.Canonical.TopForm.RationalOn a (Boundary.Projective.grass k) →
+      (Boundary.Canonical.TopForm.NonzeroOn a (Boundary.Projective.grass k) ↔
+        Ne.{1} (Boundary.Canonical.FieldForm.symbol e a) 0)
+'Boundary.Canonical.FieldForm.nonzero_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.fraction_valid : ∀ {k : ℕ} (e : Boundary.Positions k)
+  (p q : Boundary.Canonical.FieldForm.R (HMul.hMul.{0, 0, 0} 4 k)),
+  LE.le.{0} 1 k →
+    Ne.{1} q 0 →
+      Boundary.Canonical.TopForm.RationalOn (Boundary.Canonical.FieldForm.fraction e p q) (Boundary.Projective.grass k)
+'Boundary.Canonical.FieldForm.fraction_valid' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.fraction_pull : ∀ {k : ℕ} (e : Boundary.Positions k)
+  (p q : Boundary.Canonical.FieldForm.R (HMul.hMul.{0, 0, 0} 4 k))
+  (u : Boundary.Canonical.FieldForm.Space (HMul.hMul.{0, 0, 0} 4 k)),
+  Eq.{1}
+    (Boundary.Canonical.TopForm.pull (Boundary.Canonical.FieldForm.fraction e p q)
+      (Boundary.Canonical.FieldForm.graph e) u)
+    (HDiv.hDiv.{0, 0, 0} ((MvPolynomial.eval.{0, 0} u) p) ((MvPolynomial.eval.{0, 0} u) q))
+'Boundary.Canonical.FieldForm.fraction_pull' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.fraction_coefficient : ∀ {k : ℕ} (e : Boundary.Positions k)
+  (p q : Boundary.Canonical.FieldForm.R (HMul.hMul.{0, 0, 0} 4 k)),
+  LE.le.{0} 1 k →
+    Ne.{1} q 0 →
+      Eq.{1}
+        ((Boundary.Canonical.FieldForm.coefficient (HMul.hMul.{0, 0, 0} 4 k))
+          (Boundary.Canonical.FieldForm.symbol e (Boundary.Canonical.FieldForm.fraction e p q)))
+        (HDiv.hDiv.{0, 0, 0} ((Boundary.Canonical.FieldForm.embed (HMul.hMul.{0, 0, 0} 4 k)) p)
+          ((Boundary.Canonical.FieldForm.embed (HMul.hMul.{0, 0, 0} 4 k)) q))
+'Boundary.Canonical.FieldForm.fraction_coefficient' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.interpret_injective : ∀ {k : ℕ} (e : Boundary.Positions k),
+  LE.le.{0} 1 k → Function.Injective.{1, 1} (Boundary.Canonical.FieldForm.interpret e)
+'Boundary.Canonical.FieldForm.interpret_injective' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.interpret_surjective : ∀ {k : ℕ} (e : Boundary.Positions k),
+  LE.le.{0} 1 k → Function.Surjective.{1, 1} (Boundary.Canonical.FieldForm.interpret e)
+'Boundary.Canonical.FieldForm.interpret_surjective' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.compare_form : ∀ {k : ℕ} (e : Boundary.Positions k) (hk : LE.le.{0} 1 k)
+  (a : Boundary.Canonical.FieldForm.Valid k),
+  Eq.{1} ((Boundary.Canonical.FieldForm.comparison e hk) (Boundary.Canonical.form a))
+    (Boundary.Canonical.FieldForm.symbol e ↑a)
+'Boundary.Canonical.FieldForm.compare_form' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.compare_nonzero : ∀ {k : ℕ} (e : Boundary.Positions k) (hk : LE.le.{0} 1 k)
+  (a : Boundary.Canonical.FieldForm.Valid k),
+  (↑a).NonzeroOn (Boundary.Projective.grass k) ↔
+    Ne.{1} ((Boundary.Canonical.FieldForm.comparison e hk) (Boundary.Canonical.form a)) 0
+'Boundary.Canonical.FieldForm.compare_nonzero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.compare_opposite : ∀ {k : ℕ} (e : Boundary.Positions k) (hk : LE.le.{0} 1 k)
+  (w : Boundary.Canonical.FieldForm.Classes k),
+  Eq.{1} ((Boundary.Canonical.FieldForm.comparison e hk) (Boundary.Canonical.opposite w))
+    (Neg.neg.{0} ((Boundary.Canonical.FieldForm.comparison e hk) w))
+'Boundary.Canonical.FieldForm.compare_opposite' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.FieldForm.canonical_nonzero : ∀ {k : ℕ} (e : Boundary.Positions k) (hk : LE.le.{0} 1 k)
+  {S : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels k))} {normal : Bool}
+  {o :
+    Boundary.Canonical.Oriented (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.inside (Boundary.Projective.grass k) S)}
+  {w : Boundary.Canonical.FieldForm.Classes k},
+  Boundary.Canonical.IsCanonical normal (HMul.hMul.{0, 0, 0} 4 k) (Boundary.Projective.grass k) S o w →
+    Ne.{1} ((Boundary.Canonical.FieldForm.comparison e hk) w) 0
+'Boundary.Canonical.FieldForm.canonical_nonzero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
