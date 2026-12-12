@@ -150,3 +150,7 @@
 ## 任意射影空间中的 A.1 继承
 
 [Recursion](../output/projection/audit/Recursion.lean) 独立导入七个已逐项编译的新模块，逐项 [61 个类型及传递公理](../output/projection/audit/Recursion.txt)。所有结果仅含 `propext`、`Classical.choice`、`Quot.sound`。无警告或缺项。请对读[一般继承的条件](Recursion.md)和[精确等价](../output/projection/audit/Recursion.txt#L357-L364)。这里的初始 `Geometry false` 不带图册、定向、正规性和 P2，等式左边为未定向的区域递归。
+
+## 射影反例
+
+[Witness](../output/projection/audit/Witness.lean) 在新进程中导入四个新模块。已核对[35 项类型和传递公理](../output/projection/audit/Witness.txt)，含 `TauCeti.IsSemialgebraic.image_eval` 的实际前提和所用 GDM 推论。每一项都只依赖 `propext`、`Classical.choice`、`Quot.sound`。无诊断。[正文](Witness.md)标明任意尺寸、固定尺寸全正矩阵和固定尺寸正数据开族三者的范围。

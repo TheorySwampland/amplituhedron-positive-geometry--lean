@@ -1,0 +1,270 @@
+def Boundary.Projective.weighted : {k n : ℕ} →
+  Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ →
+    Boundary.Projective.Labels k → MvPolynomial.{0, 0} (Option.{0} (Prod.{0, 0} (Fin k) (Fin n))) ℝ :=
+fun {k n} Z i =>
+  HMul.hMul.{0, 0, 0} (MvPolynomial.X.{0, 0} Option.none.{0})
+    (Matrix.det.{0, 0}
+      (Matrix.submatrix.{0, 0, 0, 0, 0}
+        (HMul.hMul.{0, 0, 0} (Boundary.Projective.genericFrame k n) (Matrix.map.{0, 0, 0, 0} Z ⇑MvPolynomial.C.{0, 0}))
+        id.{1} i))
+def Boundary.Projective.Patch : {α : Type} → [TopologicalSpace.{0} α] → Set.{0} α → ℕ → Prop :=
+fun {α} [TopologicalSpace.{0} α] S n =>
+  ∃ U, IsOpen.{0} U ∧ ∃ V, IsOpen.{0} V ∧ Set.Nonempty.{0} V ∧ Nonempty.{1} (Homeomorph.{0, 0} ↑(S ∩ U) ↑V)
+structure Boundary.Projective.Face {ι : Type} (n : ℕ) (X : Set.{0} (Boundary.Projective.CLine ι))
+  (S : Set.{0} (Boundary.Projective.RLine ι)) : Prop
+number of parameters: 4
+fields:
+  Boundary.Projective.Face.data : Boundary.Canonical.Geometry Bool.false n X S
+  Boundary.Projective.Face.generated : Eq.{1}
+      (closure.{0} (Set.image.{0, 0} Boundary.Projective.inclusion (Boundary.Projective.inside X S))) X
+  Boundary.Projective.Face.patch : Boundary.Projective.Patch (Boundary.Projective.inside X S) n
+constructor:
+  Boundary.Projective.Face.mk {ι : Type} {n : ℕ} {X : Set.{0} (Boundary.Projective.CLine ι)}
+    {S : Set.{0} (Boundary.Projective.RLine ι)} (data : Boundary.Canonical.Geometry Bool.false n X S)
+    (generated :
+      Eq.{1} (closure.{0} (Set.image.{0, 0} Boundary.Projective.inclusion (Boundary.Projective.inside X S))) X)
+    (patch : Boundary.Projective.Patch (Boundary.Projective.inside X S) n) : Boundary.Projective.Face n X S
+structure Boundary.Projective.Step {ι : Type} (n : ℕ) (X : Set.{0} (Boundary.Projective.CLine ι))
+  (S : Set.{0} (Boundary.Projective.RLine ι)) (Y : Set.{0} (Boundary.Projective.CLine ι))
+  (T : Set.{0} (Boundary.Projective.RLine ι)) : Prop
+number of parameters: 6
+fields:
+  Boundary.Projective.Step.component : Boundary.Projective.divisor X S Y n
+  Boundary.Projective.Step.assigned : Eq.{1} T (Boundary.Projective.piece X S Y)
+  Boundary.Projective.Step.proper : Y ⊂ X
+  Boundary.Projective.Step.strict : T ⊂ S
+  Boundary.Projective.Step.reached : T ⊆ Boundary.Projective.boundary X S
+  Boundary.Projective.Step.approach : T ⊆
+      closure.{0} (Boundary.Projective.inside X S) ∩ closure.{0} (SDiff.sdiff.{0} (Boundary.Projective.real X) S)
+  Boundary.Projective.Step.child : Boundary.Projective.Face n Y T
+constructor:
+  Boundary.Projective.Step.mk {ι : Type} {n : ℕ} {X : Set.{0} (Boundary.Projective.CLine ι)}
+    {S : Set.{0} (Boundary.Projective.RLine ι)} {Y : Set.{0} (Boundary.Projective.CLine ι)}
+    {T : Set.{0} (Boundary.Projective.RLine ι)} (component : Boundary.Projective.divisor X S Y n)
+    (assigned : Eq.{1} T (Boundary.Projective.piece X S Y)) (proper : Y ⊂ X) (strict : T ⊂ S)
+    (reached : T ⊆ Boundary.Projective.boundary X S)
+    (approach :
+      T ⊆ closure.{0} (Boundary.Projective.inside X S) ∩ closure.{0} (SDiff.sdiff.{0} (Boundary.Projective.real X) S))
+    (child : Boundary.Projective.Face n Y T) : Boundary.Projective.Step n X S Y T
+structure Boundary.Projective.Flag (Z : Boundary.Mat 10 8 ℝ) : Type
+number of parameters: 1
+fields:
+  Boundary.Projective.Flag.X₁ : Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels 4))
+  Boundary.Projective.Flag.S₁ : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels 4))
+  Boundary.Projective.Flag.X₂ : Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels 4))
+  Boundary.Projective.Flag.S₂ : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels 4))
+  Boundary.Projective.Flag.X₃ : Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels 4))
+  Boundary.Projective.Flag.S₃ : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels 4))
+  Boundary.Projective.Flag.X₄ : Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels 4))
+  Boundary.Projective.Flag.S₄ : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels 4))
+  Boundary.Projective.Flag.initial : Boundary.Projective.Face 16 (Boundary.Projective.grass 4)
+      (Boundary.Projective.tree Z)
+  Boundary.Projective.Flag.start : Boundary.Projective.Region 16 (Boundary.Projective.grass 4)
+      (Boundary.Projective.tree Z)
+  Boundary.Projective.Flag.first : Boundary.Projective.Step 15 (Boundary.Projective.grass 4)
+      (Boundary.Projective.tree Z) self.X₁ self.S₁
+  Boundary.Projective.Flag.second : Boundary.Projective.Step 14 self.X₁ self.S₁ self.X₂ self.S₂
+  Boundary.Projective.Flag.third : Boundary.Projective.Step 13 self.X₂ self.S₂ self.X₃ self.S₃
+  Boundary.Projective.Flag.fourth : Boundary.Projective.Step 12 self.X₃ self.S₃ self.X₄ self.S₄
+constructor:
+  Boundary.Projective.Flag.mk {Z : Boundary.Mat 10 8 ℝ}
+    (X₁ : Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels 4)))
+    (S₁ : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels 4)))
+    (X₂ : Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels 4)))
+    (S₂ : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels 4)))
+    (X₃ : Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels 4)))
+    (S₃ : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels 4)))
+    (X₄ : Set.{0} (Boundary.Projective.CLine (Boundary.Projective.Labels 4)))
+    (S₄ : Set.{0} (Boundary.Projective.RLine (Boundary.Projective.Labels 4)))
+    (initial : Boundary.Projective.Face 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z))
+    (start : Boundary.Projective.Region 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z))
+    (first : Boundary.Projective.Step 15 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) X₁ S₁)
+    (second : Boundary.Projective.Step 14 X₁ S₁ X₂ S₂) (third : Boundary.Projective.Step 13 X₂ S₂ X₃ S₃)
+    (fourth : Boundary.Projective.Step 12 X₃ S₃ X₄ S₄) : Boundary.Projective.Flag Z
+def Boundary.Projective.Witness : Boundary.Mat 10 8 ℝ → Prop :=
+fun Z =>
+  ∃ f,
+    Boundary.Projective.Patch (Boundary.Projective.inside f.X₄ f.S₄) 8 ∧
+      Boundary.Projective.Patch (Boundary.Projective.inside f.X₄ f.S₄) 12 ∧
+        (∀ (d : ℕ), ¬Boundary.Projective.atlas d f.X₄ f.S₄) ∧
+          ∀ (x : Boundary.Projective.RLine (Boundary.Projective.Labels 4)),
+            Membership.mem.{0, 0} f.S₄ x →
+              Membership.mem.{0, 0} (Boundary.Projective.tree Z) x ∧
+                Membership.mem.{0, 0} (Boundary.Projective.boundary f.X₃ f.S₃) x ∧
+                  Membership.mem.{0, 0} (closure.{0} (Boundary.Projective.inside f.X₃ f.S₃)) x ∧
+                    Membership.mem.{0, 0} (closure.{0} (SDiff.sdiff.{0} (Boundary.Projective.real f.X₃) f.S₃)) x
+@TauCeti.IsSemialgebraic.image_eval.{u_1, u_2,
+    u_3} : ∀ {σ : Type u_1} {τ : Type u_2} {R : Type u_3} [inst : CommRing.{u_3} R] [inst_1 : LinearOrder.{u_3} R]
+  [TauCeti.HasSemialgebraicProjections.{u_3} R] [Finite.{u_1 + 1} σ] [Finite.{u_2 + 1} τ]
+  {s : Set.{max u_1 u_3} (σ → R)},
+  TauCeti.IsSemialgebraic.{u_1, u_3} s →
+    ∀ (p : τ → MvPolynomial.{u_1, u_3} σ R),
+      TauCeti.IsSemialgebraic.{u_2, u_3}
+        (Set.image.{max u_1 u_3, max u_3 u_2} (fun x i => (MvPolynomial.eval.{u_3, u_1} x) (p i)) s)
+'TauCeti.IsSemialgebraic.image_eval' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.no_injection_of_lt : ∀ {m n : ℕ},
+  LT.lt.{0} m n →
+    ∀ (V : Set.{0} (Fin n → ℝ)),
+      IsOpen.{0} V →
+        Set.Nonempty.{0} V → ∀ (f : (Fin n → ℝ) → Fin m → ℝ), ContinuousOn.{0, 0} f V → ¬Set.InjOn.{0, 0} f V
+'Boundary.no_injection_of_lt' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.genericFrame_eval : ∀ {k n : ℕ} (x : Boundary.Projective.Entries k n → ℝ),
+  Eq.{1} (Matrix.map.{0, 0, 0, 0} (Boundary.Projective.genericFrame k n) ⇑(MvPolynomial.eval.{0, 0} x))
+    (Boundary.Projective.matrixAt x)
+'Boundary.Projective.genericFrame_eval' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.minorAt_eval : ∀ {k n : ℕ} (x : Boundary.Projective.Entries k n → ℝ)
+  (i : Boundary.Projective.Selection k n),
+  Eq.{1} ((MvPolynomial.eval.{0, 0} x) (Boundary.Projective.minorAt i))
+    (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} (Boundary.Projective.matrixAt x) id.{1} ↑i))
+'Boundary.Projective.minorAt_eval' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.weighted_eval : ∀ {k n : ℕ} (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ)
+  (x : Boundary.Projective.Entries k n → ℝ),
+  Eq.{1} (fun i => (MvPolynomial.eval.{0, 0} x) (Boundary.Projective.weighted Z i))
+    (HSMul.hSMul.{0, 0, 0} (x Option.none.{0})
+      (Boundary.Projective.minors (HMul.hMul.{0, 0, 0} (Boundary.Projective.matrixAt x) Z)))
+'Boundary.Projective.weighted_eval' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.sources_semialgebraic : ∀ (k n : ℕ),
+  TauCeti.IsSemialgebraic.{0, 0} (Set.ofPred.{0} fun x => Boundary.SourceFrame (Boundary.Projective.matrixAt x))
+'Boundary.Projective.sources_semialgebraic' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.vectors_tree : ∀ {k n : ℕ} (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ),
+  Eq.{1} (Boundary.Projective.vectors (Boundary.Projective.tree Z))
+    (Compl.compl.{0} (Singleton.singleton.{0, 0} 0) ∩
+      Set.image.{0, 0} (fun x i => (MvPolynomial.eval.{0, 0} x) (Boundary.Projective.weighted Z i))
+        (Set.ofPred.{0} fun x => Boundary.SourceFrame (Boundary.Projective.matrixAt x)))
+'Boundary.Projective.vectors_tree' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.tree_signs : ∀ {k n : ℕ} (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ),
+  Boundary.Projective.signs (Boundary.Projective.tree Z)
+'Boundary.Projective.tree_signs' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.range_signs : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ}
+  (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n) (hp : Boundary.Positive Z),
+  Boundary.Projective.signs (Set.range.{0, 1} (Boundary.Projective.mapPlane hn hp))
+'Boundary.Projective.range_signs' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Patch.image : ∀ {α β : Type} [inst : TopologicalSpace.{0} α] [inst_1 : TopologicalSpace.{0} β]
+  {n : ℕ} {S : Set.{0} α},
+  Boundary.Projective.Patch S n →
+    ∀ {f : α → β}, Topology.IsEmbedding.{0, 0} f → Boundary.Projective.Patch (Set.image.{0, 0} f S) n
+'Boundary.Projective.Patch.image' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.chart_dimensions : ∀ {α : Type} [inst : TopologicalSpace.{0} α] {m n : ℕ} [Nonempty.{1} α]
+  [ChartedSpace.{0, 0} (Fin m → ℝ) α] [ChartedSpace.{0, 0} (Fin n → ℝ) α], Eq.{1} m n
+'Boundary.Projective.chart_dimensions' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Patch.dimension : ∀ {α : Type} [inst : TopologicalSpace.{0} α] {m n : ℕ} {S : Set.{0} α},
+  Boundary.Projective.Patch S m → Nonempty.{1} (ChartedSpace.{0, 0} (EuclideanSpace.{0, 0} ℝ (Fin n)) ↑S) → Eq.{1} m n
+'Boundary.Projective.Patch.dimension' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Patch.incompatible : ∀ {α : Type} [inst : TopologicalSpace.{0} α] {m n : ℕ} {S : Set.{0} α},
+  Boundary.Projective.Patch S m →
+    Boundary.Projective.Patch S n →
+      Ne.{1} m n → ∀ (d : ℕ), ¬Nonempty.{1} (ChartedSpace.{0, 0} (EuclideanSpace.{0, 0} ℝ (Fin d)) ↑S)
+'Boundary.Projective.Patch.incompatible' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Face.descend : ∀ {ι : Type} [Fintype.{0} ι] {n : ℕ} {X Y : Set.{0} (Boundary.Projective.CLine ι)}
+  {S T : Set.{0} (Boundary.Projective.RLine ι)},
+  Boundary.Projective.Face (HAdd.hAdd.{0, 0, 0} n 1) X S →
+    Boundary.Projective.divisor X S Y n →
+      Eq.{1} T (Boundary.Projective.piece X S Y) →
+        Boundary.Projective.Patch (Boundary.Projective.inside Y T) n → Boundary.Projective.Step n X S Y T
+'Boundary.Projective.Face.descend' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Step.propagate : ∀ {ι : Type} {n : ℕ} {X Y : Set.{0} (Boundary.Projective.CLine ι)}
+  {S T : Set.{0} (Boundary.Projective.RLine ι)},
+  Boundary.Projective.Step n X S Y T →
+    Boundary.Projective.Atlases (HAdd.hAdd.{0, 0, 0} n 1) X S → Boundary.Projective.Atlases n Y T
+'Boundary.Projective.Step.propagate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.model_irreducible : ∀ (X : Boundary.Pivot.Plucker.Cone),
+  IsIrreducible.{0} (Boundary.Projective.model ↑X)
+'Boundary.Projective.model_irreducible' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.generated_model : ∀ {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane},
+  Boundary.ABL.generatedByInterior X S →
+    Eq.{1}
+      (closure.{0}
+        (Set.image.{0, 0} Boundary.Projective.inclusion
+          (Boundary.Projective.inside (Boundary.Projective.model ↑X) (Set.image.{0, 0} Boundary.Projective.embed S))))
+      (Boundary.Projective.model ↑X)
+'Boundary.Projective.generated_model' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.patch_model : ∀ {n : ℕ} {X : Boundary.Pivot.Plucker.Cone} {S : Set.{0} Boundary.Pivot.Plane},
+  Boundary.ABL.Patch (Boundary.ABL.inside (Boundary.ABL.real X) S) n →
+    Boundary.Projective.Patch
+      (Boundary.Projective.inside (Boundary.Projective.model ↑X) (Set.image.{0, 0} Boundary.Projective.embed S)) n
+'Boundary.Projective.patch_model' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.assigned_model : ∀ {n : ℕ} {X Y : Boundary.Pivot.Plucker.Cone}
+  {S T : Set.{0} Boundary.Pivot.Plane},
+  Boundary.Projective.Face (HAdd.hAdd.{0, 0, 0} n 1) (Boundary.Projective.model ↑X)
+      (Set.image.{0, 0} Boundary.Projective.embed S) →
+    Boundary.ABL.Assigned n X S Y T →
+      Boundary.Projective.Step n (Boundary.Projective.model ↑X) (Set.image.{0, 0} Boundary.Projective.embed S)
+        (Boundary.Projective.model ↑Y) (Set.image.{0, 0} Boundary.Projective.embed T)
+'Boundary.Projective.assigned_model' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.tree_face : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z →
+    Boundary.Projective.Face 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) ∧
+      Boundary.Projective.Region 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z)
+'Boundary.Projective.tree_face' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.initial_range : ∀ {Z : Boundary.Data} (hz : Boundary.Positive Z),
+  Boundary.Projective.Region 16 (Boundary.Projective.grass 4) (Set.range.{0, 1} (Boundary.Projective.mapPlane ⋯ hz))
+'Boundary.Projective.initial_range' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.tree_recursion_iff : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z →
+    (Boundary.Projective.Recursive 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) ↔
+      Boundary.Projective.Atlases 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z))
+'Boundary.Projective.tree_recursion_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.positive_flag : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z → Nonempty.{1} (Boundary.Projective.Flag Z)
+'Boundary.Projective.positive_flag' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Flag.in_tree : ∀ {Z : Boundary.Data} (f : Boundary.Projective.Flag Z),
+  f.S₄ ⊆ Boundary.Projective.tree Z
+'Boundary.Projective.Flag.in_tree' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Flag.sources : ∀ {Z : Boundary.Data} (f : Boundary.Projective.Flag Z) (hp : Boundary.Positive Z)
+  (x : Boundary.Projective.RLine (Boundary.Projective.Labels 4)),
+  Membership.mem.{0, 0} f.S₄ x → ∃ W, Eq.{1} (Boundary.Projective.mapPlane ⋯ hp W) x
+'Boundary.Projective.Flag.sources' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Flag.last_atlas : ∀ {Z : Boundary.Data} (f : Boundary.Projective.Flag Z),
+  Boundary.Projective.Atlases 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) →
+    Boundary.Projective.atlas 12 f.X₄ f.S₄
+'Boundary.Projective.Flag.last_atlas' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Flag.impossible : ∀ {Z : Boundary.Data} (f : Boundary.Projective.Flag Z),
+  Boundary.Projective.Patch (Boundary.Projective.inside f.X₄ f.S₄) 8 → ∀ (d : ℕ), ¬Boundary.Projective.atlas d f.X₄ f.S₄
+'Boundary.Projective.Flag.impossible' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Flag.fails : ∀ {Z : Boundary.Data} (f : Boundary.Projective.Flag Z),
+  Boundary.Projective.Patch (Boundary.Projective.inside f.X₄ f.S₄) 8 →
+    ¬Boundary.Projective.Atlases 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z)
+'Boundary.Projective.Flag.fails' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.witness_of_patch : ∀ {Z : Boundary.Data} (f : Boundary.Projective.Flag Z),
+  Boundary.Projective.Patch (Boundary.Projective.inside f.X₄ f.S₄) 8 → Boundary.Projective.Witness Z
+'Boundary.Projective.witness_of_patch' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.witness_of_failure : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z → Boundary.ABL.FlagFailure Z → Boundary.Projective.Witness Z
+'Boundary.Projective.witness_of_failure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.Witness.fails : ∀ {Z : Boundary.Data},
+  Boundary.Projective.Witness Z →
+    ¬Boundary.Projective.Atlases 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) ∧
+      ¬Boundary.Projective.Recursive 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z) ∧
+        ∀ (normal : Bool),
+          ¬Boundary.Canonical.PositiveGeometry normal 16 (Boundary.Projective.grass 4) (Boundary.Projective.tree Z)
+'Boundary.Projective.Witness.fails' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.witnesses_near : ∀ᶠ (Z : Boundary.Data) in nhds.{0} Boundary.sample,
+  Boundary.Positive Z ∧ Boundary.Projective.Witness Z
+'Boundary.Projective.witnesses_near' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.open_witnesses : ∃ V,
+  IsOpen.{0} V ∧
+    Membership.mem.{0, 0} V Boundary.sample ∧
+      ∀ (Z : Boundary.Mat 10 8 ℝ),
+        Membership.mem.{0, 0} V Z →
+          (∀ (s : Fin 8 → Fin 10),
+              StrictMono.{0, 0} s → LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))) ∧
+            Boundary.Projective.Witness Z
+'Boundary.Projective.open_witnesses' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.witness_in_every_open : ∀ {U : Set.{0} (Boundary.Mat 10 8 ℝ)},
+  Boundary.RealZariskiOpen U →
+    Set.Nonempty.{0} U →
+      ∃ Z,
+        Membership.mem.{0, 0} U Z ∧
+          (∀ (s : Fin 8 → Fin 10),
+              StrictMono.{0, 0} s → LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))) ∧
+            Boundary.Projective.Witness Z
+'Boundary.Projective.witness_in_every_open' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.no_fixed_dimension : ¬∃ U,
+    Boundary.RealZariskiOpen U ∧
+      Set.Nonempty.{0} U ∧
+        ∀ (Z : Boundary.Mat 10 8 ℝ),
+          Membership.mem.{0, 0} U Z →
+            (∀ (s : Fin 8 → Fin 10),
+                StrictMono.{0, 0} s → LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))) →
+              ∀ (f : Boundary.Projective.Flag Z), ∃ d, Boundary.Projective.atlas d f.X₄ f.S₄
+'Boundary.Projective.no_fixed_dimension' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
