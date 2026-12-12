@@ -132,3 +132,7 @@ Owner 在 03:50 UTC 将资源优先级调整至 Ising 全律唯一性。各子�
 * `positive_flag` 给出每个正矩阵的射影四步与十二维开片。
 * `four_in_every_open` 给出每个非空实 Zariski 开集中的正矩阵及有八维、十二维开片和第三层内外逼近的真实链。`no_open_at_four` 不再需要主证明中从正几何假设取出的有限符号条件。它没有附加前提。
 * `joint_in_every_open` 在同一条链中印证独立 A.2 路线。A.1 否证的 `Minimal` 没有导入 `Joint`、`NonNormal` 或放宽定义的比较。纸稿中更强的逐个正矩阵双开片主张没有由此核验。完整带定向和留数的 P2 题面仍受原有 Comparator 空缺所限。
+
+## 2026-12-12 06:24 UTC
+
+顶层稠密性方向和十六维图册已通过。新增三个本地证明文件 246 行。另有 GDM 上游最小移植四份 921 行，[来源与原始 SHA-256](../output/lean/PaperLib/Analysis/ExpPolynomial/ORIGIN)齐备。`Multiplicity` 1.3 秒、`SignBound` 2.2 秒、`Kernel` 1.1 秒、`Gaussian` 1 秒、`Smoothing` 6.2 秒、`FrameCover` 2 秒、`Interior` 6.3 秒。06:17 UTC 共享周余额 47%。[18 项审计](../output/lean/audit/Interior.txt)已逐项对照。继续核验实像闭性和有序 Plücker 标号的齐次符号描述。

@@ -1,0 +1,101 @@
+def Boundary.SourceFrame : {k n : ℕ} → Boundary.Mat k n ℝ → Prop :=
+fun {k n} C =>
+  Boundary.Nonnegative C ∧
+    ∃ s, StrictMono.{0, 0} s ∧ LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} C id.{1} s))
+def Boundary.StrictFrame : {k n : ℕ} → Boundary.Mat k n ℝ → Prop :=
+fun {k n} C =>
+  ∀ (s : Fin k → Fin n),
+    StrictMono.{0, 0} s → LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} C id.{1} s))
+def Matrix.gaussianSmoothing : (m : ℕ) → ℝ → Matrix.{0, 0, 0} (Fin m) (Fin m) ℝ :=
+fun m t =>
+  Matrix.of.{0, 0, 0} fun i j =>
+    Real.exp (HMul.hMul.{0, 0, 0} (Neg.neg.{0} t) (HPow.hPow.{0, 0, 0} (HSub.hSub.{0, 0, 0} ↑↑i ↑↑j) 2))
+@[reducible] def Boundary.Pivot.FullFrame : Type :=
+Subtype.{1} fun Y => Eq.{1} (Module.finrank.{0, 0} ℝ ↥(Boundary.Pivot.rowSpace Y)) 4
+structure Boundary.Pivot.Plane : Type
+number of parameters: 0
+fields:
+  Boundary.Pivot.Plane.space : Submodule.{0, 0} ℝ (Fin 8 → ℝ)
+  Boundary.Pivot.Plane.dimension : Eq.{1} (Module.finrank.{0, 0} ℝ ↥self.space) 4
+constructor:
+  Boundary.Pivot.Plane.mk (space : Submodule.{0, 0} ℝ (Fin 8 → ℝ))
+    (dimension : Eq.{1} (Module.finrank.{0, 0} ℝ ↥space) 4) : Boundary.Pivot.Plane
+def Boundary.Pivot.amplituhedron : Boundary.Data → Set.{0} Boundary.Pivot.Plane :=
+fun Z =>
+  Set.ofPred.{0} fun V =>
+    ∃ C, Boundary.SourceFrame C ∧ Eq.{1} (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} C Z)) V.space
+@PaperLib.Real.sum_zeroMultiplicity_expPoly_le_card_sub_one : ∀ {m : ℕ} {c lam : Fin m → ℝ},
+  StrictMono.{0, 0} lam →
+    (∃ i, Ne.{1} (c i) 0) →
+      ∀ {S : Finset.{0} ℝ} {mult : ℝ → ℕ},
+        (∀ (x : ℝ),
+            Membership.mem.{0, 0} S x →
+              LE.le.{0} 1 (mult x) ∧ PaperLib.Real.HasZeroMultiplicityAt (PaperLib.Real.expPoly c lam) x (mult x)) →
+          LE.le.{0} (∑ x ∈ S, mult x) (HSub.hSub.{0, 0, 0} m 1)
+'PaperLib.Real.sum_zeroMultiplicity_expPoly_le_card_sub_one' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@PaperLib.Real.det_exp_mul_pos : ∀ {n : ℕ} {x y : Fin n → ℝ},
+  StrictMono.{0, 0} x →
+    StrictMono.{0, 0} y →
+      LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.of.{0, 0, 0} fun i j => Real.exp (HMul.hMul.{0, 0, 0} (x i) (y j))))
+'PaperLib.Real.det_exp_mul_pos' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Matrix.gaussianSmoothing_minor_pos : ∀ {m k : ℕ} {t : ℝ},
+  LT.lt.{0} 0 t →
+    ∀ {s r : Fin k → Fin m},
+      StrictMono.{0, 0} s →
+        StrictMono.{0, 0} r →
+          LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} (Matrix.gaussianSmoothing m t) s r))
+'Matrix.gaussianSmoothing_minor_pos' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Matrix.tendsto_gaussianSmoothing_atTop : ∀ (m : ℕ),
+  Filter.Tendsto.{0, 0} (Matrix.gaussianSmoothing m) Filter.atTop.{0} (nhds.{0} 1)
+'Matrix.tendsto_gaussianSmoothing_atTop' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.strictFrame_open : ∀ {k n : ℕ}, IsOpen.{0} (Set.ofPred.{0} fun C => Boundary.StrictFrame C)
+'Boundary.strictFrame_open' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.StrictFrame.source : ∀ {k n : ℕ} {C : Boundary.Mat k n ℝ},
+  Boundary.StrictFrame C → LE.le.{0} k n → Boundary.SourceFrame C
+'Boundary.StrictFrame.source' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.SourceFrame.smooth : ∀ {k n : ℕ} {C : Boundary.Mat k n ℝ},
+  Boundary.SourceFrame C →
+    ∀ {t : ℝ}, LT.lt.{0} 0 t → Boundary.StrictFrame (HMul.hMul.{0, 0, 0} C (Matrix.gaussianSmoothing n t))
+'Boundary.SourceFrame.smooth' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.tendsto_smooth : ∀ {k n : ℕ} (C : Boundary.Mat k n ℝ),
+  Filter.Tendsto.{0, 0} (fun t => HMul.hMul.{0, 0, 0} C (Matrix.gaussianSmoothing n t)) Filter.atTop.{0} (nhds.{0} C)
+'Boundary.tendsto_smooth' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.strict_dense : ∀ {k n : ℕ} {C : Boundary.Mat k n ℝ},
+  Boundary.SourceFrame C → Membership.mem.{0, 0} (closure.{0} (Set.ofPred.{0} fun A => Boundary.StrictFrame A)) C
+'Boundary.strict_dense' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.graph_through : ∀ (Y : Boundary.Pivot.FullFrame),
+  ∃ B,
+    Ne.{1} (Matrix.det.{0, 0} B) 0 ∧
+      ∃ U,
+        Ne.{1} (Matrix.det.{0, 0} U) 0 ∧
+          ∃ x,
+            Eq.{1} (HMul.hMul.{0, 0, 0} U (HMul.hMul.{0, 0, 0} (Boundary.Pivot.lift (Boundary.Pivot.unflatten x)) B)) ↑Y
+'Boundary.Pivot.graph_through' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.plane_chart : ∀ (p : Boundary.Pivot.Plane),
+  ∃ B,
+    ∃ (hB : Ne.{1} (Matrix.det.{0, 0} B) 0), Membership.mem.{0, 0} (Set.range.{0, 1} (Boundary.Pivot.graphPoint B hB)) p
+'Boundary.Pivot.plane_chart' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.plane_atlas : Nonempty.{1} (ChartedSpace.{0, 0} Boundary.Coord Boundary.Pivot.Plane)
+'Boundary.Pivot.plane_atlas' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.ambient_atlas : Nonempty.{1}
+  (ChartedSpace.{0, 0} (EuclideanSpace.{0, 0} ℝ (Fin 16)) Boundary.Pivot.Plane)
+'Boundary.Pivot.ambient_atlas' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.open_atlas : ∀ {S : Set.{0} Boundary.Pivot.Plane},
+  IsOpen.{0} S → Nonempty.{1} (ChartedSpace.{0, 0} (EuclideanSpace.{0, 0} ℝ (Fin 16)) ↑S)
+'Boundary.Pivot.open_atlas' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.external_retraction : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z → ∃ L, Eq.{1} (HMul.hMul.{0, 0, 0} L Z) 1
+'Boundary.Pivot.external_retraction' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.continuous_targetFrame : ∀ {Z : Boundary.Data} (hz : Boundary.Positive Z),
+  Continuous.{0, 0} (Boundary.Pivot.targetFrame hz)
+'Boundary.Pivot.continuous_targetFrame' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.strict_interior : ∀ {Z : Boundary.Data} (hz : Boundary.Positive Z) (C : Boundary.Pivot.SourcePoints),
+  Boundary.StrictFrame ↑C →
+    Membership.mem.{0, 0} (interior.{0} (Boundary.Pivot.amplituhedron Z))
+      (Boundary.Pivot.plane (Boundary.Pivot.targetFrame hz C))
+'Boundary.Pivot.strict_interior' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.image_subset_closure_interior : ∀ {Z : Boundary.Data},
+  Boundary.Positive Z → Boundary.Pivot.amplituhedron Z ⊆ closure.{0} (interior.{0} (Boundary.Pivot.amplituhedron Z))
+'Boundary.Pivot.image_subset_closure_interior' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

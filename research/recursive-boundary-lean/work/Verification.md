@@ -108,3 +108,7 @@
 | 06:16 | [Joint](../output/projection/audit/Joint.txt) 124 行 | 6 | **同一条链**第四个分量的实内点障碍及特定实点处的复局部环不整闭。 |
 
 [Four 第 60–124 行](../output/projection/audit/Four.txt#L60-L124)可直接复核 `Step`、`Obstruction`、`FourCuts`、`HasFlag` 和 `ManifoldAtFour`。后者仅要求每条按 A.1 取出的四步链在终点容许与复维数一致的欧氏图册。它不含有限符号、初始闭性、原题先前各层成立、正规性或微分形式的假设。第 243–244 行的 `positive_flag` 覆盖每个正矩阵。第 250–262 行的双开片障碍只覆盖一个欧氏开族及其与每个非空实 Zariski 开集的交。第 263–279 行从完整区域必要递归推出该单一图册条件，形式化其否定，并精确展示从外部完整谓词传递所需的前提。
+
+## 顶层内点、稠密性和实图册
+
+06:24 UTC，`../../work/check lake env lean audit/Interior.lean` 返回 0。[原始输出](../output/lean/audit/Interior.txt) 101 行、18 条类型与公理查询均通过，仅三个标准公理。GDM 指数核行列式正性、Gaussian 平滑和极限都由本机在当前锁定版本编过。随后证明严格正源映入顶层内点、任意非负源都可由严格源逼近、全部实点有十六维图册。此报告只给出实像包含于内点闭包的方向。闭性还要单独核验。

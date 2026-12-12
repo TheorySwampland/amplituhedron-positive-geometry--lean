@@ -1,0 +1,30 @@
+Gaussian smoothing of maximal minors
+
+Repository         https://github.com/google-deepmind/formal-papers
+Revision           6fbdced1be1cb1154052f19f5ca64052e32dc819
+Author             The PaperLib contributors
+License            Apache-2.0, included at ../../LICENSE
+Original compiler  leanprover/lean4:v4.36.0
+Original Mathlib   fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+Local compiler     leanprover/lean4:v4.37.0-rc1
+Local Mathlib      31ce06eaadf4a200c0e1407c5f10953cf606b8f8
+
+SHA-256 and upstream file
+07c21ca1cb34ac4c99e36a636ce5df6016e648aeb9675f8f9205d3c5e6812fde  PaperLib/Analysis/Polynomial/ExpPolynomial/Basic.lean
+dc8b4170c804932d182673ed1d078c9bb87f968ecae6c3ded5a13da7e4be1307  PaperLib/Analysis/TotalPositivity/Basic.lean
+851cfec77bab2398167f1e5b26900f5a973b68f33326f94e86c92116b1f4c92a  PaperLib/Analysis/TotalPositivity/Density.lean
+
+The first source is divided after its multiplicity and sign-count arguments.
+Multiplicity.lean retains lines 7–9 and 44–321. SignBound.lean retains lines
+323–732. Kernel.lean retains lines 793–869. The namespace and public-section
+headers are repeated as needed. The Finset-indexed extensions and terminal
+witnesses are omitted. The determinant theorem keeps its complete upstream
+statement and proof.
+
+Gaussian.lean uses lines 260–272 from TotalPositivity/Basic, and the matrix,
+factorization and limit from lines 56–101 and 109–134 of Density. Apply the
+exponential determinant theorem directly to the selected rows and columns.
+No import of the rest of the total positivity package is needed. The upstream
+Whitney density theorem applies to a matrix with nonnegative minors of ALL
+sizes. The hypothesis on the source here controls its ordered maximal minors
+only, so the last step uses the project's Cauchy–Binet expansion.
