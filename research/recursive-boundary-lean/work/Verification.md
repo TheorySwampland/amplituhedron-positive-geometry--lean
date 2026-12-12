@@ -158,3 +158,7 @@
 ## 标准图与局部环
 
 [Normal](../output/projection/audit/Normal.lean) 经单独进程核对[51 项类型和公理](../output/projection/audit/Normal.txt)。全部仅有 `propext`、`Classical.choice`、`Quot.sound`。无诊断。[联合结论](../output/projection/audit/Normal.txt#L421-L462)和[变换过程](ChartRing.md)使用的环恰好是 `Canonical.Normal` 检验的复标准仿射图坐标环。
+
+## Mathlib Grassmannian
+
+[Grass](../output/projection/audit/Grass.lean) 以独立进程核对[60 项类型和传递公理](../output/projection/audit/Grass.txt)。无诊断，全部仅含 `propext`、`Classical.choice`、`Quot.sound`。含五项上游声明，两个全尺寸否证见[328 至 364 行](../output/projection/audit/Grass.txt#L328-L364)。[文献对应](Grassmannian.md)说明商秩、实部、子空间映射与通常 Plücker 坐标。

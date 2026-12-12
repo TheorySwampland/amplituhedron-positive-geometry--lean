@@ -1,0 +1,364 @@
+def Boundary.Projective.increasing : {k : ℕ} → ↑(Boundary.Projective.Columns k) → Boundary.Projective.Labels k :=
+fun {k} j => ⇑((Equiv.symm.{1, 1} Set.powersetCard.ofFinEmbEquiv.{0}) j)
+def Boundary.Projective.alternating : (k : ℕ) →
+  (K : Type) →
+    [inst : Field.{0} K] →
+      LinearMap.{0, 0, 0, 0} (RingHom.id.{0} K) (↑(Boundary.Projective.Columns k) → K)
+        (Boundary.Projective.Labels k → K) :=
+fun k K [Field.{0} K] => LinearMap.pi.{0, 0, 0, 0} fun i => Exists.choose.{1} ⋯
+def Boundary.Projective.pad : {k : ℕ} →
+  {K : Type} →
+    [inst : Field.{0} K] →
+      Projectivization.{0, 0} K (↑(Boundary.Projective.Columns k) → K) →
+        Projectivization.{0, 0} K (Boundary.Projective.Labels k → K) :=
+fun {k} {K} [Field.{0} K] x => Projectivization.map.{0, 0, 0, 0} (Boundary.Projective.alternating k K) ⋯ x
+def Boundary.Projective.encode : {k : ℕ} →
+  {K : Type} →
+    [inst : Field.{0} K] → Boundary.Projective.Gr K k → Projectivization.{0, 0} K (Boundary.Projective.Labels k → K) :=
+fun {k} {K} [Field.{0} K] W => Boundary.Projective.pad (TauCeti.finiteGrassmannian.pluckerMap.{0} W)
+@[reducible] def Boundary.Projective.GrMod : (K : Type) → [Field.{0} K] → ℕ → Type :=
+fun K [Field.{0} K] k =>
+  Module.Grassmannian.{0, 0} K (Fin (HAdd.hAdd.{0, 0, 0} k 4) → K) (HSub.hSub.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} k 4) k)
+def Boundary.Projective.moduleEquiv : (K : Type) →
+  [inst : Field.{0} K] → (k : ℕ) → Equiv.{1, 1} (Boundary.Projective.Gr K k) (Boundary.Projective.GrMod K k) :=
+fun K [Field.{0} K] k => TauCeti.finiteGrassmannian.equivModuleGrassmannian.{0} K ⋯
+def Boundary.Projective.relation : {k : ℕ} →
+  (R : Type) →
+    [inst : CommRing.{0} R] →
+      Boundary.Projective.Labels k →
+        Boundary.Projective.Labels k → MvPolynomial.{0, 0} (Boundary.Projective.Labels k) R :=
+fun {k} R [CommRing.{0} R] I J =>
+  HSub.hSub.{0, 0, 0} (Boundary.Projective.detList (Boundary.Projective.rebuild MvPolynomial.X.{0, 0} I) J)
+    (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} (MvPolynomial.X.{0, 0} I) (HSub.hSub.{0, 0, 0} k 1))
+      (MvPolynomial.X.{0, 0} J))
+def Boundary.Projective.positivePart : (k n : ℕ) → Set.{0} (TauCeti.finiteGrassmannian.{0} ℝ k n) :=
+fun k n => Set.ofPred.{0} fun W => ∃ C, Boundary.Nonnegative C ∧ Eq.{1} (Boundary.spanRows C) ↑W
+def Boundary.Projective.push : {k n : ℕ} →
+  {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ} →
+    LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+      Boundary.Positive Z → ↑(Boundary.Projective.positivePart k n) → Boundary.Projective.Gr ℝ k :=
+fun {k n} {Z} hn hp W => Subtype.mk.{1} (Submodule.map.{0, 0, 0, 0} (Matrix.vecMulLinear.{0, 0, 0} Z) ↑↑W) ⋯
+def Boundary.Projective.pluckerPoint : {k : ℕ} →
+  {K : Type} →
+    [inst : Field.{0} K] →
+      Boundary.Projective.GrMod K k → Projectivization.{0, 0} K (Boundary.Projective.Labels k → K) :=
+fun {k} {K} [Field.{0} K] W => Boundary.Projective.encode ((Equiv.symm.{1, 1} (Boundary.Projective.moduleEquiv K k)) W)
+@[reducible] def Boundary.Projective.SourceGrass : ℕ → ℕ → Type :=
+fun k n => Module.Grassmannian.{0, 0} ℝ (Fin n → ℝ) (HSub.hSub.{0, 0, 0} n k)
+def Boundary.Projective.nonnegative : (k n : ℕ) → Set.{0} (Boundary.Projective.SourceGrass k n) :=
+fun k n =>
+  Set.ofPred.{0} fun W =>
+    ∃ A, Boundary.Nonnegative A ∧ Eq.{1} (Boundary.spanRows A) (Module.Grassmannian.toSubmodule.{0, 0} W)
+def Boundary.Projective.project : {k n : ℕ} →
+  {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ} →
+    LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+      Boundary.Positive Z → ↑(Boundary.Projective.nonnegative k n) → Boundary.Projective.GrMod ℝ k :=
+fun {k n} {Z} hn hp W =>
+  (Boundary.Projective.moduleEquiv ℝ k)
+    (Boundary.Projective.push hn hp ((Equiv.symm.{1, 1} (Boundary.Projective.equivSource hn)) W))
+@Matrix.exists_det_submatrix_eq_sign_mul_plucker.{u_1,
+    u_2} : ∀ {R : Type u_1} {ι : Type u_2} [inst : CommRing.{u_1} R] [inst_1 : LinearOrder.{u_2} ι] {p : ℕ}
+  (A : Matrix.{0, u_2, u_1} (Fin p) ι R) (e : Function.Embedding.{1, u_2 + 1} (Fin p) ι),
+  ∃ σ,
+    Eq.{u_1 + 1} (Matrix.det.{u_1, 0} (Matrix.submatrix.{u_1, 0, 0, u_2, 0} A id.{1} ⇑e))
+      (HMul.hMul.{u_1, u_1, u_1} (↑↑(Equiv.Perm.sign.{0} σ))
+        (TauCeti.plucker.{u_1, u_2} (Matrix.row.{u_1, 0, u_2} A) (Set.powersetCard.ofFinEmb.{u_2} p ι e)))
+'Matrix.exists_det_submatrix_eq_sign_mul_plucker' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@TauCeti.finiteGrassmannian.pluckerMap_frameSpan.{u_1} : ∀ {𝕜 : Type u_1} [inst : Field.{u_1} 𝕜] {r N : ℕ}
+  (f : TauCeti.finiteFullRankFrame.{u_1} 𝕜 r N),
+  Eq.{u_1 + 1} (TauCeti.finiteGrassmannian.pluckerMap.{u_1} (TauCeti.finiteGrassmannian.frameSpan.{u_1} f))
+    (Projectivization.mk.{u_1, u_1} 𝕜 (TauCeti.plucker.{u_1, 0} ↑f) ⋯)
+'TauCeti.finiteGrassmannian.pluckerMap_frameSpan' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@TauCeti.finiteGrassmannian.pluckerMap_injective.{u_1} : ∀ {𝕜 : Type u_1} [inst : Field.{u_1} 𝕜] {r N : ℕ},
+  Function.Injective.{u_1 + 1, u_1 + 1} TauCeti.finiteGrassmannian.pluckerMap.{u_1}
+'TauCeti.finiteGrassmannian.pluckerMap_injective' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@TauCeti.finiteGrassmannian.isOpenQuotientMap_frameSpan.{u_1} : ∀ {𝕜 : Type u_1} [inst : Field.{u_1} 𝕜] {r N : ℕ}
+  [inst_1 : TopologicalSpace.{u_1} 𝕜] [IsTopologicalRing.{u_1} 𝕜],
+  IsOpenQuotientMap.{u_1, u_1} TauCeti.finiteGrassmannian.frameSpan.{u_1}
+'TauCeti.finiteGrassmannian.isOpenQuotientMap_frameSpan' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@TauCeti.finiteGrassmannian.toSubmodule_equivModuleGrassmannian_apply.{u_1} : ∀ {𝕜 : Type u_1} [inst : Field.{u_1} 𝕜]
+  {r N : ℕ} (h : LE.le.{0} r N) (V : TauCeti.finiteGrassmannian.{u_1} 𝕜 r N),
+  Eq.{u_1 + 1}
+    (Module.Grassmannian.toSubmodule.{u_1, u_1} ((TauCeti.finiteGrassmannian.equivModuleGrassmannian.{u_1} 𝕜 h) V)) ↑V
+'TauCeti.finiteGrassmannian.toSubmodule_equivModuleGrassmannian_apply' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Boundary.Projective.increasing_injective : ∀ {k : ℕ}, Function.Injective.{1, 1} Boundary.Projective.increasing
+'Boundary.Projective.increasing_injective' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.increasing_minor : ∀ {k : ℕ} {K : Type} [inst : Field.{0} K]
+  (A : Boundary.Mat k (HAdd.hAdd.{0, 0, 0} k 4) K) (j : ↑(Boundary.Projective.Columns k)),
+  Eq.{1} (Boundary.Projective.minors A (Boundary.Projective.increasing j))
+    (TauCeti.plucker.{0, 0} (Matrix.row.{0, 0, 0} A) j)
+'Boundary.Projective.increasing_minor' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.uniform_sign : ∀ {k : ℕ} {K : Type} [inst : Field.{0} K] (i : Boundary.Projective.Labels k),
+  Function.Injective.{1, 1} i →
+    ∃ s c,
+      ∀ (A : Boundary.Mat k (HAdd.hAdd.{0, 0, 0} k 4) K),
+        Eq.{1} (Boundary.Projective.minors A i)
+          (HMul.hMul.{0, 0, 0} c (TauCeti.plucker.{0, 0} (Matrix.row.{0, 0, 0} A) s))
+'Boundary.Projective.uniform_sign' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.coordinate_linear : ∀ {k : ℕ} (K : Type) [inst : Field.{0} K] (i : Boundary.Projective.Labels k),
+  ∃ L,
+    (∀ (A : Boundary.Mat k (HAdd.hAdd.{0, 0, 0} k 4) K),
+        Eq.{1} (L (TauCeti.plucker.{0, 0} (Matrix.row.{0, 0, 0} A))) (Boundary.Projective.minors A i)) ∧
+      ∀ (s : ↑(Boundary.Projective.Columns k)),
+        Eq.{1} (Boundary.Projective.increasing s) i → ∀ (x : ↑(Boundary.Projective.Columns k) → K), Eq.{1} (L x) (x s)
+'Boundary.Projective.coordinate_linear' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.alternating_apply : ∀ {k : ℕ} {K : Type} [inst : Field.{0} K]
+  (A : Boundary.Mat k (HAdd.hAdd.{0, 0, 0} k 4) K),
+  Eq.{1} ((Boundary.Projective.alternating k K) (TauCeti.plucker.{0, 0} (Matrix.row.{0, 0, 0} A)))
+    (Boundary.Projective.minors A)
+'Boundary.Projective.alternating_apply' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.alternating_restrict : ∀ {k : ℕ} {K : Type} [inst : Field.{0} K]
+  (x : ↑(Boundary.Projective.Columns k) → K) (s : ↑(Boundary.Projective.Columns k)),
+  Eq.{1} ((Boundary.Projective.alternating k K) x (Boundary.Projective.increasing s)) (x s)
+'Boundary.Projective.alternating_restrict' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.alternating_injective : ∀ {k : ℕ} {K : Type} [inst : Field.{0} K],
+  Function.Injective.{1, 1} ⇑(Boundary.Projective.alternating k K)
+'Boundary.Projective.alternating_injective' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.pad_injective : ∀ {k : ℕ} {K : Type} [inst : Field.{0} K],
+  Function.Injective.{1, 1} Boundary.Projective.pad
+'Boundary.Projective.pad_injective' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.encode_injective : ∀ {k : ℕ} {K : Type} [inst : Field.{0} K],
+  Function.Injective.{1, 1} Boundary.Projective.encode
+'Boundary.Projective.encode_injective' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.nonzero_rows : ∀ {k : ℕ} {K : Type} [inst : Field.{0} K] (f : Boundary.Projective.Rows K k),
+  Ne.{1} (Boundary.Projective.minors (Matrix.of.{0, 0, 0} ↑f)) 0
+'Boundary.Projective.nonzero_rows' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.encode_rows : ∀ {k : ℕ} {K : Type} [inst : Field.{0} K] (f : Boundary.Projective.Rows K k),
+  Eq.{1} (Boundary.Projective.encode (TauCeti.finiteGrassmannian.frameSpan.{0} f))
+    (Projectivization.mk.{0, 0} K (Boundary.Projective.minors (Matrix.of.{0, 0, 0} ↑f)) ⋯)
+'Boundary.Projective.encode_rows' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.encode_matrix : ∀ {k : ℕ} {K : Type} [inst : Field.{0} K]
+  (A : Boundary.Mat k (HAdd.hAdd.{0, 0, 0} k 4) K) (ha : Ne.{1} (Boundary.Projective.minors A) 0),
+  Eq.{1} (Boundary.Projective.encode (TauCeti.finiteGrassmannian.frameSpan.{0} (Boundary.Projective.rowFrame A ha)))
+    (Projectivization.mk.{0, 0} K (Boundary.Projective.minors A) ha)
+'Boundary.Projective.encode_matrix' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.mem_range_encode : ∀ {k : ℕ} {K : Type} [inst : Field.{0} K]
+  (x : Projectivization.{0, 0} K (Boundary.Projective.Labels k → K)),
+  Membership.mem.{0, 0} (Set.range.{0, 1} Boundary.Projective.encode) x ↔
+    ∃ A,
+      ∃ (ha : Ne.{1} (Boundary.Projective.minors A) 0),
+        Eq.{1} (Projectivization.mk.{0, 0} K (Boundary.Projective.minors A) ha) x
+'Boundary.Projective.mem_range_encode' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.moduleEquiv_submodule : ∀ {k : ℕ} {K : Type} [inst : Field.{0} K] (W : Boundary.Projective.Gr K k),
+  Eq.{1} (Module.Grassmannian.toSubmodule.{0, 0} ((Boundary.Projective.moduleEquiv K k) W)) ↑W
+'Boundary.Projective.moduleEquiv_submodule' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.grass_eq_range : ∀ (k : ℕ),
+  Eq.{1} (Boundary.Projective.grass k) (Set.range.{0, 1} Boundary.Projective.encode)
+'Boundary.Projective.grass_eq_range' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.complexEquiv_apply : ∀ {k : ℕ} (W : Boundary.Projective.GrMod ℂ k),
+  Eq.{1} (↑((Boundary.Projective.complexEquiv k) W))
+    (Boundary.Projective.encode ((Equiv.symm.{1, 1} (Boundary.Projective.moduleEquiv ℂ k)) W))
+'Boundary.Projective.complexEquiv_apply' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.encode_continuous : ∀ {k : ℕ} {K : Type} [inst : RCLike.{0} K],
+  Continuous.{0, 0} Boundary.Projective.encode
+'Boundary.Projective.encode_continuous' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.encode_closed : ∀ {k : ℕ} {K : Type} [inst : RCLike.{0} K],
+  Topology.IsClosedEmbedding.{0, 0} Boundary.Projective.encode
+'Boundary.Projective.encode_closed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.rebuild_detList : ∀ {k : ℕ} {K : Type} [inst : CommRing.{0} K]
+  (Y : Boundary.Mat k (HAdd.hAdd.{0, 0, 0} k 4) K) (I : Boundary.Projective.Labels k),
+  Eq.{1} (Boundary.Projective.rebuild (Boundary.Projective.detList Y) I)
+    (HMul.hMul.{0, 0, 0} (Matrix.adjugate.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Y id.{1} I)) Y)
+'Boundary.Projective.rebuild_detList' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.rebuilt_minors : ∀ {k : ℕ} {K : Type} [inst : CommRing.{0} K]
+  (Y : Boundary.Mat k (HAdd.hAdd.{0, 0, 0} k 4) K) (I J : Boundary.Projective.Labels k),
+  Eq.{1} (Boundary.Projective.detList (Boundary.Projective.rebuild (Boundary.Projective.detList Y) I) J)
+    (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} (Boundary.Projective.detList Y I) (HSub.hSub.{0, 0, 0} k 1))
+      (Boundary.Projective.detList Y J))
+'Boundary.Projective.rebuilt_minors' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.relation_homogeneous : ∀ {k : ℕ},
+  LE.le.{0} 1 k →
+    ∀ (R : Type) [inst : CommRing.{0} R] (I J : Boundary.Projective.Labels k),
+      MvPolynomial.IsHomogeneous.{0, 0} (Boundary.Projective.relation R I J) k
+'Boundary.Projective.relation_homogeneous' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.map_relation : ∀ {k : ℕ} {K : Type} [inst : CommRing.{0} K] {L : Type} [inst_1 : CommRing.{0} L]
+  (f : RingHom.{0, 0} K L) (I J : Boundary.Projective.Labels k),
+  Eq.{1} ((MvPolynomial.map.{0, 0, 0} f) (Boundary.Projective.relation K I J)) (Boundary.Projective.relation L I J)
+'Boundary.Projective.map_relation' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.eval_relation : ∀ {k : ℕ} {K : Type} [inst : CommRing.{0} K] (x : Boundary.Projective.Labels k → K)
+  (I J : Boundary.Projective.Labels k),
+  Eq.{1} ((MvPolynomial.eval.{0, 0} x) (Boundary.Projective.relation K I J))
+    (HSub.hSub.{0, 0, 0} (Boundary.Projective.detList (Boundary.Projective.rebuild x I) J)
+      (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} (x I) (HSub.hSub.{0, 0, 0} k 1)) (x J)))
+'Boundary.Projective.eval_relation' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.relation_vanishes : ∀ {k : ℕ} {K : Type} [inst : CommRing.{0} K]
+  (Y : Boundary.Mat k (HAdd.hAdd.{0, 0, 0} k 4) K) (I J : Boundary.Projective.Labels k),
+  Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Projective.detList Y)) (Boundary.Projective.relation K I J)) 0
+'Boundary.Projective.relation_vanishes' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.range_iff_equations : ∀ {k : ℕ} {K : Type} [inst : Field.{0} K],
+  LE.le.{0} 1 k →
+    ∀ (x : Projectivization.{0, 0} K (Boundary.Projective.Labels k → K)),
+      Membership.mem.{0, 0} (Set.range.{0, 1} Boundary.Projective.encode) x ↔
+        ∀ (I J : Boundary.Projective.Labels k),
+          Eq.{1} ((MvPolynomial.eval.{0, 0} (Projectivization.rep.{0, 0} x)) (Boundary.Projective.relation K I J)) 0
+'Boundary.Projective.range_iff_equations' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.grass_equations : ∀ {k : ℕ},
+  LE.le.{0} 1 k →
+    ∀ (x : Boundary.Projective.CLine (Boundary.Projective.Labels k)),
+      Membership.mem.{0, 0} (Boundary.Projective.grass k) x ↔
+        ∀ (I J : Boundary.Projective.Labels k),
+          Eq.{1}
+            ((MvPolynomial.eval.{0, 0} (Projectivization.rep.{0, 0} x))
+              ((MvPolynomial.map.{0, 0, 0} (Int.castRingHom.{0} ℂ)) (Boundary.Projective.relation ℤ I J)))
+            0
+'Boundary.Projective.grass_equations' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.grass_defined : ∀ {k : ℕ},
+  LE.le.{0} 1 k → Boundary.Projective.definedOverReal (Boundary.Projective.grass k)
+'Boundary.Projective.grass_defined' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.real_grass_eq : ∀ {k : ℕ},
+  LE.le.{0} 1 k →
+    Eq.{1} (Boundary.Projective.real (Boundary.Projective.grass k)) (Set.range.{0, 1} Boundary.Projective.encode)
+'Boundary.Projective.real_grass_eq' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.realHomeomorph_apply : ∀ {k : ℕ} (hk : LE.le.{0} 1 k) (W : Boundary.Projective.Gr ℝ k),
+  Eq.{1} (↑((Boundary.Projective.realHomeomorph hk) W)) (Boundary.Projective.encode W)
+'Boundary.Projective.realHomeomorph_apply' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.realEquiv_apply : ∀ {k : ℕ} (hk : LE.le.{0} 1 k) (W : Boundary.Projective.GrMod ℝ k),
+  Eq.{1} (↑((Boundary.Projective.realEquiv hk) W))
+    (Boundary.Projective.encode ((Equiv.symm.{1, 1} (Boundary.Projective.moduleEquiv ℝ k)) W))
+'Boundary.Projective.realEquiv_apply' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.subspace_le : ∀ {k n : ℕ} {A B : Boundary.Mat k n ℝ},
+  LE.le.{0} (Boundary.spanRows A) (Boundary.spanRows B) ↔ ∃ U, Eq.{1} (HMul.hMul.{0, 0, 0} U B) A
+'Boundary.Projective.subspace_le' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.subspace_mul : ∀ {k n : ℕ} (A : Boundary.Mat k n ℝ) {U : Boundary.Mat k k ℝ},
+  Ne.{1} (Matrix.det.{0, 0} U) 0 → Eq.{1} (Boundary.spanRows (HMul.hMul.{0, 0, 0} U A)) (Boundary.spanRows A)
+'Boundary.Projective.subspace_mul' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.flipFirst_det : ∀ {k : ℕ} (hk : LE.le.{0} 1 k),
+  Eq.{1} (Matrix.det.{0, 0} (Boundary.Projective.flipFirst hk)) (-1)
+'Boundary.Projective.flipFirst_det' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.representative_sign : ∀ {k n : ℕ} (hk : LE.le.{0} 1 k) (A : Boundary.Mat k n ℝ),
+  (∃ C, Boundary.Nonnegative C ∧ Eq.{1} (Boundary.spanRows C) (Boundary.spanRows A)) ↔
+    Boundary.Nonnegative A ∨ Boundary.Nonnegative (HMul.hMul.{0, 0, 0} (Boundary.Projective.flipFirst hk) A)
+'Boundary.Projective.representative_sign' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.frame_closed : ∀ (k n : ℕ), IsClosed.{0} (Set.ofPred.{0} fun A => Boundary.Nonnegative A)
+'Boundary.Projective.frame_closed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.positivePart_closed : ∀ {k : ℕ},
+  LE.le.{0} 1 k → ∀ (n : ℕ), IsClosed.{0} (Boundary.Projective.positivePart k n)
+'Boundary.Projective.positivePart_closed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.positivePart_compact : ∀ {k : ℕ},
+  LE.le.{0} 1 k → ∀ (n : ℕ), IsCompact.{0} (Boundary.Projective.positivePart k n)
+'Boundary.Projective.positivePart_compact' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.push_submodule : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ}
+  (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n) (hp : Boundary.Positive Z) (W : ↑(Boundary.Projective.positivePart k n)),
+  Eq.{1} (↑(Boundary.Projective.push hn hp W)) (Submodule.map.{0, 0, 0, 0} (Matrix.vecMulLinear.{0, 0, 0} Z) ↑↑W)
+'Boundary.Projective.push_submodule' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.push_span : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ}
+  (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n) (hp : Boundary.Positive Z) (W : ↑(Boundary.Projective.positivePart k n))
+  {A : Boundary.Mat k n ℝ},
+  Eq.{1} (Boundary.spanRows A) ↑↑W →
+    Eq.{1} (↑(Boundary.Projective.push hn hp W)) (Boundary.spanRows (HMul.hMul.{0, 0, 0} A Z))
+'Boundary.Projective.push_span' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.push_nonzero : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ},
+  LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n →
+    Boundary.Positive Z →
+      ∀ (W : ↑(Boundary.Projective.positivePart k n)) {A : Boundary.Mat k n ℝ},
+        Eq.{1} (Boundary.spanRows A) ↑↑W → Ne.{1} (Boundary.Projective.minors (HMul.hMul.{0, 0, 0} A Z)) 0
+'Boundary.Projective.push_nonzero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.push_frame : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ}
+  (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n) (hp : Boundary.Positive Z) (W : ↑(Boundary.Projective.positivePart k n))
+  {A : Boundary.Mat k n ℝ} (he : Eq.{1} (Boundary.spanRows A) ↑↑W),
+  Eq.{1} (Boundary.Projective.push hn hp W)
+    (TauCeti.finiteGrassmannian.frameSpan.{0} (Boundary.Projective.rowFrame (HMul.hMul.{0, 0, 0} A Z) ⋯))
+'Boundary.Projective.push_frame' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.encode_push : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ}
+  (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n) (hp : Boundary.Positive Z) (W : ↑(Boundary.Projective.positivePart k n)),
+  Eq.{1} (Boundary.Projective.encode (Boundary.Projective.push hn hp W))
+    (Boundary.Projective.mapPlane hn hp ((Boundary.Projective.forgetPart k n) W))
+'Boundary.Projective.encode_push' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.push_continuous : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ}
+  (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n) (hp : Boundary.Positive Z),
+  Continuous.{0, 0} (Boundary.Projective.push hn hp)
+'Boundary.Projective.push_continuous' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.image_range : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ}
+  (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n) (hp : Boundary.Positive Z),
+  Eq.{1} (Boundary.Projective.tree Z)
+    (Set.image.{0, 0} Boundary.Projective.encode (Set.range.{0, 1} (Boundary.Projective.push hn hp)))
+'Boundary.Projective.image_range' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.tree_compact : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ},
+  LE.le.{0} 1 k →
+    LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n → Boundary.Positive Z → IsCompact.{0} (Boundary.Projective.tree Z)
+'Boundary.Projective.tree_compact' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.tree_closed : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ},
+  LE.le.{0} 1 k →
+    LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n → Boundary.Positive Z → IsClosed.{0} (Boundary.Projective.tree Z)
+'Boundary.Projective.tree_closed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.range_properties : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ},
+  LE.le.{0} 1 k →
+    ∀ (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n) (hp : Boundary.Positive Z),
+      Continuous.{0, 0} (Boundary.Projective.push hn hp) ∧
+        (∀ (W : ↑(Boundary.Projective.positivePart k n)),
+            Eq.{1} (↑(Boundary.Projective.push hn hp W))
+              (Submodule.map.{0, 0, 0, 0} (Matrix.vecMulLinear.{0, 0, 0} Z) ↑↑W)) ∧
+          Eq.{1} (Boundary.Projective.tree Z)
+              (Set.image.{0, 0} Boundary.Projective.encode (Set.range.{0, 1} (Boundary.Projective.push hn hp))) ∧
+            Boundary.Projective.tree Z ⊆ Boundary.Projective.real (Boundary.Projective.grass k) ∧
+              IsCompact.{0} (Boundary.Projective.tree Z) ∧
+                IsClosed.{0} (Boundary.Projective.tree Z) ∧ Boundary.Projective.signs (Boundary.Projective.tree Z)
+'Boundary.Projective.range_properties' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.pluckerPoint_injective : ∀ {k : ℕ} {K : Type} [inst : Field.{0} K],
+  Function.Injective.{1, 1} Boundary.Projective.pluckerPoint
+'Boundary.Projective.pluckerPoint_injective' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.complex_grass : ∀ (k : ℕ),
+  Eq.{1} (Set.range.{0, 1} Boundary.Projective.pluckerPoint) (Boundary.Projective.grass k)
+'Boundary.Projective.complex_grass' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.real_grass : ∀ {k : ℕ},
+  LE.le.{0} 1 k →
+    Eq.{1} (Set.range.{0, 1} Boundary.Projective.pluckerPoint) (Boundary.Projective.real (Boundary.Projective.grass k))
+'Boundary.Projective.real_grass' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.project_submodule : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ}
+  (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n) (hp : Boundary.Positive Z) (W : ↑(Boundary.Projective.nonnegative k n)),
+  Eq.{1} (Module.Grassmannian.toSubmodule.{0, 0} (Boundary.Projective.project hn hp W))
+    (Submodule.map.{0, 0, 0, 0} (Matrix.vecMulLinear.{0, 0, 0} Z) (Module.Grassmannian.toSubmodule.{0, 0} ↑W))
+'Boundary.Projective.project_submodule' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.project_rows : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ}
+  (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n) (hp : Boundary.Positive Z) (W : ↑(Boundary.Projective.nonnegative k n))
+  {A : Boundary.Mat k n ℝ},
+  Eq.{1} (Boundary.spanRows A) (Module.Grassmannian.toSubmodule.{0, 0} ↑W) →
+    Eq.{1} (Module.Grassmannian.toSubmodule.{0, 0} (Boundary.Projective.project hn hp W))
+      (Boundary.spanRows (HMul.hMul.{0, 0, 0} A Z))
+'Boundary.Projective.project_rows' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Projective.projected_set : ∀ {k n : ℕ} {Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ}
+  (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n) (hp : Boundary.Positive Z),
+  Eq.{1} (Set.image.{0, 0} Boundary.Projective.pluckerPoint (Set.range.{0, 1} (Boundary.Projective.project hn hp)))
+    (Boundary.Projective.tree Z)
+'Boundary.Projective.projected_set' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.no_grassmannian_atlases : ¬∀ (k n : ℕ),
+    LE.le.{0} 1 k →
+      ∀ (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n),
+        ∃ U,
+          Boundary.RealZariskiOpen U ∧
+            Set.Nonempty.{0} U ∧
+              ∀ (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ),
+                Membership.mem.{0, 0} U Z →
+                  ∀
+                    (hp :
+                      ∀ (s : Fin (HAdd.hAdd.{0, 0, 0} k 4) → Fin n),
+                        StrictMono.{0, 0} s →
+                          LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))),
+                    Boundary.Projective.Atlases (HMul.hMul.{0, 0, 0} 4 k)
+                      (Set.range.{0, 1} Boundary.Projective.pluckerPoint)
+                      (Set.image.{0, 0} Boundary.Projective.pluckerPoint
+                        (Set.range.{0, 1} (Boundary.Projective.project hn hp)))
+'Boundary.Projective.no_grassmannian_atlases' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Projective.no_grassmannian_family : ∀ (normal : Bool),
+  ¬∀ (k n : ℕ),
+      LE.le.{0} 1 k →
+        ∀ (hn : LE.le.{0} (HAdd.hAdd.{0, 0, 0} k 4) n),
+          ∃ U,
+            Boundary.RealZariskiOpen U ∧
+              Set.Nonempty.{0} U ∧
+                ∀ (Z : Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ),
+                  Membership.mem.{0, 0} U Z →
+                    ∀
+                      (hp :
+                        ∀ (s : Fin (HAdd.hAdd.{0, 0, 0} k 4) → Fin n),
+                          StrictMono.{0, 0} s →
+                            LT.lt.{0} 0 (Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Z s id.{1}))),
+                      Boundary.Canonical.PositiveGeometry normal (HMul.hMul.{0, 0, 0} 4 k)
+                        (Set.range.{0, 1} Boundary.Projective.pluckerPoint)
+                        (Set.image.{0, 0} Boundary.Projective.pluckerPoint
+                          (Set.range.{0, 1} (Boundary.Projective.project hn hp)))
+'Boundary.Projective.no_grassmannian_family' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

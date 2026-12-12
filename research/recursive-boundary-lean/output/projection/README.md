@@ -12,6 +12,10 @@ The base argument uses the finite sign descriptions that any putative positive g
 
 The [all-size proof](Projection/AllSizes.lean) gives two [closed negative statements](audit/AllSizes.txt#L426-L455) in ordinary real and complex projective spaces. The first retains the real region requirements and their recursion. The second tests just the atlas and its propagation and specifies the region as the range of a total map on the nonnegative Grassmannian. See [the definitions](../lean/Boundary/ProjectiveA1.lean), [the projected sets](../lean/Boundary/ProjectiveTree.lean), the [audit](audit/AllSizes.lean) and the [mathematical correspondence](../../work/ProjectiveA1.md).
 
+## Mathlib Grassmannians
+
+[Grass.Assertion](Projection/Grass/Assertion.lean) spells out the same [two negative statements](audit/Grass.txt#L328-L364) on Mathlib submodules with quotient rank. It imports the Tau Ceti Plücker embedding and uses a split linear inclusion on the coordinates. The [comparison](../../work/Grassmannian.md) covers the whole real locus, the projection of subspaces, compactness and the actual image in every size.
+
 ## A single projective witness
 
 [Witness](Projection/Witness.lean) combines all four assignments with the starting region in the projective spaces of the final recursion. See the [checked statements](audit/Witness.txt#L194-L270) and [proof map](../../work/Witness.md). For a Euclidean open family meeting every nonempty real Zariski open, no single atlas dimension works at the fourth step. The proof uses the two open patches on the same assigned region.
@@ -85,6 +89,8 @@ lake build Projection.Witness
 lake env lean audit/Witness.lean
 lake build Projection.Normal.Failure
 lake env lean audit/Normal.lean
+lake build Projection.Grass.Assertion
+lake env lean audit/Grass.lean
 ```
 
 The topology and local-ring extensions have separate entry points. On the shared workstation follow [the unit resource instructions](../../ENTRY.md). No whole package build or replay is required to read the saved reports.
