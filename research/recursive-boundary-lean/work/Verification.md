@@ -74,3 +74,7 @@
 ## 两个实开片
 
 05:06 UTC，`../../work/check lake env lean audit/Trace.lean` 返回 0。[163 行原始输出](../output/lean/audit/Trace.txt) 的 13 条声明只有三个标准公理。第 58–64 行是 `TwoPatches` 的精确定义，第 65–69 行核验第三方 Grassmannian 比较，第 76 行起列出分量选择的四个符号前提，第 140–163 行是边界可达和同一实内点集的两种局部维数。相比仅禁止十二维图册的否证，这里也正面构造了一个十二维开片。
+
+## 正规性独立路线
+
+05:13 UTC，执行 `../../work/check lake env lean audit/Normal.lean`，返回 0。[原始输出](../output/lean/audit/Normal.txt) 162 行、21 项公理清单均只出现三个标准公理。第 16 行起为实际局部化，第 126–142 行为抽象生成片、指定第四复面与共同正数据邻域上的局部环失败，第 143–162 行为采用通常正规性约定后的独立递归结论。参见[局部环计算](Normal.md)。

@@ -82,7 +82,7 @@ On the real locus with negative discriminant the rank equations force both upper
 
 ## 附录　同一点的 A.2 代数论证
 
-**此附录仅为纸面推导，未由 Lean 核验。** 它补充[自足稿中的两点纤维证明](../input/four-wall.tex)，也可以使用与 A.1 相同的负判别式实点。这里需要真实的复不可约分量，不能把四个方程的全部公共零点当作同一个分量。
+**后续进展**　[局部环证明](Normal.md)和[传递公理审计](../output/lean/audit/Normal.txt)已在 05:13 UTC 完成。Lean 从三阶子式的线性组合直接推出二次关系，以下保留最初的几何推导。 它补充[自足稿中的两点纤维证明](../input/four-wall.tex)，也可以使用与 A.1 相同的负判别式实点。这里需要真实的复不可约分量，不能把四个方程的全部公共零点当作同一个分量。
 
 设 $T$ 为非空实生成片，每一点都满足 `FourLeafRows`。假设 $I=I_{\mathbb C}(T)$ 是素理想，$F=V_{\mathbb C}(I)$。设 $p\in F(\mathbb R)$，在 $p$ 处两图枢轴均非零且 $\Delta(p)<0$。记 $R=(\mathbb C[y]/I)_{\mathfrak m_p}$，$K=\operatorname{Frac}(R)$。下面说明 $R$ 不整闭。
 
