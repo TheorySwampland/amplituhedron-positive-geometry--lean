@@ -60,3 +60,9 @@
 | 655–662 | `transfer` 明确保留从外部完整谓词推出图内必要条件的前提。 |
 
 `generic_failure` 的传递依赖包括由 GDM 球面障碍导出的维数定理和由 OpenAI Cauchy–Binet 导出的物理括号展开。源码中没有使用额外公理、`sorry`、`native_decide` 或挑战题占位。这里仅报告实际 Lean 验收，不用手写比较题面代替原题 Comparator。
+
+## 射影分量与实点
+
+04:56 UTC，执行 `../../work/check lake env lean audit/Projective.lean`，返回 0。[原始输出](../output/lean/audit/Projective.txt)共 477 行。[查询文件](../output/lean/audit/Projective.lean)包含两条按定义归约证明的递归方程，便于检查图上与平面上的后继情形。42 个传递公理清单均只有三个标准公理。第 220 行起把极小素理想换为素谱不可约分量，第 315 行起核验真实平面的图嵌入，第 380 行起核验射影点的不可约分量，第 428 行起核验全体实比值点，第 448 行起核验递归限制，第 466–477 行是开族与一般传递结论。此轮的 `HasDimension` 仍是图维数见证。完整版的原题陈述依旧没有 Comparator 声明。
+
+部分增量构建日志在锁包裹的 Lake 命令以外过滤了重复的旧式导入警告，以控制缓存占用。所有 `audit/*.txt` 均由实际 Lean 命令直接输出，未经过滤。

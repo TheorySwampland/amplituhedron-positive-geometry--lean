@@ -75,3 +75,12 @@ Owner 在 03:50 UTC 将资源优先级调整至 Ising 全律唯一性。各子�
 * `lake build Boundary.Main` 返回 0，随后 `lake env lean audit/Result.lean` 返回 0。均由 [check](check) 逐项排队。后一次的[原始输出](../output/lean/audit/Result.txt)含 49 项，只有 `propext`、`Classical.choice` 和 `Quot.sound`，无诊断。
 * `Boundary.open_counterexample` 在全部 80 个实矩阵条目的空间中给出包含样本的欧氏开集，每个矩阵同时正且违反 `Necessary 4 10`。`Boundary.counterexample_in_every_open` 量化每个非空实 Zariski 开集。`Boundary.generic_failure : ¬Boundary.GenericRecursion` 没有额外假设。
 * `Necessary` 精确位于仿射图上。完整原题传给任意外部谓词的 `Boundary.transfer` 仍有显式蕴涵前提。射影限制目前仍有书面论证和尚未编译的分层草稿。下阶段优先核验射影分量、实拓扑限制与全局 A.1 必要递归。A.2 路线独立，不用于本结论。原题 Comparator 仍为 `Blocked`，没有完整的定向及 P2 题面。
+
+## 2026-12-12 04:56 UTC
+
+**第一版射影必要条件已编译、已审计。** [ComponentTest](../output/lean/Boundary/ComponentTest.lean) 的递归导入闭包有 71 个本地模块 9,236 行，另三个 GDM 模块 1,768 行。它复用仿射证明的公共部分，不能与上一节数字相加。[Projective 审计](../output/lean/audit/Projective.txt) 在该图外还导入了 [实点对应](../output/lean/Boundary/PlanePoint.lean) 和[素谱判据](../output/lean/Boundary/Spectrum.lean)。42 项类型和传递公理查询已通过。第一版射影条件以非空仿射图内的 Krull 维数为射影维数见证，后续工作用全局不可约闭集链复核。详见 [Projective](Projective.md)。
+
+* `planes_failure` 已否定以实四平面为载体、由实际边界的全部齐次方程取复闭包、在射影点空间按 Mathlib `irreducibleComponents` 递归的 A.1 必要测试。没有定向和 P2 假设。中间的 `restrict_required` 将整个递归限制到指定仿射图，保留子实点内点与闭包。
+* `real_equiv` 给出对任意齐次闭集，实平面载体与实 Plücker 比值点的集合等价。欧氏拓扑由满秩标架商给出，复分量用齐次主开集拓扑，二者始终区分。
+* 增量时间为 `Spectrum` 8.5 秒，`PivotTopology` 8.1 秒，`Localization` 2.4 秒，`ProjectiveSign` 3.7 秒，`PluckerTrace` 7.7 秒，`ProjectiveComponent` 2.2 秒，`ProjectiveReal` 8.5 秒，`HomogeneousPoint` 2.1 秒，`Restriction` 2.9 秒，`RealPoint` 8.2 秒，`ComponentTest` 3.3 秒，`PlanePoint` 9.1 秒。单独的 `+Boundary` 根模块生成成功 3.1 秒，同次另一项 `Spectrum` 初版报错后在独立短编译中修复。没有进行全库重建或整套回放。
+* 两份独立实开片补强 `SlicePatch` 8.7 秒、`TwelvePatch` 2.0 秒已过。后续另行核验其与第四层直接取集版本的结合。

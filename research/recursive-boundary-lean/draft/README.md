@@ -15,6 +15,8 @@
 | [basis/PluckerTrace](basis/PluckerTrace.lean) | PluckerTrace | 主 Plücker 坐标图中的齐次延拓与复 Zariski 闭包。 |
 | [basis/ProjectiveComponent](basis/ProjectiveComponent.lean) | ProjectiveComponent | 从图内极小素理想到全局齐次不可约分量。 |
 | [basis/ProjectiveReal](basis/ProjectiveReal.lean) | ProjectiveReal | 实平面与齐次方程组的复点限制。 |
+| [projective/HomogeneousPoint](projective/HomogeneousPoint.lean) | HomogeneousPoint | 在非零 Plücker 坐标的射影点空间中用 Mathlib 的 `irreducibleComponents` 复述分量。 |
+| [projective/RealPoint](projective/RealPoint.lean) | RealPoint | 从任意非零主子式上的实比值恢复实标架，反过来核对所有实点的比值。 |
 | [dimension/Localization](dimension/Localization.lean) | Localization | 实相对内点及其闭包、拓扑图册在开嵌入下的限制。 |
 | [sign/Projective](sign/Projective.lean) | ProjectiveSign | 齐次有限符号在任一固定图中的拉回。 |
 | [projective/Restriction](projective/Restriction.lean) | Restriction | 射影 A.1 和 P1 必要条件蕴含图内递归。复维数以非空坐标图内的 Krull 维数为证据。 |
@@ -26,4 +28,4 @@
 
 ## 原型
 
-各目录的 `Audit.lean` 和同类文件保留局部开发时的检查清单。合并后的检查入口见 [audit](../output/lean/audit/)。`sample` 中另有 Gale 对偶等备选推导。`source` 和 `transversal` 中存有早期直接证明。`inverse/GraphMap-original.lean` 为耗时过长的原版，`inverse/Regular.lean` 是经有理坐标连续性证明开域的备选方案。请勿在共享工作站重复提交旧的长构建。详见 [工作记录](../work/Verification.md)。
+各目录的 `Audit.lean` 和同类文件保留局部开发时的检查清单。合并后的检查入口见 [audit](../output/lean/audit/)。`sample` 中另有 Gale 对偶等备选推导。`source` 和 `transversal` 中存有早期直接证明。`inverse/GraphMap-original.lean` 为耗时过长的原版，`inverse/Regular.lean` 是经有理坐标连续性证明开域的原型，现已拆入主工程。`GraphMap-continuity.lean` 和 `FamilyChart-continuity.lean` 是抽象阶数的另一套方案。请勿在共享工作站重复提交旧的长构建。详见 [工作记录](../work/Verification.md)。

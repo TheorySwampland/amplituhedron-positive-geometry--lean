@@ -1,0 +1,477 @@
+@Audit.affine_succ : ∀ {ι : Type} (n : ℕ) (P : Boundary.Affine.Variety ι) (S : Set.{0} (Boundary.Affine.Point ι)),
+  Boundary.Affine.Required (HAdd.hAdd.{0, 0, 0} n 1) P S ↔
+    Boundary.Affine.RegularRegion P S (HAdd.hAdd.{0, 0, 0} n 1) ∧
+      ∀ (Q : Boundary.Affine.Variety ι),
+        Boundary.Affine.Component P S Q → Boundary.Affine.Required n Q (Boundary.Affine.induced P S Q)
+'Audit.affine_succ' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Audit.plane_succ : ∀ (B : Boundary.Mat 8 8 ℝ) (n : ℕ) (V : Set.{0} Boundary.Pivot.Plucker.CFrame)
+  (S : Set.{0} Boundary.Pivot.Plane),
+  Boundary.Pivot.Plucker.RequiredOnPlanes B (HAdd.hAdd.{0, 0, 0} n 1) V S ↔
+    Boundary.Pivot.Plucker.RegionAt B V S (HAdd.hAdd.{0, 0, 0} n 1) ∧
+      ∀ (W : Set.{0} Boundary.Pivot.Plucker.CFrame),
+        Boundary.Pivot.Plucker.IsProjectiveComponent W (Boundary.Pivot.Plucker.algebraicBoundary B V S) →
+          Boundary.Pivot.Plucker.HasDimension W n →
+            Boundary.Pivot.Plucker.RequiredOnPlanes B n W (Boundary.Pivot.Plucker.subregion B V S W)
+'Audit.plane_succ' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+structure Boundary.Pivot.Plane : Type
+number of parameters: 0
+fields:
+  Boundary.Pivot.Plane.space : Submodule.{0, 0} ℝ (Fin 8 → ℝ)
+  Boundary.Pivot.Plane.dimension : Eq.{1} (Module.finrank.{0, 0} ℝ ↥self.space) 4
+constructor:
+  Boundary.Pivot.Plane.mk (space : Submodule.{0, 0} ℝ (Fin 8 → ℝ))
+    (dimension : Eq.{1} (Module.finrank.{0, 0} ℝ ↥space) 4) : Boundary.Pivot.Plane
+@[reducible] def Boundary.Pivot.FullFrame : Type :=
+Subtype.{1} fun Y => Eq.{1} (Module.finrank.{0, 0} ℝ ↥(Boundary.Pivot.rowSpace Y)) 4
+def Boundary.Pivot.plane : Boundary.Pivot.FullFrame → Boundary.Pivot.Plane :=
+fun Y => { space := Boundary.Pivot.rowSpace ↑Y, dimension := ⋯ }
+def Boundary.Pivot.amplituhedron : Boundary.Data → Set.{0} Boundary.Pivot.Plane :=
+fun Z =>
+  Set.ofPred.{0} fun V =>
+    ∃ C, Boundary.SourceFrame C ∧ Eq.{1} (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} C Z)) V.space
+def Boundary.Pivot.graphPoint : (B : Boundary.Mat 8 8 ℝ) →
+  Ne.{1} (Matrix.det.{0, 0} B) 0 → Boundary.Coord → Boundary.Pivot.Plane :=
+fun B h => Function.comp.{1, 1, 1} (Boundary.Pivot.graphPlane B h) Boundary.Pivot.unflatten
+@[reducible] def Boundary.Pivot.Plucker.Label : Type :=
+Fin 4 → Fin 8
+def Boundary.Pivot.Plucker.delta : {K : Type} →
+  [CommRing.{0} K] → Boundary.Mat 4 8 K → Boundary.Pivot.Plucker.Label → K :=
+fun {K} [CommRing.{0} K] Y I => Matrix.det.{0, 0} (Matrix.submatrix.{0, 0, 0, 0, 0} Y id.{1} I)
+def Boundary.Pivot.Plucker.Full : Boundary.Pivot.Plucker.CFrame → Prop :=
+fun Y => ∃ I, Ne.{1} (Boundary.Pivot.Plucker.delta Y I) 0
+def Boundary.Pivot.Plucker.homogeneousAt : Boundary.Pivot.Plucker.CFrame → Set.{0} Boundary.Pivot.Plucker.HPoly :=
+fun Y =>
+  Set.ofPred.{0} fun F =>
+    (∃ d, MvPolynomial.IsHomogeneous.{0, 0} F d) ∧
+      Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Pivot.Plucker.delta Y)) F) 0
+def Boundary.Pivot.Plucker.RealRatios : Boundary.Pivot.Plucker.CFrame → Prop :=
+fun Y =>
+  ∀ (I : Boundary.Pivot.Plucker.Label),
+    Ne.{1} (Boundary.Pivot.Plucker.delta Y I) 0 →
+      ∀ (J : Boundary.Pivot.Plucker.Label),
+        ∃ r, Eq.{1} (Boundary.Pivot.Plucker.delta Y J) (HMul.hMul.{0, 0, 0} (↑r) (Boundary.Pivot.Plucker.delta Y I))
+structure Boundary.Pivot.Plucker.ProjectivePoint (V : Set.{0} Boundary.Pivot.Plucker.CFrame) : Type
+number of parameters: 1
+fields:
+  Boundary.Pivot.Plucker.ProjectivePoint.conditions : Set.{0} Boundary.Pivot.Plucker.HPoly
+  Boundary.Pivot.Plucker.ProjectivePoint.represented : ∃ Y,
+      Membership.mem.{0, 0} V Y ∧
+        Boundary.Pivot.Plucker.Full Y ∧ Eq.{1} self.conditions (Boundary.Pivot.Plucker.homogeneousAt Y)
+constructor:
+  Boundary.Pivot.Plucker.ProjectivePoint.mk {V : Set.{0} Boundary.Pivot.Plucker.CFrame}
+    (conditions : Set.{0} Boundary.Pivot.Plucker.HPoly)
+    (represented :
+      ∃ Y,
+        Membership.mem.{0, 0} V Y ∧
+          Boundary.Pivot.Plucker.Full Y ∧ Eq.{1} conditions (Boundary.Pivot.Plucker.homogeneousAt Y)) :
+    Boundary.Pivot.Plucker.ProjectivePoint V
+def Boundary.Pivot.Plucker.projClosure : Set.{0} Boundary.Pivot.Plucker.CFrame →
+  Set.{0} Boundary.Pivot.Plucker.CFrame :=
+fun S =>
+  Set.ofPred.{0} fun Y =>
+    ∀ (d : ℕ) (F : MvPolynomial.{0, 0} Boundary.Pivot.Plucker.Label ℂ),
+      MvPolynomial.IsHomogeneous.{0, 0} F d →
+        (∀ (W : Boundary.Pivot.Plucker.CFrame),
+            Membership.mem.{0, 0} S W → Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Pivot.Plucker.delta W)) F) 0) →
+          Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Pivot.Plucker.delta Y)) F) 0
+structure Boundary.Pivot.Plucker.IntegralSet (S : Set.{0} Boundary.Pivot.Plucker.CFrame) : Prop
+number of parameters: 1
+fields:
+  Boundary.Pivot.Plucker.IntegralSet.nonempty : ∃ Y,
+      Membership.mem.{0, 0} S Y ∧ ∃ I, Ne.{1} (Boundary.Pivot.Plucker.delta Y I) 0
+  Boundary.Pivot.Plucker.IntegralSet.prime : ∀ {m n : ℕ} {F G : Boundary.Pivot.Plucker.HPoly},
+      MvPolynomial.IsHomogeneous.{0, 0} F m →
+        MvPolynomial.IsHomogeneous.{0, 0} G n →
+          Boundary.Pivot.Plucker.Vanishes S (HMul.hMul.{0, 0, 0} F G) →
+            Boundary.Pivot.Plucker.Vanishes S F ∨ Boundary.Pivot.Plucker.Vanishes S G
+constructor:
+  Boundary.Pivot.Plucker.IntegralSet.mk {S : Set.{0} Boundary.Pivot.Plucker.CFrame}
+    (nonempty : ∃ Y, Membership.mem.{0, 0} S Y ∧ ∃ I, Ne.{1} (Boundary.Pivot.Plucker.delta Y I) 0)
+    (prime :
+      ∀ {m n : ℕ} {F G : Boundary.Pivot.Plucker.HPoly},
+        MvPolynomial.IsHomogeneous.{0, 0} F m →
+          MvPolynomial.IsHomogeneous.{0, 0} G n →
+            Boundary.Pivot.Plucker.Vanishes S (HMul.hMul.{0, 0, 0} F G) →
+              Boundary.Pivot.Plucker.Vanishes S F ∨ Boundary.Pivot.Plucker.Vanishes S G) :
+    Boundary.Pivot.Plucker.IntegralSet S
+structure Boundary.Pivot.Plucker.MaximalComponent (W V : Set.{0} Boundary.Pivot.Plucker.CFrame) : Prop
+number of parameters: 2
+fields:
+  Boundary.Pivot.Plucker.MaximalComponent.closed : Eq.{1} (Boundary.Pivot.Plucker.projClosure W) W
+  Boundary.Pivot.Plucker.MaximalComponent.irreducible : Boundary.Pivot.Plucker.IntegralSet W
+  Boundary.Pivot.Plucker.MaximalComponent.subset : W ⊆ V
+  Boundary.Pivot.Plucker.MaximalComponent.maximal : ∀ (T : Set.{0} Boundary.Pivot.Plucker.CFrame),
+      Eq.{1} (Boundary.Pivot.Plucker.projClosure T) T → Boundary.Pivot.Plucker.IntegralSet T → W ⊆ T → T ⊆ V → T ⊆ W
+constructor:
+  Boundary.Pivot.Plucker.MaximalComponent.mk {W V : Set.{0} Boundary.Pivot.Plucker.CFrame}
+    (closed : Eq.{1} (Boundary.Pivot.Plucker.projClosure W) W) (irreducible : Boundary.Pivot.Plucker.IntegralSet W)
+    (subset : W ⊆ V)
+    (maximal :
+      ∀ (T : Set.{0} Boundary.Pivot.Plucker.CFrame),
+        Eq.{1} (Boundary.Pivot.Plucker.projClosure T) T →
+          Boundary.Pivot.Plucker.IntegralSet T → W ⊆ T → T ⊆ V → T ⊆ W) :
+    Boundary.Pivot.Plucker.MaximalComponent W V
+def Boundary.Pivot.Plucker.realPart : Boundary.Mat 8 8 ℝ →
+  Set.{0} Boundary.Pivot.Plucker.CFrame → Set.{0} Boundary.Pivot.Plane :=
+fun B W =>
+  Set.ofPred.{0} fun V =>
+    ∃ Y,
+      Eq.{1} (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} Y B)) V.space ∧
+        Membership.mem.{0, 0} W (Boundary.Pivot.Plucker.toComplex Y)
+def Boundary.Pivot.Plucker.ProjectiveSigns : Set.{0} Boundary.Pivot.Plane → Prop :=
+fun S =>
+  ∃ T,
+    Boundary.Affine.HomogeneousUnion T ∧
+      ∀ (Y : Boundary.Frame) (V : Boundary.Pivot.Plane),
+        Eq.{1} (Boundary.Pivot.rowSpace Y) V.space →
+          (Membership.mem.{0, 0} S V ↔
+            ∃ t,
+              Ne.{1} t 0 ∧
+                Ne.{1} (HSMul.hSMul.{0, 0, 0} t (Boundary.Pivot.Plucker.delta Y)) 0 ∧
+                  Membership.mem.{0, 0} T (HSMul.hSMul.{0, 0, 0} t (Boundary.Pivot.Plucker.delta Y)))
+def Boundary.Pivot.Plucker.HasDimension : Set.{0} Boundary.Pivot.Plucker.CFrame → ℕ → Prop :=
+fun V n =>
+  ∃ e P,
+    Set.Nonempty.{0}
+        (Set.preimage.{0, 0} Boundary.Pivot.Plucker.graph
+          (Set.ofPred.{0} fun Y => Membership.mem.{0, 0} V (Matrix.submatrix.{0, 0, 0, 0, 0} Y id.{1} ⇑e))) ∧
+      Eq.{1}
+          (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ
+            (Set.preimage.{0, 0} Boundary.Pivot.Plucker.graph
+              (Set.ofPred.{0} fun Y => Membership.mem.{0, 0} V (Matrix.submatrix.{0, 0, 0, 0, 0} Y id.{1} ⇑e))))
+          (PrimeSpectrum.asIdeal.{0} P) ∧
+        Eq.{1} (Boundary.Affine.dim P) ↑n
+def Boundary.Pivot.Plucker.realBoundary : Boundary.Mat 8 8 ℝ →
+  Set.{0} Boundary.Pivot.Plucker.CFrame → Set.{0} Boundary.Pivot.Plane → Set.{0} Boundary.Pivot.Plane :=
+fun B V S => SDiff.sdiff.{0} S (Boundary.Affine.ri.{0} (Boundary.Pivot.Plucker.realPart B V) S)
+def Boundary.Pivot.Plucker.algebraicBoundary : Boundary.Mat 8 8 ℝ →
+  Set.{0} Boundary.Pivot.Plucker.CFrame → Set.{0} Boundary.Pivot.Plane → Set.{0} Boundary.Pivot.Plucker.CFrame :=
+fun B V S =>
+  Boundary.Pivot.Plucker.projClosure
+    (Set.image.{0, 0} Boundary.Pivot.Plucker.toComplex
+      (Boundary.Pivot.Plucker.ambientFrames B (Boundary.Pivot.Plucker.realBoundary B V S)))
+def Boundary.Pivot.Plucker.subregion : Boundary.Mat 8 8 ℝ →
+  Set.{0} Boundary.Pivot.Plucker.CFrame →
+    Set.{0} Boundary.Pivot.Plane → Set.{0} Boundary.Pivot.Plucker.CFrame → Set.{0} Boundary.Pivot.Plane :=
+fun B V S W =>
+  Boundary.Pivot.Plucker.realPart B W ∩
+    closure.{0}
+      (Boundary.Affine.ri.{0} (Boundary.Pivot.Plucker.realPart B W)
+        (Boundary.Pivot.Plucker.realPart B W ∩ Boundary.Pivot.Plucker.realBoundary B V S))
+structure Boundary.Pivot.Plucker.RegionAt (B : Boundary.Mat 8 8 ℝ) (V : Set.{0} Boundary.Pivot.Plucker.CFrame)
+  (S : Set.{0} Boundary.Pivot.Plane) (n : ℕ) : Prop
+number of parameters: 4
+fields:
+  Boundary.Pivot.Plucker.RegionAt.sub : S ⊆ Boundary.Pivot.Plucker.realPart B V
+  Boundary.Pivot.Plucker.RegionAt.closed : IsClosed.{0} S
+  Boundary.Pivot.Plucker.RegionAt.dense : Eq.{1}
+      (Boundary.Pivot.Plucker.realPart B V ∩
+        closure.{0} (Boundary.Affine.ri.{0} (Boundary.Pivot.Plucker.realPart B V) S))
+      S
+  Boundary.Pivot.Plucker.RegionAt.atlas : Nonempty.{1}
+      (ChartedSpace.{0, 0} (Fin n → ℝ) ↑(Boundary.Affine.ri.{0} (Boundary.Pivot.Plucker.realPart B V) S))
+  Boundary.Pivot.Plucker.RegionAt.signs : Boundary.Pivot.Plucker.ProjectiveSigns S
+constructor:
+  Boundary.Pivot.Plucker.RegionAt.mk {B : Boundary.Mat 8 8 ℝ} {V : Set.{0} Boundary.Pivot.Plucker.CFrame}
+    {S : Set.{0} Boundary.Pivot.Plane} {n : ℕ} (sub : S ⊆ Boundary.Pivot.Plucker.realPart B V) (closed : IsClosed.{0} S)
+    (dense :
+      Eq.{1}
+        (Boundary.Pivot.Plucker.realPart B V ∩
+          closure.{0} (Boundary.Affine.ri.{0} (Boundary.Pivot.Plucker.realPart B V) S))
+        S)
+    (atlas :
+      Nonempty.{1} (ChartedSpace.{0, 0} (Fin n → ℝ) ↑(Boundary.Affine.ri.{0} (Boundary.Pivot.Plucker.realPart B V) S)))
+    (signs : Boundary.Pivot.Plucker.ProjectiveSigns S) : Boundary.Pivot.Plucker.RegionAt B V S n
+def Boundary.Pivot.Plucker.IsProjectiveComponent : Set.{0} Boundary.Pivot.Plucker.CFrame →
+  Set.{0} Boundary.Pivot.Plucker.CFrame → Prop :=
+fun W V =>
+  Eq.{1} (Boundary.Pivot.Plucker.projClosure W) W ∧
+    W ⊆ V ∧
+      Membership.mem.{0, 0} (irreducibleComponents.{0} (Boundary.Pivot.Plucker.ProjectivePoint V))
+        (Boundary.Pivot.Plucker.ProjectivePoint.points V W)
+def Boundary.Pivot.Plucker.PlaneTest : Boundary.Data → Prop :=
+fun Z => Boundary.Pivot.Plucker.RequiredOnPlanes (Boundary.headBlock Z) 16 Set.univ.{0} (Boundary.Pivot.amplituhedron Z)
+def Boundary.Affine.HomogeneousUnion : {κ : Type} → Set.{0} (Boundary.Affine.Point κ) → Prop :=
+fun {κ} T =>
+  ∃ L,
+    (∀ (a : Prod.{0, 0} (Finset.{0} (MvPolynomial.{0, 0} κ ℝ)) (Finset.{0} (MvPolynomial.{0, 0} κ ℝ))),
+        Membership.mem.{0, 0} L a →
+          ∀ (p : MvPolynomial.{0, 0} κ ℝ),
+            Membership.mem.{0, 0} (a.1 ∪ a.2) p → ∃ d, MvPolynomial.IsHomogeneous.{0, 0} p d) ∧
+      ∀ (x : Boundary.Affine.Point κ),
+        Membership.mem.{0, 0} T x ↔
+          ∃ a,
+            Membership.mem.{0, 0} L a ∧
+              (∀ (p : MvPolynomial.{0, 0} κ ℝ),
+                  Membership.mem.{0, 0} a.1 p → Eq.{1} ((MvPolynomial.eval.{0, 0} x) p) 0) ∧
+                ∀ (p : MvPolynomial.{0, 0} κ ℝ),
+                  Membership.mem.{0, 0} a.2 p → LT.lt.{0} 0 ((MvPolynomial.eval.{0, 0} x) p)
+@Boundary.Affine.coordinate_ring_dimension : ∀ {ι : Type} (P : Boundary.Affine.Variety ι),
+  Eq.{1} (ringKrullDim.{0} (HasQuotient.Quotient.{0, 0} (Boundary.Affine.Poly ι) (PrimeSpectrum.asIdeal.{0} P)))
+    ↑(Boundary.Affine.dim P)
+'Boundary.Affine.coordinate_ring_dimension' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.minimal_iff_irreducible_component : ∀ {ι : Type} (I : Ideal.{0} (Boundary.Affine.Poly ι))
+  (Q : Boundary.Affine.Variety ι),
+  Ideal.IsMinimalPrime.{0} I (PrimeSpectrum.asIdeal.{0} Q) ↔
+    LE.le.{0} I (PrimeSpectrum.asIdeal.{0} Q) ∧
+      Membership.mem.{0, 0} (irreducibleComponents.{0} ↑(PrimeSpectrum.zeroLocus.{0} ↑I))
+        (Boundary.Affine.geometricTrace I Q)
+'Boundary.Affine.minimal_iff_irreducible_component' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.Component.spectrum : ∀ {ι : Type} {P Q : Boundary.Affine.Variety ι}
+  {S : Set.{0} (Boundary.Affine.Point ι)},
+  Boundary.Affine.Component P S Q →
+    have I := Boundary.Affine.equations (Boundary.Affine.boundary P S);
+    Membership.mem.{0, 0} (irreducibleComponents.{0} ↑(PrimeSpectrum.zeroLocus.{0} ↑I))
+        (Boundary.Affine.geometricTrace I Q) ∧
+      Eq.{1}
+        (HAdd.hAdd.{0, 0, 0}
+          (ringKrullDim.{0} (HasQuotient.Quotient.{0, 0} (Boundary.Affine.Poly ι) (PrimeSpectrum.asIdeal.{0} Q))) 1)
+        (ringKrullDim.{0} (HasQuotient.Quotient.{0, 0} (Boundary.Affine.Poly ι) (PrimeSpectrum.asIdeal.{0} P)))
+'Boundary.Affine.Component.spectrum' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.HomogeneousUnion.finiteSigns_graph : ∀ {κ : Type} [Finite.{1} κ]
+  {T : Set.{0} (Boundary.Affine.Point κ)},
+  Boundary.Affine.HomogeneousUnion T →
+    ∀ {k : ℕ} (e : Boundary.Positions k) (B : Boundary.Mat (HAdd.hAdd.{0, 0, 0} k 4) (HAdd.hAdd.{0, 0, 0} k 4) ℝ)
+      (s : κ → Fin k → Fin (HAdd.hAdd.{0, 0, 0} k 4)),
+      have v := fun x j =>
+        Matrix.det.{0, 0}
+          (Matrix.submatrix.{0, 0, 0, 0, 0} (HMul.hMul.{0, 0, 0} (Boundary.graphFrameIn e x) B) id.{1} (s j));
+      Boundary.Affine.FiniteSigns
+        (Set.ofPred.{0} fun x =>
+          ∃ c,
+            Ne.{1} c 0 ∧
+              Ne.{1} (HSMul.hSMul.{0, 0, 0} c (v x)) 0 ∧ Membership.mem.{0, 0} T (HSMul.hSMul.{0, 0, 0} c (v x)))
+'Boundary.Affine.HomogeneousUnion.finiteSigns_graph' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.ri_subtype.{u_1} : ∀ {X : Type u_1} [inst : TopologicalSpace.{u_1} X] (A S : Set.{u_1} X),
+  Eq.{u_1 + 1} (Set.preimage.{u_1, u_1} Subtype.val.{u_1 + 1} (Boundary.Affine.ri.{u_1} A S))
+    (interior.{u_1} (Set.preimage.{u_1, u_1} Subtype.val.{u_1 + 1} S))
+'Boundary.Affine.ri_subtype' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.closure_ri_subtype.{u_1} : ∀ {X : Type u_1} [inst : TopologicalSpace.{u_1} X] (A S : Set.{u_1} X),
+  Eq.{u_1 + 1} (Set.preimage.{u_1, u_1} Subtype.val.{u_1 + 1} (A ∩ closure.{u_1} (Boundary.Affine.ri.{u_1} A S)))
+    (closure.{u_1} (interior.{u_1} (Set.preimage.{u_1, u_1} Subtype.val.{u_1 + 1} S)))
+'Boundary.Affine.closure_ri_subtype' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.ri_preimage.{u_1,
+    u_2} : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace.{u_1} X] [inst_1 : TopologicalSpace.{u_2} Y]
+  {f : X → Y},
+  Topology.IsOpenEmbedding.{u_1, u_2} f →
+    ∀ (A S : Set.{u_2} Y),
+      Eq.{u_1 + 1} (Boundary.Affine.ri.{u_1} (Set.preimage.{u_1, u_2} f A) (Set.preimage.{u_1, u_2} f S))
+        (Set.preimage.{u_1, u_2} f (Boundary.Affine.ri.{u_2} A S))
+'Boundary.Affine.ri_preimage' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.closure_ri_preimage.{u_1,
+    u_2} : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace.{u_1} X] [inst_1 : TopologicalSpace.{u_2} Y]
+  {f : X → Y},
+  Topology.IsOpenEmbedding.{u_1, u_2} f →
+    ∀ (A S : Set.{u_2} Y),
+      Eq.{u_1 + 1}
+        (Set.preimage.{u_1, u_2} f A ∩
+          closure.{u_1} (Boundary.Affine.ri.{u_1} (Set.preimage.{u_1, u_2} f A) (Set.preimage.{u_1, u_2} f S)))
+        (Set.preimage.{u_1, u_2} f (A ∩ closure.{u_2} (Boundary.Affine.ri.{u_2} A S)))
+'Boundary.Affine.closure_ri_preimage' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.atlas_preimage.{u_1, u_2,
+    u_3} : ∀ {X : Type u_1} {Y : Type u_2} [inst : TopologicalSpace.{u_1} X] [inst_1 : TopologicalSpace.{u_2} Y]
+  {f : X → Y} {H : Type u_3} [inst_2 : TopologicalSpace.{u_3} H],
+  Topology.IsOpenEmbedding.{u_1, u_2} f →
+    ∀ {B : Set.{u_2} Y},
+      Nonempty.{max (u_2 + 1) (u_3 + 1)} (ChartedSpace.{u_3, u_2} H ↑B) →
+        Nonempty.{max (u_1 + 1) (u_3 + 1)} (ChartedSpace.{u_3, u_1} H ↑(Set.preimage.{u_1, u_2} f B))
+'Boundary.Affine.atlas_preimage' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.atlas_of_euclidean.{u_1} : ∀ {M : Type u_1} [inst : TopologicalSpace.{u_1} M] {n : ℕ},
+  Nonempty.{u_1 + 1} (ChartedSpace.{0, u_1} (EuclideanSpace.{0, 0} ℝ (Fin n)) M) →
+    Nonempty.{u_1 + 1} (ChartedSpace.{0, u_1} (Fin n → ℝ) M)
+'Boundary.Affine.atlas_of_euclidean' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.boundary_preimage.{u_1} : ∀ {ι : Type} {Y : Type u_1} [inst : TopologicalSpace.{u_1} Y]
+  {j : Boundary.Affine.Point ι → Y} {A : Set.{u_1} Y} {P : Boundary.Affine.Variety ι},
+  Topology.IsOpenEmbedding.{0, u_1} j →
+    Eq.{1} (Set.preimage.{0, u_1} j A) (Boundary.Affine.realLocus P) →
+      ∀ (S : Set.{u_1} Y),
+        Eq.{1} (Boundary.Affine.boundary P (Set.preimage.{0, u_1} j S))
+          (Set.preimage.{0, u_1} j (SDiff.sdiff.{u_1} S (Boundary.Affine.ri.{u_1} A S)))
+'Boundary.Affine.boundary_preimage' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.induced_preimage.{u_1} : ∀ {ι : Type} {Y : Type u_1} [inst : TopologicalSpace.{u_1} Y]
+  {j : Boundary.Affine.Point ι → Y} {A B : Set.{u_1} Y} {P Q : Boundary.Affine.Variety ι},
+  Topology.IsOpenEmbedding.{0, u_1} j →
+    Eq.{1} (Set.preimage.{0, u_1} j A) (Boundary.Affine.realLocus P) →
+      Eq.{1} (Set.preimage.{0, u_1} j B) (Boundary.Affine.realLocus Q) →
+        ∀ (S : Set.{u_1} Y),
+          Eq.{1} (Boundary.Affine.induced P (Set.preimage.{0, u_1} j S) Q)
+            (Set.preimage.{0, u_1} j
+              (B ∩ closure.{u_1} (Boundary.Affine.ri.{u_1} B (B ∩ SDiff.sdiff.{u_1} S (Boundary.Affine.ri.{u_1} A S)))))
+'Boundary.Affine.induced_preimage' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Affine.regularRegion_preimage.{u_1} : ∀ {ι : Type} {Y : Type u_1} [inst : TopologicalSpace.{u_1} Y]
+  {j : Boundary.Affine.Point ι → Y} {A : Set.{u_1} Y} {P : Boundary.Affine.Variety ι} {n : ℕ} {S : Set.{u_1} Y},
+  Topology.IsOpenEmbedding.{0, u_1} j →
+    Eq.{1} (Set.preimage.{0, u_1} j A) (Boundary.Affine.realLocus P) →
+      S ⊆ A →
+        IsClosed.{u_1} S →
+          Eq.{u_1 + 1} (A ∩ closure.{u_1} (Boundary.Affine.ri.{u_1} A S)) S →
+            Nonempty.{u_1 + 1} (ChartedSpace.{0, u_1} (Fin n → ℝ) ↑(Boundary.Affine.ri.{u_1} A S)) →
+              Eq.{1} (Boundary.Affine.dim P) ↑n →
+                Boundary.Affine.FiniteSigns (Set.preimage.{0, u_1} j S) →
+                  Boundary.Affine.RegularRegion P (Set.preimage.{0, u_1} j S) n
+'Boundary.Affine.regularRegion_preimage' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.plane_quotient : Topology.IsQuotientMap.{0, 0} Boundary.Pivot.plane
+'Boundary.Pivot.plane_quotient' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.graphPoint_isOpenEmbedding : ∀ (B : Boundary.Mat 8 8 ℝ) (h : Ne.{1} (Matrix.det.{0, 0} B) 0),
+  Topology.IsOpenEmbedding.{0, 0} (Boundary.Pivot.graphPoint B h)
+'Boundary.Pivot.graphPoint_isOpenEmbedding' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.graphPoint_preimage_amplituhedron : ∀ (B : Boundary.Mat 8 8 ℝ) (h : Ne.{1} (Matrix.det.{0, 0} B) 0)
+  (Z : Boundary.Data),
+  Eq.{1} (Set.preimage.{0, 0} (Boundary.Pivot.graphPoint B h) (Boundary.Pivot.amplituhedron Z))
+    (Set.ofPred.{0} fun x =>
+      ∃ C,
+        Boundary.SourceFrame C ∧
+          Eq.{1} (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} C (HMul.hMul.{0, 0, 0} Z (Inv.inv.{0} B))))
+            (Boundary.Pivot.rowSpace (Boundary.Pivot.lift (Boundary.Pivot.unflatten x))))
+'Boundary.Pivot.graphPoint_preimage_amplituhedron' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.graphPoint_contains_central_iff : ∀ (B : Boundary.Mat 8 8 ℝ) (h : Ne.{1} (Matrix.det.{0, 0} B) 0)
+  (x : Boundary.Coord),
+  LE.le.{0} (Submodule.span.{0, 0} ℝ (Set.range.{0, 1} fun i => Matrix.row.{0, 0, 0} B (Fin.castAdd 6 i)))
+      (Boundary.Pivot.graphPoint B h x).space ↔
+    Boundary.central x
+'Boundary.Pivot.graphPoint_contains_central_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.homogeneous_extension : ∀ (p : MvPolynomial.{0, 0} Boundary.Idx ℂ),
+  ∃ d F,
+    MvPolynomial.IsHomogeneous.{0, 0} F d ∧
+      ∀ (x : Boundary.Pivot.Plucker.CPoint),
+        Eq.{1} ((MvPolynomial.eval.{0, 0} (Boundary.Pivot.Plucker.delta (Boundary.Pivot.Plucker.graph x))) F)
+          ((MvPolynomial.eval.{0, 0} x) p)
+'Boundary.Pivot.Plucker.homogeneous_extension' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.graph_preimage_projClosure : ∀ (S : Set.{0} Boundary.Pivot.Plucker.CFrame),
+  Eq.{1} (Set.preimage.{0, 0} Boundary.Pivot.Plucker.graph (Boundary.Pivot.Plucker.projClosure S))
+    (MvPolynomial.zeroLocus.{0, 0, 0} ℂ (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ (Boundary.Pivot.Plucker.graphTrace S)))
+'Boundary.Pivot.Plucker.graph_preimage_projClosure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.projective_affine_trace : ∀ (S : Set.{0} Boundary.Frame),
+  Eq.{1}
+    (Set.preimage.{0, 0} Boundary.Pivot.Plucker.graph
+      (Boundary.Pivot.Plucker.projClosure (Set.image.{0, 0} Boundary.Pivot.Plucker.toComplex S)))
+    (MvPolynomial.zeroLocus.{0, 0, 0} ℂ (Boundary.Affine.equations (Boundary.Pivot.Plucker.traceReal S)))
+'Boundary.Pivot.Plucker.projective_affine_trace' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.compactify_chart_ideal : ∀ (P : Boundary.Affine.Variety Boundary.Idx),
+  Eq.{1}
+    (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ
+      (Set.preimage.{0, 0} Boundary.Pivot.Plucker.graph (Boundary.Pivot.Plucker.compactify P)))
+    (PrimeSpectrum.asIdeal.{0} P)
+'Boundary.Pivot.Plucker.compactify_chart_ideal' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.component_of_minimal_prime : ∀ {S : Set.{0} Boundary.Pivot.Plucker.CFrame}
+  (P : Boundary.Affine.Variety Boundary.Idx),
+  Ideal.IsMinimalPrime.{0} (MvPolynomial.vanishingIdeal.{0, 0, 0} ℂ (Boundary.Pivot.Plucker.graphTrace S))
+      (PrimeSpectrum.asIdeal.{0} P) →
+    Boundary.Pivot.Plucker.MaximalComponent (Boundary.Pivot.Plucker.compactify P) (Boundary.Pivot.Plucker.projClosure S)
+'Boundary.Pivot.Plucker.component_of_minimal_prime' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.actual_component : ∀ (B : Boundary.Mat 8 8 ℝ) (h : Ne.{1} (Matrix.det.{0, 0} B) 0)
+  (S : Set.{0} Boundary.Pivot.Plane) (P : Boundary.Affine.Variety Boundary.Idx),
+  Ideal.IsMinimalPrime.{0} (Boundary.Affine.equations (Set.preimage.{0, 0} (Boundary.Pivot.graphPoint B h) S))
+      (PrimeSpectrum.asIdeal.{0} P) →
+    Boundary.Pivot.Plucker.MaximalComponent (Boundary.Pivot.Plucker.compactify P)
+        (Boundary.Pivot.Plucker.projClosure
+          (Set.image.{0, 0} Boundary.Pivot.Plucker.toComplex (Boundary.Pivot.Plucker.ambientFrames B S))) ∧
+      Eq.{1}
+        (Set.preimage.{0, 0} (Boundary.Pivot.graphPoint B h)
+          (Boundary.Pivot.Plucker.realPart B (Boundary.Pivot.Plucker.compactify P)))
+        (Boundary.Affine.realLocus P)
+'Boundary.Pivot.Plucker.actual_component' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.homogeneousAt_eq_iff : ∀ {Y Z : Boundary.Pivot.Plucker.CFrame},
+  Boundary.Pivot.Plucker.Full Z →
+    (Eq.{1} (Boundary.Pivot.Plucker.homogeneousAt Y) (Boundary.Pivot.Plucker.homogeneousAt Z) ↔
+      ∃ t,
+        Ne.{1} t 0 ∧ Eq.{1} (Boundary.Pivot.Plucker.delta Y) (HSMul.hSMul.{0, 0, 0} t (Boundary.Pivot.Plucker.delta Z)))
+'Boundary.Pivot.Plucker.homogeneousAt_eq_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.MaximalComponent.mem_components : ∀ {V W : Set.{0} Boundary.Pivot.Plucker.CFrame},
+  Boundary.Pivot.Plucker.MaximalComponent W V →
+    Eq.{1} (Boundary.Pivot.Plucker.projClosure V) V →
+      Membership.mem.{0, 0} (irreducibleComponents.{0} (Boundary.Pivot.Plucker.ProjectivePoint V))
+        (Boundary.Pivot.Plucker.ProjectivePoint.points V W)
+'Boundary.Pivot.Plucker.MaximalComponent.mem_components' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u}]
+@Boundary.Pivot.Plucker.real_factor : ∀ {Y : Boundary.Pivot.Plucker.CFrame},
+  Boundary.Pivot.Plucker.Full Y →
+    Boundary.Pivot.Plucker.RealRatios Y →
+      ∃ A U,
+        Ne.{1} (Matrix.det.{0, 0} U) 0 ∧
+          Eq.{1} Y (HMul.hMul.{0, 0, 0} U (Boundary.Pivot.Plucker.toComplex A)) ∧
+            Eq.{1} (Module.finrank.{0, 0} ℝ ↥(Boundary.Pivot.rowSpace A)) 4
+'Boundary.Pivot.Plucker.real_factor' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.all_real_points : ∀ {V : Set.{0} Boundary.Pivot.Plucker.CFrame},
+  Eq.{1} (Boundary.Pivot.Plucker.projClosure V) V →
+    ∀ {B : Boundary.Mat 8 8 ℝ},
+      Ne.{1} (Matrix.det.{0, 0} B) 0 →
+        ∀ {Y : Boundary.Pivot.Plucker.CFrame},
+          Membership.mem.{0, 0} V Y →
+            Boundary.Pivot.Plucker.Full Y →
+              Boundary.Pivot.Plucker.RealRatios Y →
+                ∃ p,
+                  Membership.mem.{0, 0} (Boundary.Pivot.Plucker.realPart B V) p ∧
+                    ∃ A,
+                      Eq.{1} (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} A B)) p.space ∧
+                        Eq.{1} (Boundary.Pivot.Plucker.homogeneousAt Y)
+                          (Boundary.Pivot.Plucker.homogeneousAt (Boundary.Pivot.Plucker.toComplex A))
+'Boundary.Pivot.Plucker.all_real_points' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.realPart_full : ∀ {V : Set.{0} Boundary.Pivot.Plucker.CFrame} {B : Boundary.Mat 8 8 ℝ},
+  Ne.{1} (Matrix.det.{0, 0} B) 0 →
+    ∀ {p : Boundary.Pivot.Plane},
+      Membership.mem.{0, 0} (Boundary.Pivot.Plucker.realPart B V) p →
+        ∃ A,
+          Eq.{1} (Boundary.Pivot.rowSpace (HMul.hMul.{0, 0, 0} A B)) p.space ∧
+            Membership.mem.{0, 0} V (Boundary.Pivot.Plucker.toComplex A) ∧
+              Boundary.Pivot.Plucker.Full (Boundary.Pivot.Plucker.toComplex A) ∧
+                Boundary.Pivot.Plucker.RealRatios (Boundary.Pivot.Plucker.toComplex A)
+'Boundary.Pivot.Plucker.realPart_full' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.same_plane_iff : ∀ {A D : Boundary.Frame},
+  Boundary.Pivot.Plucker.Full (Boundary.Pivot.Plucker.toComplex A) →
+    Boundary.Pivot.Plucker.Full (Boundary.Pivot.Plucker.toComplex D) →
+      (Eq.{1} (Boundary.Pivot.rowSpace A) (Boundary.Pivot.rowSpace D) ↔
+        Eq.{1} (Boundary.Pivot.Plucker.homogeneousAt (Boundary.Pivot.Plucker.toComplex A))
+          (Boundary.Pivot.Plucker.homogeneousAt (Boundary.Pivot.Plucker.toComplex D)))
+'Boundary.Pivot.Plucker.same_plane_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.ProjectivePoint.real_equiv : ∀ {V : Set.{0} Boundary.Pivot.Plucker.CFrame}
+  {B : Boundary.Mat 8 8 ℝ},
+  Ne.{1} (Matrix.det.{0, 0} B) 0 →
+    Eq.{1} (Boundary.Pivot.Plucker.projClosure V) V →
+      Nonempty.{1} (Equiv.{1, 1} (↑(Boundary.Pivot.Plucker.realPart B V)) (Subtype.{1} fun x => x.IsReal))
+'Boundary.Pivot.Plucker.ProjectivePoint.real_equiv' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.ProjectiveSigns.pullback : ∀ {B : Boundary.Mat 8 8 ℝ} {S : Set.{0} Boundary.Pivot.Plane},
+  Boundary.Pivot.Plucker.ProjectiveSigns S →
+    ∀ (hB : Ne.{1} (Matrix.det.{0, 0} B) 0),
+      Boundary.Affine.FiniteSigns (Set.preimage.{0, 0} (Boundary.Pivot.graphPoint B hB) S)
+'Boundary.Pivot.Plucker.ProjectiveSigns.pullback' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.RegionAt.restrict : ∀ {B : Boundary.Mat 8 8 ℝ} {S : Set.{0} Boundary.Pivot.Plane}
+  {V : Set.{0} Boundary.Pivot.Plucker.CFrame} {n : ℕ},
+  Boundary.Pivot.Plucker.RegionAt B V S n →
+    ∀ (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) {P : Boundary.Affine.Variety Boundary.Idx},
+      Eq.{1} (Set.preimage.{0, 0} (Boundary.Pivot.graphPoint B hB) (Boundary.Pivot.Plucker.realPart B V))
+          (Boundary.Affine.realLocus P) →
+        Eq.{1} (Boundary.Affine.dim P) ↑n →
+          Boundary.Affine.RegularRegion P (Set.preimage.{0, 0} (Boundary.Pivot.graphPoint B hB) S) n
+'Boundary.Pivot.Plucker.RegionAt.restrict' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.restrict_required : ∀ {B : Boundary.Mat 8 8 ℝ} {S : Set.{0} Boundary.Pivot.Plane}
+  {V : Set.{0} Boundary.Pivot.Plucker.CFrame} (hB : Ne.{1} (Matrix.det.{0, 0} B) 0) {n : ℕ}
+  {P : Boundary.Affine.Variety Boundary.Idx},
+  Boundary.Pivot.Plucker.ProjectiveRequired B n V S →
+    Eq.{1} (Set.preimage.{0, 0} (Boundary.Pivot.graphPoint B hB) (Boundary.Pivot.Plucker.realPart B V))
+        (Boundary.Affine.realLocus P) →
+      Eq.{1} (Boundary.Affine.dim P) ↑n →
+        Boundary.Affine.Required n P (Set.preimage.{0, 0} (Boundary.Pivot.graphPoint B hB) S)
+'Boundary.Pivot.Plucker.restrict_required' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.projective_near : ∀ᶠ (Z : Boundary.Data) in nhds.{0} Boundary.sample,
+  Boundary.Positive Z ∧ ¬Boundary.Pivot.Plucker.ProjectiveTest Z
+'Boundary.Pivot.Plucker.projective_near' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.projective_fixed_failure : ¬Boundary.GenericPositive Boundary.Pivot.Plucker.ProjectiveTest
+'Boundary.Pivot.Plucker.projective_fixed_failure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.RequiredOnPlanes.toFrame : ∀ {B : Boundary.Mat 8 8 ℝ} {n : ℕ}
+  {V : Set.{0} Boundary.Pivot.Plucker.CFrame} {S : Set.{0} Boundary.Pivot.Plane},
+  Boundary.Pivot.Plucker.RequiredOnPlanes B n V S → Boundary.Pivot.Plucker.ProjectiveRequired B n V S
+'Boundary.Pivot.Plucker.RequiredOnPlanes.toFrame' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.planes_near : ∀ᶠ (Z : Boundary.Data) in nhds.{0} Boundary.sample,
+  Boundary.Positive Z ∧ ¬Boundary.Pivot.Plucker.PlaneTest Z
+'Boundary.Pivot.Plucker.planes_near' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.planes_in_every_open : ∀ {U : Set.{0} Boundary.Data},
+  Boundary.RealZariskiOpen U →
+    Set.Nonempty.{0} U → ∃ Z, Membership.mem.{0, 0} U Z ∧ Boundary.Positive Z ∧ ¬Boundary.Pivot.Plucker.PlaneTest Z
+'Boundary.Pivot.Plucker.planes_in_every_open' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Pivot.Plucker.planes_failure : ¬Boundary.GenericPositive Boundary.Pivot.Plucker.PlaneTest
+'Boundary.Pivot.Plucker.planes_failure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Pivot.Plucker.planes_transfer : ∀ {G : (k n : ℕ) → Boundary.Mat n (HAdd.hAdd.{0, 0, 0} k 4) ℝ → Prop},
+  (∀ (Z : Boundary.Data), Boundary.Positive Z → G 4 10 Z → Boundary.Pivot.Plucker.PlaneTest Z) → ¬Boundary.EverySize G
+'Boundary.Pivot.Plucker.planes_transfer' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

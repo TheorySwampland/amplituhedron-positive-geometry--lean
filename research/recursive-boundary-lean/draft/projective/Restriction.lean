@@ -55,7 +55,8 @@ theorem ProjectiveSigns.pullback (h : ProjectiveSigns S) (hB : B.det ≠ 0) :
   have he : graphPoint B hB ⁻¹' S = R := by
     ext x
     rw [mem_preimage]
-    exact h _ _ (by rw [graphFrameIn_1278]; rfl)
+    exact h (graphFrameIn positions1278 x * B) (graphPoint B hB x)
+      (by rw [graphFrameIn_1278]; rfl)
   rw [he]
   exact hh
 
@@ -135,5 +136,33 @@ theorem projective_failure {Z : Data} (hZ : Positive Z)
   have ha := restrict_required hd h (univ_chart hd) dimension_ambient
   rw [graphPoint_preimage_amplituhedron] at ha
   exact recursion_fails hZ ho hc ha
+
+/-- All descendants are taken on the space of real planes. The complex
+homogeneous coordinates are referred to the first eight rows of positive Z. -/
+def ProjectiveTest (Z : Data) : Prop :=
+  ProjectiveRequired (headBlock Z) 16 univ (amplituhedron Z)
+
+theorem projective_near :
+    ∀ᶠ Z : Data in 𝓝 sample, Positive Z ∧ ¬ ProjectiveTest Z := by
+  filter_upwards [eventually_bothData] with Z h
+  exact ⟨h.1, projective_failure h.1 h.2.1 h.2.2⟩
+
+theorem projective_counterexample {U : Set Data} (hu : RealZariskiOpen U) (hne : U.Nonempty) :
+    ∃ Z ∈ U, Positive Z ∧ ¬ ProjectiveTest Z :=
+  hu.meets hne projective_near
+
+theorem projective_fixed_failure : ¬ GenericPositive ProjectiveTest := by
+  rintro ⟨U, hu, hne, h⟩
+  obtain ⟨Z,hZ,hp,ha⟩ := projective_counterexample hu hne
+  exact ha (h Z hZ hp)
+
+/-- The only implication needed for a future complete formulation concerns
+the single size (4,10) and positive external data. -/
+theorem projective_transfer {G : ∀ k n : ℕ, Mat n (k+4) ℝ → Prop}
+    (hi : ∀ Z : Data, Positive Z → G 4 10 Z → ProjectiveTest Z) : ¬ EverySize G := by
+  intro h
+  obtain ⟨U, ho, hn, hG⟩ := h 4 10 (by decide) (by decide)
+  obtain ⟨Z, hz, hp, hf⟩ := projective_counterexample ho hn
+  exact hf (hi Z hp (hG Z hz hp))
 
 end Boundary.Pivot.Plucker
