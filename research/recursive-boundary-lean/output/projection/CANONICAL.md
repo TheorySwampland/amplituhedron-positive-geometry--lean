@@ -31,3 +31,9 @@ The coordinate interpretation and its equivalence to external conventions remain
 ## Consistency checks
 
 [Orientation reversal](audit/Reversal.txt#L84-L95) takes the rational form to its negative throughout the recursion, including the uniqueness clause. [Every real projective point](audit/Point.txt#L136-L150) supports both orientations with distinct classes of the two constant forms. This holds with normality imposed. [Analytic pullback](audit/Analytic.txt) proves holomorphicity on the usable domain even when the expression and the parametrization use different pivots. It also verifies the Jacobian formula for a differentiable change of parameters and excludes genuine simple poles from that domain.
+
+## The interval test
+
+[The interval](Projection/Line/Interval.lean) gives an independent positive-dimensional example for the entire recursion. On the complex projective line let $S=\{[x_0:x_1]\mid x_0x_1\ge0\}$ in its real locus, oriented by increasing $t=x_1/x_0$. The [first audit](audit/Line.txt#L206-L264) checks both poles, actual divisors, assigned real parts, global dimension and normality. The [second](audit/Interval.txt#L109-L155) shows that every admissible inward collar induces the prescribed signs and both ends have such a collar. The residues are $+1$ at zero and $-1$ at infinity in every adapted chart.
+
+If $f(t)$ and $g(s)$ are the coefficients of any competing form with $s=1/t$, the Jacobian identity gives $t f(t)=-s g(s)$. Local analytic extensions glue to an entire function of $t$, with limit one at infinity. Liouville's theorem forces it to be one. Thus the [unique form](audit/Interval.txt#L230-L255) is $dt/t$, with its negative for the reversed orientation. Both normality settings work. This tests the definition on a smooth positive example. The [detailed account](../../work/Interval.md) distinguishes this result from the review of singular higher-dimensional conventions.

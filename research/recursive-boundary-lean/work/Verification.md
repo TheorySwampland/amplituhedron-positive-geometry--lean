@@ -142,3 +142,7 @@
 ## 方向反转与点例
 
 07:23、07:27、07:29 UTC，按补充工程逐项方式核验 [Reversal](../output/projection/audit/Reversal.txt) 95 行 17 项、[Point](../output/projection/audit/Point.txt) 150 行 24 项、[Analytic](../output/projection/audit/Analytic.txt) 77 行 9 项。三次均退出 0，无诊断。每项完整名称依次匹配，传递公理均为标准三个。
+
+## 正维区间
+
+07:41 与 07:52 UTC，在补充工程独立进程中运行 [Line](../output/projection/audit/Line.lean) 和 [Interval](../output/projection/audit/Interval.lean)。[第一份输出](../output/projection/audit/Line.txt) 264 行 48 项，包括射影图、实区间、两端实际分量、极点、留数、复维数与正规性。[第二份](../output/projection/audit/Interval.txt) 255 行 34 项，包含上游诱导方向、Liouville 定理、全部半空间图上的符号、两端子形式、穿孔稠密性、拼接、唯一性以及正反两种方向的规范形式。均返回 0，无诊断。82 项都精确匹配且只列标准三个公理。

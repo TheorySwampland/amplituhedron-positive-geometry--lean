@@ -1,0 +1,255 @@
+@[reducible] def Boundary.Canonical.Line.M : Set.{0} (Boundary.Projective.RLine (Fin 2)) :=
+Boundary.Projective.inside Set.univ.{0} Boundary.Canonical.Line.segment
+def Boundary.Canonical.Line.position : ↑Boundary.Canonical.Line.M → Boundary.Canonical.Line.V ℝ :=
+fun x => Boundary.Canonical.Line.vec (Boundary.Canonical.Line.coord 0 ↑x)
+def Boundary.Canonical.Line.preferred : OpenPartialHomeomorph.{0, 0} (↑Boundary.Canonical.Line.M)
+  (Boundary.Canonical.Line.V ℝ) :=
+have x := Boundary.Canonical.Line.inside_nonempty;
+Topology.IsOpenEmbedding.toOpenPartialHomeomorph.{0, 0} Boundary.Canonical.Line.position
+  Boundary.Canonical.Line.position_open
+def Boundary.Canonical.Line.increasing : Boundary.Canonical.Oriented 1 Boundary.Canonical.Line.M :=
+let x :=
+  OpenPartialHomeomorph.singletonChartedSpace.{0, 0} Boundary.Canonical.Line.preferred
+    Boundary.Canonical.Line.preferred_all;
+have x_1 := Boundary.Canonical.Line.increasing._proof_1;
+have x := Boundary.Canonical.Line.increasing._proof_3;
+{
+  charts :=
+    OpenPartialHomeomorph.singletonChartedSpace.{0, 0} Boundary.Canonical.Line.preferred
+      Boundary.Canonical.Line.preferred_all,
+  manifold := Boundary.Canonical.Line.increasing._proof_4, embedded := ⋯,
+  lift :=
+    TauCeti.Manifold.OrientationLift.ofHasGroupoid.{0, 0, 0, 0}
+      (Module.Basis.orientation.{0, 0, 0} (Pi.basisFun.{0, 0} ℝ (Fin 1))) Boundary.Canonical.Line.increasing._proof_6 }
+@[reducible] def Boundary.Canonical.Line.EndChart : Fin 2 → Type :=
+fun i =>
+  Boundary.Canonical.Collar 0 Set.univ.{0} Boundary.Canonical.Line.segment (Boundary.Canonical.Line.vertex i)
+    (Boundary.Projective.piece Set.univ.{0} Boundary.Canonical.Line.segment (Boundary.Canonical.Line.vertex i))
+def Boundary.Canonical.Line.endSign : Fin 2 → Units.{0} ℤ :=
+fun i => ite.{1} (Eq.{1} i 0) 1 (-1)
+@[reducible] def Boundary.Canonical.Line.endSet : Fin 2 → Set.{0} (Boundary.Projective.RLine (Fin 2)) :=
+fun i =>
+  Boundary.Projective.inside (Boundary.Canonical.Line.vertex i)
+    (Boundary.Projective.piece Set.univ.{0} Boundary.Canonical.Line.segment (Boundary.Canonical.Line.vertex i))
+def Boundary.Canonical.Line.explicitCollar : (i : Fin 2) → Boundary.Canonical.Line.EndChart i :=
+fun i =>
+  { U := Set.univ.{0}, isOpen := Boundary.Canonical.Line.explicitCollar._proof_1,
+    center := Boundary.Canonical.Line.explicitCollar._proof_2, param := Boundary.Canonical.Line.param i, smooth := ⋯,
+    region := ⋯, chart := ⋯, positive := ⋯, on_boundary := ⋯, on_child := ⋯, flat := ⋯ }
+def Boundary.Canonical.Line.dlogExpression : Boundary.Canonical.Expression 1 Set.univ.{0} :=
+Subtype.mk.{1} Boundary.Canonical.Line.dlog Boundary.Canonical.Line.dlog_rational
+def Boundary.Canonical.Line.Spec : Boundary.Canonical.Line.Differential → Prop :=
+fun a =>
+  Boundary.Canonical.NoOtherPoles a Set.univ.{0} Boundary.Canonical.Line.segment ∧
+    ∀ (i : Fin 2),
+      ∃ f,
+        Boundary.Canonical.LogCoefficient a (Boundary.Canonical.Line.atAxis i) f ∧
+          Eq.{1} (f 0) (Boundary.Canonical.Line.sign i)
+def Boundary.Canonical.Line.value : Boundary.Canonical.Line.Differential → Fin 2 → ℂ → ℂ :=
+fun a i z => Boundary.Canonical.TopForm.pull a (Boundary.Canonical.Line.param i) (Boundary.Canonical.Line.vec z)
+def Boundary.Canonical.Line.Extends : Boundary.Canonical.Line.Formula → Fin 2 → ℂ → (ℂ → ℂ) → Prop :=
+fun a i z g =>
+  AnalyticAt.{0, 0, 0} ℂ g z ∧
+    ∀ᶠ (t : ℂ) in nhds.{0} z,
+      Membership.mem.{0, 0} (↑a).domain (Boundary.Canonical.Line.scalar i t) →
+        Eq.{1} (g t) (HMul.hMul.{0, 0, 0} t (Boundary.Canonical.Line.value (↑a) i t))
+@TauCeti.Manifold.OrientationLift.ofHasGroupoid.{u_1, u_2, u_3,
+    u_4} : {E : Type u_1} →
+  {H : Type u_2} →
+    {M : Type u_3} →
+      [inst : NormedAddCommGroup.{u_1} E] →
+        [inst_1 : NormedSpace.{0, u_1} ℝ E] →
+          [inst_2 : TopologicalSpace.{u_2} H] →
+            {I : ModelWithCorners.{0, u_1, u_2} ℝ E H} →
+              [inst_3 : TopologicalSpace.{u_3} M] →
+                [inst_4 : ChartedSpace.{u_2, u_3} H M] →
+                  {ι : Type u_4} →
+                    [inst_5 : Fintype.{u_4} ι] →
+                      [inst_6 : FiniteDimensional.{0, u_1} ℝ E] →
+                        [IsManifold.{0, u_1, u_2, u_3} I 1 M] →
+                          [HasGroupoid.{u_2, u_3} M (TauCeti.orientationPreservingGroupoid.{u_1, u_2} I)] →
+                            Orientation.{0, u_1, u_4} ℝ E ι →
+                              Eq.{1} (Fintype.card.{u_4} ι) (Module.finrank.{0, u_1} ℝ E) →
+                                TauCeti.Manifold.OrientationLift.{u_1, u_2, u_3, u_4} I M ι
+'TauCeti.Manifold.OrientationLift.ofHasGroupoid' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Differentiable.apply_eq_of_tendsto_cocompact.{u_1,
+    u_2} : ∀ {E : Type u_1} [inst : NormedAddCommGroup.{u_1} E] [inst_1 : NormedSpace.{0, u_1} ℂ E] {F : Type u_2}
+  [inst_2 : NormedAddCommGroup.{u_2} F] [inst_3 : NormedSpace.{0, u_2} ℂ F] [Nontrivial.{u_1} E] {f : E → F},
+  Differentiable.{0, u_1, u_2} ℂ f →
+    ∀ {c : F} (x : E), Filter.Tendsto.{u_1, u_2} f (Filter.cocompact.{u_1} E) (nhds.{u_2} c) → Eq.{u_2 + 1} (f x) c
+'Differentiable.apply_eq_of_tendsto_cocompact' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.Line.position_open : Topology.IsOpenEmbedding.{0, 0} Boundary.Canonical.Line.position
+'Boundary.Canonical.Line.position_open' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.Line.preferred_immersive : ∀ (u : Boundary.Canonical.Line.V ℝ),
+  Membership.mem.{0, 0}
+      (PartialEquiv.target.{0, 0}
+        (PartialHomeomorph.toPartialEquiv.{0, 0}
+          (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} Boundary.Canonical.Line.preferred)))
+      u →
+    Boundary.Canonical.ImmersionAt
+      (fun v => ↑(↑(OpenPartialHomeomorph.symm.{0, 0} Boundary.Canonical.Line.preferred) v)) u
+'Boundary.Canonical.Line.preferred_immersive' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.Line.increasing_sign : ∀ (p x : ↑Boundary.Canonical.Line.M),
+  Eq.{1} (Boundary.Canonical.Line.increasing.chartSign p x) 1
+'Boundary.Canonical.Line.increasing_sign' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.sign_iff : ∀ {g : Boundary.Canonical.Line.V ℝ → Boundary.Canonical.Line.P ℝ}
+  {u : Boundary.Canonical.Line.V ℝ} {ε : Units.{0} ℤ},
+  (∀ᶠ (v : Boundary.Canonical.Line.V ℝ) in nhds.{0} u, Membership.mem.{0, 0} Boundary.Canonical.Line.M (g v)) →
+    (Boundary.Canonical.HasSign Boundary.Canonical.Line.increasing g u ε ↔
+      ContDiffAt.{0, 0, 0} ℝ (↑Top.top.{0}) (Function.comp.{1, 1, 1} (Boundary.Canonical.Line.coord 0) g) u ∧
+        LT.lt.{0} 0 (HMul.hMul.{0, 0, 0} (↑↑ε) (deriv.{0, 0} (Boundary.Canonical.Line.localParameter 0 g) (u 0))))
+'Boundary.Canonical.Line.sign_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.origin : ∀ {i : Fin 2} (c : Boundary.Canonical.Line.EndChart i),
+  Eq.{1} (c.param 0) (Boundary.Canonical.Line.axis ℝ i)
+'Boundary.Canonical.Line.origin' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.pivot_smooth : ∀ {i : Fin 2} (c : Boundary.Canonical.Line.EndChart i),
+  ContDiffAt.{0, 0, 0} ℝ (↑Top.top.{0}) (Function.comp.{1, 1, 1} (Boundary.Canonical.affine i) c.param) 0 ∧
+    Function.Injective.{1, 1} ⇑(fderiv.{0, 0, 0} ℝ (Function.comp.{1, 1, 1} (Boundary.Canonical.affine i) c.param) 0)
+'Boundary.Canonical.Line.pivot_smooth' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.inward_positive : ∀ {i : Fin 2} (c : Boundary.Canonical.Line.EndChart i),
+  LT.lt.{0} 0 (deriv.{0, 0} (Boundary.Canonical.Line.localParameter i c.param) 0)
+'Boundary.Canonical.Line.inward_positive' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.eventually_signed : ∀ {i : Fin 2} (c : Boundary.Canonical.Line.EndChart i),
+  ∀ᶠ (u : Boundary.Canonical.Parameter ℝ 1) in nhdsWithin.{0} 0 (Boundary.Canonical.innerSide 0),
+    Boundary.Canonical.HasSign Boundary.Canonical.Line.increasing c.param u (Boundary.Canonical.Line.endSign i)
+'Boundary.Canonical.Line.eventually_signed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.unique_sign : ∀ {d : ℕ} {A : Set.{0} (Boundary.Canonical.Line.P ℝ)}
+  {o : Boundary.Canonical.Oriented d A} {g : Boundary.Canonical.Parameter ℝ d → Boundary.Canonical.Line.P ℝ}
+  {u : Boundary.Canonical.Parameter ℝ d} {a b : Units.{0} ℤ},
+  Boundary.Canonical.HasSign o g u a → Boundary.Canonical.HasSign o g u b → Eq.{1} a b
+'Boundary.Canonical.Line.unique_sign' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.zero_sign : ∀ {A : Set.{0} (Boundary.Canonical.Line.P ℝ)} [Subsingleton.{1} ↑A]
+  (o : Boundary.Canonical.Oriented 0 A) (g : Boundary.Canonical.Parameter ℝ 0 → Boundary.Canonical.Line.P ℝ)
+  (hg : Membership.mem.{0, 0} A (g 0)) (ε : Units.{0} ℤ),
+  Boundary.Canonical.HasSign o g 0 ε ↔ Eq.{1} (Boundary.Canonical.pointSign o (Subtype.mk.{1} (g 0) hg)) ↑↑ε
+'Boundary.Canonical.Line.zero_sign' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.Line.induced_iff : ∀ (i : Fin 2)
+  (b : Boundary.Canonical.Oriented 0 (Boundary.Canonical.Line.endSet i)),
+  Boundary.Canonical.Induced Boundary.Canonical.Line.increasing b ↔
+    ∀ (x : ↑(Boundary.Canonical.Line.endSet i)),
+      Eq.{1} (Boundary.Canonical.pointSign b x) (Boundary.Canonical.Line.sign i)
+'Boundary.Canonical.Line.induced_iff' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.Line.exists_induced : ∀ (i : Fin 2),
+  ∃ b, Boundary.Canonical.Induced Boundary.Canonical.Line.increasing b
+'Boundary.Canonical.Line.exists_induced' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.Line.induced_canonical : ∀ (normal : Bool) (i : Fin 2)
+  (b : Boundary.Canonical.Oriented 0 (Boundary.Canonical.Line.endSet i)),
+  Boundary.Canonical.Induced Boundary.Canonical.Line.increasing b →
+    Boundary.Canonical.IsCanonical normal 0 (Boundary.Canonical.Line.vertex i)
+      (Boundary.Projective.piece Set.univ.{0} Boundary.Canonical.Line.segment (Boundary.Canonical.Line.vertex i)) b
+      (Boundary.Canonical.form (Boundary.Canonical.Line.endpoint i))
+'Boundary.Canonical.Line.induced_canonical' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.Line.dlog_prescribed : ∀ (normal : Bool),
+  Boundary.Canonical.Prescribed (Boundary.Canonical.IsCanonical normal 0) Boundary.Canonical.Line.increasing
+    (Boundary.Canonical.form Boundary.Canonical.Line.dlogExpression)
+'Boundary.Canonical.Line.dlog_prescribed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.expression_value : ∀ {normal : Bool} {Y : Set.{0} (Boundary.Canonical.Line.P ℂ)}
+  {T : Set.{0} (Boundary.Canonical.Line.P ℝ)} {o : Boundary.Canonical.Oriented 0 (Boundary.Projective.inside Y T)}
+  {e : Boundary.Canonical.Expression 0 Y},
+  Boundary.Canonical.IsCanonical normal 0 Y T o (Boundary.Canonical.form e) →
+    ∀ {s : ℂ},
+      (∀ (x : ↑(Boundary.Projective.inside Y T)), Eq.{1} (Boundary.Canonical.pointSign o x) s) →
+        ∀ (c : Boundary.Canonical.HolChart 0 Y),
+          Membership.mem.{0, 0}
+              (PartialEquiv.target.{0, 0}
+                (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+              0 →
+            Eq.{1} ((↑e).pull c.point 0) s
+'Boundary.Canonical.Line.expression_value' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.expression_residue : ∀ {a : Boundary.Canonical.Line.Differential}
+  {e : Boundary.Canonical.TopForm (Fin 2) 0} {Y : Set.{0} (Boundary.Canonical.Line.P ℂ)} (i : Fin 2),
+  Eq.{1} Y (Singleton.singleton.{0, 0} (Boundary.Canonical.Line.axis ℂ i)) →
+    Boundary.Canonical.Residue a e Set.univ.{0} Y →
+      (∀ (c : Boundary.Canonical.HolChart 0 Y),
+          Membership.mem.{0, 0}
+              (PartialEquiv.target.{0, 0}
+                (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+              0 →
+            Eq.{1} (e.pull c.point 0) (Boundary.Canonical.Line.sign i)) →
+        ∃ f,
+          Boundary.Canonical.LogCoefficient a (Boundary.Canonical.Line.atAxis i) f ∧
+            Eq.{1} (f 0) (Boundary.Canonical.Line.sign i)
+'Boundary.Canonical.Line.expression_residue' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.spec_of_prescribed : ∀ {normal : Bool} {ω : Boundary.Canonical.Line.Form},
+  Boundary.Canonical.Prescribed (Boundary.Canonical.IsCanonical normal 0) Boundary.Canonical.Line.increasing ω →
+    ∃ a, Eq.{1} (Boundary.Canonical.form a) ω ∧ Boundary.Canonical.Line.Spec ↑a
+'Boundary.Canonical.Line.spec_of_prescribed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.Line.pull_congr : ∀ (a : Boundary.Canonical.Line.Differential)
+  {f g : Boundary.Canonical.Line.V ℂ → Boundary.Canonical.Line.P ℂ} {u : Boundary.Canonical.Line.V ℂ},
+  Filter.EventuallyEq.{0, 0} (nhds.{0} u) f g →
+    Eq.{1} (Boundary.Canonical.TopForm.pull a f u) (Boundary.Canonical.TopForm.pull a g u)
+'Boundary.Canonical.Line.pull_congr' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.Line.in_coordinate : ∀ (a : Boundary.Canonical.Line.Differential) {i : Fin 2}
+  {c : Boundary.Canonical.HolChart 1 Set.univ.{0}} {z : ℂ},
+  Membership.mem.{0, 0}
+      (PartialEquiv.target.{0, 0}
+        (PartialHomeomorph.toPartialEquiv.{0, 0} (OpenPartialHomeomorph.toPartialHomeomorph.{0, 0} c.chart)))
+      (Boundary.Canonical.Line.vec z) →
+    Membership.mem.{0, 0} (Boundary.Canonical.TopForm.domain a) (c.point (Boundary.Canonical.Line.vec z)) →
+      Membership.mem.{0, 0} (Projectivization.affineOpen.{0, 0} i) (c.point (Boundary.Canonical.Line.vec z)) →
+        Eq.{1} (Boundary.Canonical.TopForm.pull a c.point (Boundary.Canonical.Line.vec z))
+          (HMul.hMul.{0, 0, 0}
+            (Boundary.Canonical.Line.value a i
+              (Boundary.Canonical.Line.coord i (c.point (Boundary.Canonical.Line.vec z))))
+            (deriv.{0, 0} (Boundary.Canonical.Line.localParameter i c.point) z))
+'Boundary.Canonical.Line.in_coordinate' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.scalar_swap : ∀ {z : ℂ},
+  Ne.{1} z 0 → Eq.{1} (Boundary.Canonical.Line.scalar 1 (Inv.inv.{0} z)) (Boundary.Canonical.Line.scalar 0 z)
+'Boundary.Canonical.Line.scalar_swap' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.Line.log_swap : ∀ (a : Boundary.Canonical.Line.Differential) {z : ℂ},
+  Ne.{1} z 0 →
+    Membership.mem.{0, 0} (Boundary.Canonical.TopForm.domain a) (Boundary.Canonical.Line.scalar 0 z) →
+      Eq.{1} (HMul.hMul.{0, 0, 0} z (Boundary.Canonical.Line.value a 0 z))
+        (Neg.neg.{0} (HMul.hMul.{0, 0, 0} (Inv.inv.{0} z) (Boundary.Canonical.Line.value a 1 (Inv.inv.{0} z))))
+'Boundary.Canonical.Line.log_swap' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.eq_of_value : ∀ {a : Boundary.Canonical.Line.Formula},
+  (∀ (z : ℂ),
+      Ne.{1} z 0 →
+        Membership.mem.{0, 0} (↑a).domain (Boundary.Canonical.Line.scalar 0 z) →
+          Eq.{1} (HMul.hMul.{0, 0, 0} z (Boundary.Canonical.Line.value (↑a) 0 z)) 1) →
+    Eq.{1} (Boundary.Canonical.form a) (Boundary.Canonical.form Boundary.Canonical.Line.dlogExpression)
+'Boundary.Canonical.Line.eq_of_value' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.Line.generic_scalar : ∀ (a : Boundary.Canonical.Line.Formula) (i : Fin 2) (z : ℂ),
+  ∀ᶠ (w : ℂ) in nhdsWithin.{0} z (Compl.compl.{0} (Singleton.singleton.{0, 0} z)),
+    Membership.mem.{0, 0} (↑a).domain (Boundary.Canonical.Line.scalar i w)
+'Boundary.Canonical.Line.generic_scalar' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.at_zero : ∀ {a : Boundary.Canonical.Line.Formula},
+  Boundary.Canonical.Line.Spec ↑a →
+    ∀ (i : Fin 2), ∃ g, Boundary.Canonical.Line.Extends a i 0 g ∧ Eq.{1} (g 0) (Boundary.Canonical.Line.sign i)
+'Boundary.Canonical.Line.at_zero' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.regular_away : ∀ {a : Boundary.Canonical.Line.Formula} {z : ℂ},
+  Boundary.Canonical.Line.Spec ↑a →
+    ∀ (i : Fin 2), Ne.{1} z 0 → Boundary.Canonical.RegularAt (↑a) Set.univ.{0} (Boundary.Canonical.Line.scalar i z)
+'Boundary.Canonical.Line.regular_away' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.exists_extension : ∀ {a : Boundary.Canonical.Line.Formula},
+  Boundary.Canonical.Line.Spec ↑a → ∀ (i : Fin 2) (z : ℂ), ∃ g, Boundary.Canonical.Line.Extends a i z g
+'Boundary.Canonical.Line.exists_extension' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.Extends.unique : ∀ {a : Boundary.Canonical.Line.Formula} {z : ℂ} {i : Fin 2} {f g : ℂ → ℂ},
+  Boundary.Canonical.Line.Extends a i z f → Boundary.Canonical.Line.Extends a i z g → Eq.{1} (f z) (g z)
+'Boundary.Canonical.Line.Extends.unique' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.entire : ∀ {a : Boundary.Canonical.Line.Formula},
+  Boundary.Canonical.Line.Spec ↑a →
+    ∀ (i : Fin 2),
+      ∃ g,
+        Differentiable.{0, 0, 0} ℂ g ∧
+          Eq.{1} (g 0) (Boundary.Canonical.Line.sign i) ∧
+            ∀ (z : ℂ),
+              Membership.mem.{0, 0} (↑a).domain (Boundary.Canonical.Line.scalar i z) →
+                Eq.{1} (g z) (HMul.hMul.{0, 0, 0} z (Boundary.Canonical.Line.value (↑a) i z))
+'Boundary.Canonical.Line.entire' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+@Boundary.Canonical.Line.unique_dlog : ∀ {a : Boundary.Canonical.Line.Formula},
+  Boundary.Canonical.Line.Spec ↑a →
+    Eq.{1} (Boundary.Canonical.form a) (Boundary.Canonical.form Boundary.Canonical.Line.dlogExpression)
+'Boundary.Canonical.Line.unique_dlog' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.Line.interval_canonical : ∀ (normal : Bool),
+  Boundary.Canonical.IsCanonical normal 1 Set.univ.{0} Boundary.Canonical.Line.segment
+    Boundary.Canonical.Line.increasing (Boundary.Canonical.form Boundary.Canonical.Line.dlogExpression)
+'Boundary.Canonical.Line.interval_canonical' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.Line.interval_reversed : ∀ (normal : Bool),
+  Boundary.Canonical.IsCanonical normal 1 Set.univ.{0} Boundary.Canonical.Line.segment
+    Boundary.Canonical.Line.increasing.reverse
+    (Boundary.Canonical.opposite (Boundary.Canonical.form Boundary.Canonical.Line.dlogExpression))
+'Boundary.Canonical.Line.interval_reversed' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+Boundary.Canonical.Line.interval_positive : ∀ (normal : Bool),
+  Boundary.Canonical.PositiveGeometry normal 1 Set.univ.{0} Boundary.Canonical.Line.segment
+'Boundary.Canonical.Line.interval_positive' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

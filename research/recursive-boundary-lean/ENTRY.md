@@ -10,6 +10,8 @@
 
 ### 核验入口
 
+[射影区间](work/Interval.md)在同一带定向定义下给出独立正例，含诱导端点、一般坐标中的留数及规范形式唯一性。
+
 [带定向和 P2 的本地候选](work/Canonical.md)、[英文说明](output/projection/CANONICAL.md)与[实际全尺寸否定](output/projection/audit/Answer.txt#L315-L375)已通过 Lean 核验。共享 Comparator 没有官方完整题面。判断坐标定义与原文的对应时，请一并核对取集、方向、解析坐标和内蕴有理形式的范围说明。
 
 [全尺寸射影递归](work/ProjectiveA1.md)与[实测最终类型](output/projection/audit/AllSizes.txt#L426-L455)直接采用 Mathlib 实、复射影空间。一条否定未定向的递归区域要求，另一条只要求图册并使用非负源平面的完整值域。
