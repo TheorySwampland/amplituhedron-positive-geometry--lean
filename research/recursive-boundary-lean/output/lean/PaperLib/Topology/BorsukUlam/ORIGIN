@@ -1,0 +1,36 @@
+Borsuk–Ulam proof for the dimension obstruction
+
+Source repository  https://github.com/google-deepmind/formal-papers
+Revision           6fbdced1be1cb1154052f19f5ca64052e32dc819
+Source directory   PaperLib/Topology/BorsukUlam/
+Author             The PaperLib contributors
+License            Apache-2.0, included at ../../LICENSE
+Original compiler  leanprover/lean4:v4.36.0
+Original Mathlib   fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+Local compiler     leanprover/lean4:v4.37.0-rc1
+Local Mathlib      31ce06eaadf4a200c0e1407c5f10953cf606b8f8
+
+Upstream SHA-256 before editing
+4a0d6d0bbdaf81992875fa12c47a4de36d4cab828701cd1e4b4a10e0d9351b75  SignCharacter.lean
+285ef2d3e544a274a50f0500e456b9ee63dcdb402fa51a942324d23bd4fa3393  AntipodalSphere.lean
+6324d3fbb36bc4b329fba2acf55eca5a1b19fe18a4f683d949cff7023bae0127  SphereCap.lean
+075d8a8211f91c8d7a6b0b1fefa057c37cf6190672b6beaa0255cc26d5d59cff  WindingDegree.lean
+2c54b873abaa652156250c2fafa3dae122adaa9e9529657de0234ab18859c756  SphereLabeling.lean
+8e859d3f8a10c59b5bf0b8d43e2f7697e2e16c9c8ea7609fce53dcc49b24b296  KuhnParity.lean
+
+Adaptation by Lacia, 2026-12-12
+
+Each file carries a modification notice. AntipodalSphere.lean merges
+SignCharacter lines 40–149, AntipodalSphere lines 68–79, 102–175,
+185–206, 233–284, SphereCap lines 45–103, 117–124, 144–151, and
+WindingDegree lines 36–40, with Mathlib imports and a reduced export.
+This removes dependencies on comparison to the integer-unit action,
+bundled equivariant maps, and winding-degree theory. SphereLabeling.lean
+replaces the WindingDegree import with this reduced module. KuhnParity.lean
+retains lines 1–675 and 687 with the overview adjusted for the removal of
+the final bundled-map corollary. Its no_antipodal_map_sphere_succ theorem
+retains its original statement and proof.
+
+Only these three Lean modules are used in this part of the project. No
+TauCeti or OpenAI source module is imported by them. The source proof
+and the local adapter are independent of externally checked arithmetic.
