@@ -66,3 +66,7 @@
 04:56 UTC，执行 `../../work/check lake env lean audit/Projective.lean`，返回 0。[原始输出](../output/lean/audit/Projective.txt)共 477 行。[查询文件](../output/lean/audit/Projective.lean)包含两条按定义归约证明的递归方程，便于检查图上与平面上的后继情形。42 个传递公理清单均只有三个标准公理。第 220 行起把极小素理想换为素谱不可约分量，第 315 行起核验真实平面的图嵌入，第 380 行起核验射影点的不可约分量，第 428 行起核验全体实比值点，第 448 行起核验递归限制，第 466–477 行是开族与一般传递结论。此轮的 `HasDimension` 仍是图维数见证。完整版的原题陈述依旧没有 Comparator 声明。
 
 部分增量构建日志在锁包裹的 Lake 命令以外过滤了重复的旧式导入警告，以控制缓存占用。所有 `audit/*.txt` 均由实际 Lean 命令直接输出，未经过滤。
+
+## 全局维数
+
+05:04 UTC，`../../work/check lake build Boundary.Global`、`../../work/check lake env lean audit/Global.lean` 分别返回 0。[查询](../output/lean/audit/Global.lean)和[原始输出](../output/lean/audit/Global.txt)共记录 22 项传递公理结果，均为三个标准公理。输出共 334 行。第 213–246 行检查定义，第 265–317 行逐项核对全局维数及限制，第 318–334 行检查开族、固定尺寸失败和带明确蕴涵前提的传递定理。完整引理到原稿的映射见 [Projective](Projective.md)。

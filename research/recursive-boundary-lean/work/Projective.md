@@ -1,6 +1,6 @@
 # 从齐次边界到坐标图
 
-[原题](../input/06-tree-amplituhedron-positive-geometry.md)的固定尺寸部分用实平面、复 Grassmann 簇和齐次方程。[仿射主证明](../output/lean/Boundary/Main.lean)在图中完成否证。这里解释两者的桥接。实际检查状态见 [STATE](STATE.md)，特别是最后汇合的状态。
+[原题](../input/06-tree-amplituhedron-positive-geometry.md)的固定尺寸部分用实平面、复 Grassmann 簇和齐次方程。[仿射主证明](../output/lean/Boundary/Main.lean)在图中完成否证。这里解释两者的桥接。[第一轮射影审计](../output/lean/audit/Projective.txt)与[全局维数审计](../output/lean/audit/Global.txt)均已通过。最终的 [GlobalTest](../output/lean/Boundary/Global.lean) 直接使用整个复射影点空间的 Krull 维数。
 
 ## 平面与实点
 
@@ -22,10 +22,21 @@ $$
 
 [HomogeneousPoint](../output/lean/Boundary/HomogeneousPoint.lean) 在非零 Plücker 向量上以全部齐次消失方程编码射影点。`homogeneousAt_eq_iff` 证明这恰是模掉一个公共非零复数因子。由齐次主开集定义 Zariski 拓扑。`MaximalComponent.mem_components` 直接证明构造出的点集属于 Mathlib 的 `irreducibleComponents`。即便标架方程同时在秩不足的标架上成立，射影点的定义也从未纳入零向量。
 
-[Spectrum](../output/lean/Boundary/Spectrum.lean) 独立核对仿射约定。`coordinate_ring_dimension` 把素谱余高度换成商环的 Krull 维数。`minimal_iff_irreducible_component` 用单点闭包和消失理想证明仿射极小素判据与 Mathlib 的素谱不可约分量判据相符。射影不可约簇以非空标准图的仿射坐标环维数为维数见证。用这一定义时，非空图的维数与射影簇维数相同这一通常事实由维数约定承担。没有在 Lean 中另行从函数域超越次数推出任意两图的维数相同。
+[Spectrum](../output/lean/Boundary/Spectrum.lean) 独立核对仿射约定。`coordinate_ring_dimension` 把素谱余高度换成商环的 Krull 维数。`minimal_iff_irreducible_component` 用单点闭包和消失理想证明仿射极小素判据与 Mathlib 的素谱不可约分量判据相符。第一版 `PlaneTest` 取非空标准图的仿射坐标环维数为维数见证。后续 `GlobalTest` 已独立处理全局维数。
 
 ## 逻辑接口
 
 [ProjectiveSign](../output/lean/Boundary/ProjectiveSign.lean) 保留一组齐次符号条件共同使用的非零比例因子。[Restriction](../output/lean/Boundary/Restriction.lean) 中的实区域性质以原始实平面为载体。在固定可逆基 $B$ 下，复标架用该基表示，实平面仍在原空间中。每一步由原始实边界所有标架的复化得到齐次闭包。由 [ProjectiveReal](../output/lean/Boundary/ProjectiveReal.lean) 的 `actual_component` 将仿射边界的极小素理想送入这个全局闭包，且同一个主图内的全部实点一致。再用开嵌入引理限制诱导实区域，便可按维数递归。
 
 测试只保留 [ABL §2.1、A.1](../input/README.md) 规定的必要条件。图册没有定向，未对有理形式、留数或任何正规化约定作假设。对该测试的否定直接排除包含这些必要条件的加强版。若改变 A.1 的实内点或重选后代，须另证相应的蕴涵。共享 Comparator 缺少完整声明，这一事实不由本单元的测试改变。
+
+## 全局维数
+
+[全局版本](../output/lean/Boundary/Global.lean) 中每个复边界的分量由 `irreducibleComponents` 指定。其维数直接取对应射影点空间的 `topologicalKrullDim`，即 Mathlib 对不可约闭集按包含关系取链长上确界的定义。以下推导没有借助两图函数域相等或一般的开浸入维数定理。
+
+1. [Cone](../output/lean/Boundary/Cone.lean) 按包含关系排列非空射影不可约闭集的齐次标架原像。全空间不可约，因为在所有标架上计算子式后将齐次方程拉回，得到三十二元多项式环中的等式。该环为整环。置换八个外部坐标只需给子式标号重新编号，保留闭性、不可约性与严格包含。
+2. [ConeDimension](../output/lean/Boundary/ConeDimension.lean) 的关键是找一个覆盖整条链的共同图。固定非空不可约闭集 $W$，取其中一个非零子式。所有包含 $W$ 的不可约闭集都遇到该图，且由图内的素理想唯一恢复。因此从 $W$ 出发向上的区间严格反序映入十六元复多项式环的素谱。所有这样的区间的链长均不超过十六。另一方面，每个仿射素理想都可按图闭包送回射影不可约闭集。这一过程严格反序，由此得到每个紧化的维数下界。
+3. [PointDimension](../output/lean/Boundary/PointDimension.lean) 证明上述齐次标架闭集与真正的非零射影点空间的不可约闭集之间有序同构。遗忘标架时只保留非零子式代表。反向取这些代表的齐次闭包。若一个齐次方程在不可约闭集上不恒为零，把它与某个不恒为零的主子式相乘，就可在一个非零代表处见证两者均非零，故这一对应没有丢掉任何方程信息。
+4. `grass_dimension` 给出母簇全局维数十六。在当前母簇全局维数为 $n+1$ 时，仿射图上的子素理想严格包含母素理想，因而其射影闭包是母簇真闭子集。全局维数至多 $n$。图内素链给出至少 $n$，两界一致。`Restriction.descend` 同时输出全局分量、全局和局部维数、全体实点对应和子实区域的逆像等式。逐层使用这一引理即可把全局必要递归限制到实际使用的坐标图。
+
+[最后的类型](../output/lean/audit/Global.txt)中，第 213 行起是全局子分量选择，第 273 行起是闭集有序同构，第 289 行起是母簇维数和逐层限制，第 318–331 行是正数据开反例族与固定尺寸否证。最后三行给出到任意完整题面的传递条件。没有把任何形式的正几何定义声明为公理。

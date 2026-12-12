@@ -84,3 +84,11 @@ Owner 在 03:50 UTC 将资源优先级调整至 Ising 全律唯一性。各子�
 * `real_equiv` 给出对任意齐次闭集，实平面载体与实 Plücker 比值点的集合等价。欧氏拓扑由满秩标架商给出，复分量用齐次主开集拓扑，二者始终区分。
 * 增量时间为 `Spectrum` 8.5 秒，`PivotTopology` 8.1 秒，`Localization` 2.4 秒，`ProjectiveSign` 3.7 秒，`PluckerTrace` 7.7 秒，`ProjectiveComponent` 2.2 秒，`ProjectiveReal` 8.5 秒，`HomogeneousPoint` 2.1 秒，`Restriction` 2.9 秒，`RealPoint` 8.2 秒，`ComponentTest` 3.3 秒，`PlanePoint` 9.1 秒。单独的 `+Boundary` 根模块生成成功 3.1 秒，同次另一项 `Spectrum` 初版报错后在独立短编译中修复。没有进行全库重建或整套回放。
 * 两份独立实开片补强 `SlicePatch` 8.7 秒、`TwelvePatch` 2.0 秒已过。后续另行核验其与第四层直接取集版本的结合。
+
+## 2026-12-12 05:04 UTC
+
+**射影必要递归的维数已在全局复点空间上闭合。** [Global](../output/lean/Boundary/Global.lean) 及其本地递归导入闭包共 75 份 `Boundary` 模块 9,804 行，含 OpenAI 节选 56 行，另三个 GDM 依赖 1,768 行。与 04:56 的 `ComponentTest` 闭包相比增加 568 行。新通过 `Cone` 6.1 秒、`ConeDimension` 1.7 秒、`PointDimension` 6.6 秒、`Global` 6.5 秒。没有启动整库回放。05:03 UTC 的共享 codex1 周余额为 74%。
+
+`GlobalRequired` 的后代选择使用齐次复闭包上全部非零射影点构成的空间，用 Mathlib 的 `irreducibleComponents` 与 `topologicalKrullDim`。证明先在任意共同枢轴图内给出上区间的链长上界，再以仿射素理想链补下界，得到十六维母簇与每步的全局维数。整条链不需要假设任意图之间的维数比较。实部分用满秩标架商拓扑下的实四平面。[射影说明](Projective.md#全局维数)详述。
+
+[审计](../output/lean/audit/Global.txt) 中 `global_failure : ¬ GenericPositive GlobalTest` 没有外部前提。`global_counterexample` 保留任意非空实 Zariski 开集。`global_transfer` 唯一待对接的是未来完整题面在正数据 $(4,10)$ 时蕴含该必要条件。A.2 与放宽定义没有被用于否证。原题完整 P2 和定向仍无 Comparator 声明。
