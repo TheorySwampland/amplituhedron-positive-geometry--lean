@@ -25,7 +25,7 @@
 
 ## 核验
 
-Lean 4.37.0-rc1，Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`，使用本机缓存与共享队列。以下是 `output/lean/` 中的复现入口。共享机器上的编译与审计按当前协调安排执行。
+Lean 4.37.0-rc1，Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`，使用本机缓存。以下是 `output/lean/` 中的复现入口。
 
 ```sh
 ../../work/check lake build Boundary.LocalDimension
