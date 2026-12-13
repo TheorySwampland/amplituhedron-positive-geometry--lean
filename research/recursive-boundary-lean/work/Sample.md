@@ -36,7 +36,7 @@ $$
 
 ## 核验
 
-**03:51 UTC 移交状态。** `MinorCertificate`、`Sample`、`Normalize` 三模块已编译，位于提交 `95e3007`。`OpenData`、`ClosedData` 两模块共 186 行，已写出证明源码，**未编译、未核验**。交错核的一般化也仅保留为草稿。按最新资源安排已停止分支自行编译，类型与传递公理由主端集中验收。
+**03:51 UTC 移交状态。** `MinorCertificate`、`Sample`、`Normalize` 三模块已编译，位于提交 `d956926`。`OpenData`、`ClosedData` 两模块共 186 行，已写出证明源码，**未编译、未核验**。交错核的一般化也仅保留为草稿。按最新资源安排已停止分支自行编译，类型与传递公理由主端集中验收。
 
 2026-12-12 03:44 UTC，主端在 `output/lean` 运行 `../../work/check lake build Boundary.Sample Boundary.Normalize`，通过。增量日志显示 `Sample` 1.9 秒、`Normalize` 6.2 秒，`MinorCertificate` 已构建并复用。三模块净新增 318 行。按实测使用 `attribute [local irreducible] Positive Matrix.det` 保持大阶行列式不展开。该局部属性只控制 elaboration，前述正性仍为所有严格递增选行子式为正的同一定义。
 

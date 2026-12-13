@@ -37,6 +37,6 @@ $$
 
 ## Verification
 
-* 2026-12-12 03:43 UTC，本仓提交 `dd59706` 的四个模块通过 Lean 4.37.0-rc1 增量构建。Stack、Shuffle、Bracket 共 421 行，CauchyBinet 为 56 行移植文件。最后一次 Bracket 构建复用 Stack 和 CauchyBinet 的编译结果，Shuffle 耗时 6.8 秒，Bracket 耗时 2.9 秒。行数含注释及空行，时间不含等待锁。具体八阶行列式只通过等式改写，排列的正号由 `Equiv.Perm.sign_eq_prod_prod_Ioi` 逐项证明。
+* 2026-12-12 03:43 UTC，本仓提交 `ecf473b` 的四个模块通过 Lean 4.37.0-rc1 增量构建。Stack、Shuffle、Bracket 共 421 行，CauchyBinet 为 56 行移植文件。最后一次 Bracket 构建复用 Stack 和 CauchyBinet 的编译结果，Shuffle 耗时 6.8 秒，Bracket 耗时 2.9 秒。行数含注释及空行，时间不含等待锁。具体八阶行列式只通过等式改写，排列的正号由 `Equiv.Perm.sign_eq_prod_prod_Ioi` 逐项证明。
 * 03:48 UTC 首次试编 Factor（39 秒）在 `at_destination` 的向量更新下标和 `continuousAt_bracket_openSource` 的复合函数推断处失败。03:49 UTC 已改用接收列统一系数公式、`Function.update_self` 和显式 `ContinuousAt.comp'`。停下个人编译时，改后 285 行仍未重验。若后续主端已核验，以 [STATE](STATE.md) 与集中核验记录为准。恢复核验时依当时的资源安排，在 `output/lean/` 使用 `../../work/check lake build Boundary.Factor`，待成功后用 `../../work/check lake env lean ../../draft/bracket/Audit.lean`。
 * [Kernel](../output/lean/audit/Kernel.lean) 已含 Bracket 及所需上游定理的类型与传递公理检查。[单独审计入口](../draft/bracket/Audit.lean) 另含 Factor。在本记录撰写时，后者尚未运行。完整题面的 Comparator 状态与这些局部结果分开。

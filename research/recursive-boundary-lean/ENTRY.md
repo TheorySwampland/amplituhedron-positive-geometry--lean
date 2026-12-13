@@ -25,7 +25,7 @@
 
 ### 资源和权限
 
-* 只写本单元 `Topic/amplituhedron-positive-geometry/research/recursive-boundary-lean/`。可只读查阅原题、相关仓、旧研究、依赖缓存及线上工程。按自然批次只提交本单元，保留他人修改、原有远端与私有仓自动同步，不手动推送或对外发布。
+* 只写本单元 `Lean/amplituhedron-positive-geometry--lean/research/recursive-boundary-lean/`。可只读查阅原题、相关仓、旧研究、依赖缓存及线上工程。按自然批次只提交本单元，保留他人修改、原有远端与私有仓自动同步，不手动推送或对外发布。
 * 本机 Apple M2 八核、24 GB 内存与其他任务共享。优先保障 Ising，其次为 Atlas 形式化。使用 Lean、elan、Lake 等，复用已有 mathlib 缓存和 Lake overrides。避免重复大依赖与并行全量构建。
 * 编译或重核验命令加前缀 `/usr/bin/nice -n 12 /usr/bin/env LEAN_NUM_THREADS=1`，每端只排一项编译。暂缓未启的大批次和整套重放，只做必要短编译和直接影响交付的验收，每段一到两个模块。已在运行的任务自然结束。
 * 可联网查找文献、上游源码和依赖，可自主安排 GPT-6.3-Astra 子代理，不另开 hc。必要数学输入可定向向 t14d 核准。日常进展记录于本端，常规交付和恢复入口只报 `t147`。原题突破、重大纠错和需决策事项直报 `t13y`，不双发。持续到任务完成、Owner 另有指令或 codex1 周额度低于 1%。共享账号消耗不全归于本任务。
