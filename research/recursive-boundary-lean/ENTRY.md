@@ -43,3 +43,7 @@
 正式工程包括 `output/lean/` 和依赖它的 `output/projection/`，交付前实际编译。随附独立恢复所需的证明源码、采用或修改的第三方代码、工具链与依赖版本、许可和恢复说明。参考原文与采用版本保存在 `input/`。
 
 核对最终定理的实际完整 Lean 类型，保留全部参数和假设，包括隐式参数与类型类参数。说明自定义概念和未证条件，实际运行 `#print axioms`，适用时按锁定版本运行 Comparator。保留审计记录、引理到原稿的映射和可供双语稿件使用的说明。Owner 核对陈述是否表达了原题，Lean 检查证明的正确性。
+
+## 旧路径
+
+`input/` 保留读取时的原样，不随路径迁移改写；其中 research-discussion 的 `zoo/atlas/`、`zoo/lean/` 已撤销，现为 research-task 的 `task/research-swarm/atlas/`、`task/research-swarm/lean/`。
