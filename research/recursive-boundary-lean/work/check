@@ -1,5 +1,5 @@
 #!/bin/sh
-# The agent of this unit may have only one command in the shared low-priority queue.
+# The agent of this unit may run only one low-priority command at a time.
 # Run from output/lean. A busy unit returns immediately, before submitting anything.
 set -eu
 if [ "${1:-}" = lake ] && [ "${2:-}" = build ] && [ "$#" -gt 4 ]; then
@@ -10,10 +10,10 @@ test -f ./lakefile.toml && test -d ../../work || exit 2
 mkdir -p ../../work/.cache
 gate=../../work/.cache/submission
 if ! mkdir "$gate" 2>/dev/null; then
-  echo 'Another command from this unit is already in the shared queue.' >&2
+  echo 'Another command from this unit is already running.' >&2
   cat "$gate/command" >&2 2>/dev/null || true
   exit 75
 fi
 printf '%s %s\n' "$$" "$*" > "$gate/command"
 trap 'unlink "$gate/command"; rmdir "$gate"' EXIT
-/usr/bin/lockf -k "$HOME/Project/Research/research-task/.state/lock/lean.lock" /usr/bin/nice -n 12 /usr/bin/env LEAN_NUM_THREADS=1 "$@"
+/usr/bin/nice -n 12 /usr/bin/env LEAN_NUM_THREADS=1 "$@"

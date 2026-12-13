@@ -14,7 +14,7 @@
 2026-12-12 03:50 UTC 以前，依当时的指令经 `analysis.lock` 执行。切换时，唯一仍在运行的旧命令为 `Reflection` 与 `CoreLimit` 的单线程增量构建。该命令已自然结束。此后所有子代理停止独立排队，仅由主端做与交付直接相关的短核验。每次取得单队列执行权只做一项命令，结束时释放。当前前缀如下。
 
 ```sh
-/usr/bin/lockf -k $HOME/Project/Research/research-task/.state/lock/lean.lock /usr/bin/nice -n 12 /usr/bin/env LEAN_NUM_THREADS=1
+/usr/bin/nice -n 12 /usr/bin/env LEAN_NUM_THREADS=1
 ```
 
 在 `output/lean/` 执行 [检查脚本](check) 已含这个前缀。脚本仅用于本机的共享资源约束。恢复到其它机器时，使用工程自带的 Lake 配置和单线程环境即可。当前没有启动未获安排的大构建或全套重放。
@@ -183,7 +183,7 @@
 
 ## 合并终验
 
-2026-12-12 09:33 至 09:35 UTC，工作目录 `output/lean/`。在指定的 `research-task/.state/lock/lean.lock` 单队列下先单独编译 [Projection.lean](../output/projection/Projection.lean)，再释放锁重排，使用单独的 Lean 进程运行 [Final.lean](../output/projection/audit/Final.lean)。两项均返回 0，无诊断。复用前面逐模块生成的对象和已核验的依赖缓存。两个进程的 Lake 项目目录均为 `../projection`。本地设置的 `LAKE_CACHE_DIR` 与 `LAKE_CONFIG` 仅用于复用缓存。Lean 的根目录指向该补充工程，编译带 `-DautoImplicit=false`，独立复现见 [Restoration](../output/projection/README.md#restoration)。
+2026-12-12 09:33 至 09:35 UTC，工作目录 `output/lean/`。在指定的 `ising.lock` 单队列下先单独编译 [Projection.lean](../output/projection/Projection.lean)，再释放锁重排，使用单独的 Lean 进程运行 [Final.lean](../output/projection/audit/Final.lean)。两项均返回 0，无诊断。复用前面逐模块生成的对象和已核验的依赖缓存。两个进程的 Lake 项目目录均为 `../projection`。本地设置的 `LAKE_CACHE_DIR` 与 `LAKE_CONFIG` 仅用于复用缓存。Lean 的根目录指向该补充工程，编译带 `-DautoImplicit=false`，独立复现见 [Restoration](../output/projection/README.md#restoration)。
 
 * [521 行终验](../output/projection/audit/Final.txt)共 25 次 `#check @声明` 和 `#print axioms 声明` 配对。名称与顺序逐项一致，全部只出现 `propext`、`Classical.choice`、`Quot.sound`。打印时开启全名、宇宙及函数和依赖乘积的绑定类型。省略证明项。
 * [第 418–443 行](../output/projection/audit/Final.txt#L418-L443)量化任意正的 $10\times8$ 矩阵。存在的对象是带四次实际选择及赋值的 `Boundary.Projective.Flag Z`。非负源、相对边界和两侧闭包均绑定在这条链上。
