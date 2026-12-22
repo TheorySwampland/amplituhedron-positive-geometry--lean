@@ -55,7 +55,7 @@ Owner 在 03:50 UTC 将资源优先级调整至 Ising 全律唯一性。各子�
 * `RealZariskiOpen.meets_bothData` 已经选择同一组原始正数据与两张图。单独的 `not_required_of_rowEquations` 从指定实点上的秩方程与第三层真实边界推出第四层 A.1 失败。两项中间的几何输入仍需从实际矩阵像推出。
 * 仅待主线的双向有理图、物理括号因子与象限、秩方程的复延拓、真实可达极限和反射、实图汇合与回接。原先 17 份待验文件在有理图简化后共 2,389 行，含另一个十二维实片的两份补强。另在撰写全尺寸源标架秩判别，不计入该数。
 * [额外推导](../draft/README.md)保存在工程外，特别是 [TauCeti 投影接口](Projection.md)。此处区分由正几何假设保证四层选择、在没有任何正几何假设时直接识别四层选择，以及单独追踪四个指定素理想的实区域。
-* 04:19 UTC 复读了[后续纸面审稿记录](https://github.com/ACACIA0047/research-atlas-cache/blob/9004dfc00d6c69adc15428390cb2fd32b378321c/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/review.md)。自足稿 `four-wall.tex` 的 SHA-256 未改。纸面主张覆盖每个正矩阵。这里按原题的量词证明存在开放反例族，范围须分开。
+* 04:19 UTC 复读了[后续纸面审稿记录](https://github.com/TheorySwampland/research-atlas-cache/blob/9004dfc00d6c69adc15428390cb2fd32b378321c/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/review.md)。自足稿 `four-wall.tex` 的 SHA-256 未改。纸面主张覆盖每个正矩阵。这里按原题的量词证明存在开放反例族，范围须分开。
 
 ## 2026-12-12 04:41 UTC
 

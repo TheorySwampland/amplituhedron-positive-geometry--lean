@@ -5,7 +5,7 @@
 ## 题面与定义
 
 * **Atlas #6**　取 [chimingchang/theoretical-physics-research-atlas 的英文原件](https://github.com/chimingchang/theoretical-physics-research-atlas/blob/a722fedb9ed234a86b93970e30ffcc32a6a0c9f5/research/problems/06-tree-amplituhedron-positive-geometry.md)，提交 `a722fedb9ed234a86b93970e30ffcc32a6a0c9f5`。本地副本逐字节来自 `TopicRef/theoretical-physics--problem-atlas--chimingchang` 的该 Git 对象。与旧缓存相比新增了 $m=2$ 的文献进展，$m=4$ 的命题和量词一致。单个正矩阵上的失败尚不足以排除所求非空实 Zariski 开集。
-* **ABL**　Nima Arkani-Hamed、Yuntao Bai、Thomas Lam，[*Positive Geometries and Canonical Forms*](https://arxiv.org/pdf/1703.04541v2)，2017-07-30 修订版。可从 [arXiv v2 作者源码](https://arxiv.org/src/1703.04541v2) 提取 `positive.tex`，也可读取[课题仓既有固定副本](https://github.com/ACACIA0047/amplituhedron-positive-geometry/blob/e42e629c80f9bad01cb6d25c4b323bc903f83f14/research/tree-amplituhedron-positive-geometry/input/arxiv-1703.04541v2/source/positive.tex)。该副本 SHA-256 为 `8314d592142d642baba564f75930b2414fddd4e192053fc6fc29a0670230e3be`。版本页所列为 [arXiv 非独占分发许可](https://arxiv.org/licenses/nonexclusive-distrib/1.0/)，本单元仅记录精确出处和校验值。
+* **ABL**　Nima Arkani-Hamed、Yuntao Bai、Thomas Lam，[*Positive Geometries and Canonical Forms*](https://arxiv.org/pdf/1703.04541v2)，2017-07-30 修订版。可从 [arXiv v2 作者源码](https://arxiv.org/src/1703.04541v2) 提取 `positive.tex`，也可读取[课题仓既有固定副本](https://github.com/TheorySwampland/amplituhedron-positive-geometry/blob/e42e629c80f9bad01cb6d25c4b323bc903f83f14/research/tree-amplituhedron-positive-geometry/input/arxiv-1703.04541v2/source/positive.tex)。该副本 SHA-256 为 `8314d592142d642baba564f75930b2414fddd4e192053fc6fc29a0670230e3be`。版本页所列为 [arXiv 非独占分发许可](https://arxiv.org/licenses/nonexclusive-distrib/1.0/)，本单元仅记录精确出处和校验值。
 * **Comparator**　取 [题面状态](https://github.com/ACACIA0047/research-atlas-comparator/blob/e9f369ec3c7d63978e6af2a16a0481c44c794d27/problem/0006-tree-amplituhedron-positive-geometry/status.toml)与[说明](https://github.com/ACACIA0047/research-atlas-comparator/blob/e9f369ec3c7d63978e6af2a16a0481c44c794d27/problem/0006-tree-amplituhedron-positive-geometry/statement.md)，提交 `e9f369ec3c7d63978e6af2a16a0481c44c794d27`。#6 标为 `Blocked`，尚无完整原题的 Lean 声明名或 Comparator 测试。此版锁定 [Lean 4.37.0-rc1](https://github.com/ACACIA0047/research-atlas-comparator/blob/e9f369ec3c7d63978e6af2a16a0481c44c794d27/lean/lean-toolchain) 与 [mathlib 31ce06ea](https://github.com/ACACIA0047/research-atlas-comparator/blob/e9f369ec3c7d63978e6af2a16a0481c44c794d27/lean/lake-manifest.json)。
 
 | ABL v2 源码 | 对应要求 |
@@ -24,7 +24,7 @@
 | [proof.md](attempt/proof.md) | 四道墙的正交象限、实际递归分量、关联簇和复正规性障碍。 |
 | [real-interior.md](attempt/work/real-interior.md) | 第三层边界的可达性、无实补全、八维开像与 A.1。用共同平移矩阵和插值排除实解。 |
 | [divisor.md](attempt/work/divisor.md) | 继续降维到九维母面与八维除子，分析光滑性与留数约定。 |
-| [four-wall.tex](four-wall.tex) | 同一尝试的 `output/four-wall.tex`，2026-12-12 03:13 UTC 取自工作树，已与[缓存提交 6e83ecd](https://github.com/ACACIA0047/research-atlas-cache/blob/6e83ecdb93e0e2034344cb4a3a36c9bb72096a47/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/output/four-wall.tex) 逐字节比对。第 5 节用外积配对的 Gram 行列式判定实补全，和上面的插值稿有别。 |
+| [four-wall.tex](four-wall.tex) | 同一尝试的 `output/four-wall.tex`，2026-12-12 03:13 UTC 取自工作树，已与[缓存提交 6e83ecd](https://github.com/TheorySwampland/research-atlas-cache/blob/6e83ecdb93e0e2034344cb4a3a36c9bb72096a47/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/output/four-wall.tex) 逐字节比对。第 5 节用外积配对的 Gram 行列式判定实补全，和上面的插值稿有别。 |
 | [amplituhedron-update.md](amplituhedron-update.md) | `research-discussion/zoo/lean/review/` 中的独立复核、具体坐标和 Lean 线索，2026-12-12 03:14 UTC 工作树快照。该复核稿所引自足稿哈希为 `ca3059c7…`，本目录自足稿为 `74eac361…`，两者版本有别。 |
 
 ## 恢复和使用范围
@@ -35,7 +35,7 @@
 
 在所用 Atlas 版本中未见统一许可文件。原题仅作本次私有研究的输入。内部手稿和复核资料同样仅在授权范围内使用。各来源保留原有权利，工程依赖的许可另行记录。
 
-[p1]: https://github.com/ACACIA0047/amplituhedron-positive-geometry/blob/e42e629c80f9bad01cb6d25c4b323bc903f83f14/research/tree-amplituhedron-positive-geometry/input/arxiv-1703.04541v2/source/positive.tex#L406-L417
-[a1]: https://github.com/ACACIA0047/amplituhedron-positive-geometry/blob/e42e629c80f9bad01cb6d25c4b323bc903f83f14/research/tree-amplituhedron-positive-geometry/input/arxiv-1703.04541v2/source/positive.tex#L4496-L4509
-[a2]: https://github.com/ACACIA0047/amplituhedron-positive-geometry/blob/e42e629c80f9bad01cb6d25c4b323bc903f83f14/research/tree-amplituhedron-positive-geometry/input/arxiv-1703.04541v2/source/positive.tex#L4527-L4547
-[attempt]: https://github.com/ACACIA0047/research-atlas-cache/tree/10884f6680dd8b24bdd4993e897f6d06aed409b8/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection
+[p1]: https://github.com/TheorySwampland/amplituhedron-positive-geometry/blob/e42e629c80f9bad01cb6d25c4b323bc903f83f14/research/tree-amplituhedron-positive-geometry/input/arxiv-1703.04541v2/source/positive.tex#L406-L417
+[a1]: https://github.com/TheorySwampland/amplituhedron-positive-geometry/blob/e42e629c80f9bad01cb6d25c4b323bc903f83f14/research/tree-amplituhedron-positive-geometry/input/arxiv-1703.04541v2/source/positive.tex#L4496-L4509
+[a2]: https://github.com/TheorySwampland/amplituhedron-positive-geometry/blob/e42e629c80f9bad01cb6d25c4b323bc903f83f14/research/tree-amplituhedron-positive-geometry/input/arxiv-1703.04541v2/source/positive.tex#L4527-L4547
+[attempt]: https://github.com/TheorySwampland/research-atlas-cache/tree/10884f6680dd8b24bdd4993e897f6d06aed409b8/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection

@@ -1,6 +1,6 @@
 # 射影区间的正向检验
 
-参见 [ABL §2.4 的一维例子](https://github.com/ACACIA0047/amplituhedron-positive-geometry/blob/e42e629c80f9bad01cb6d25c4b323bc903f83f14/research/tree-amplituhedron-positive-geometry/input/arxiv-1703.04541v2/source/positive.tex#L455-L468)。本文检验本地[递归定义](Canonical.md)能否容纳一个完整的正维正例。取复射影直线的全部点作母簇，在实射影直线上取闭区间
+参见 [ABL §2.4 的一维例子](https://github.com/TheorySwampland/amplituhedron-positive-geometry/blob/e42e629c80f9bad01cb6d25c4b323bc903f83f14/research/tree-amplituhedron-positive-geometry/input/arxiv-1703.04541v2/source/positive.tex#L455-L468)。本文检验本地[递归定义](Canonical.md)能否容纳一个完整的正维正例。取复射影直线的全部点作母簇，在实射影直线上取闭区间
 $$
 S=\{[x_0:x_1]\mid x_0x_1\ge 0\}.
 $$

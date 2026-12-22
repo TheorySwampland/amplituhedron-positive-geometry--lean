@@ -12,7 +12,7 @@
 
 ## 原稿对应
 
-[自足稿](../input/four-wall.tex)与缓存提交 [6e83ecd](https://github.com/ACACIA0047/research-atlas-cache/blob/6e83ecdb93e0e2034344cb4a3a36c9bb72096a47/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/output/four-wall.tex)一致，后续[纸面复核](https://github.com/ACACIA0047/research-atlas-cache/blob/9004dfc00d6c69adc15428390cb2fd32b378321c/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/review.md)未改该稿。历史 [10884f6 尝试](../input/attempt/proof.md)和[实内点稿](../input/attempt/work/real-interior.md)的关键步骤见[既有映射](Correspondence.md)。本批在 §5 采用另一套显式坐标，两侧都用已有有理逆截面。下表标出差异。
+[自足稿](../input/four-wall.tex)与缓存提交 [6e83ecd](https://github.com/TheorySwampland/research-atlas-cache/blob/6e83ecdb93e0e2034344cb4a3a36c9bb72096a47/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/output/four-wall.tex)一致，后续[纸面复核](https://github.com/TheorySwampland/research-atlas-cache/blob/9004dfc00d6c69adc15428390cb2fd32b378321c/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/review.md)未改该稿。历史 [10884f6 尝试](../input/attempt/proof.md)和[实内点稿](../input/attempt/work/real-interior.md)的关键步骤见[既有映射](Correspondence.md)。本批在 §5 采用另一套显式坐标，两侧都用已有有理逆截面。下表标出差异。
 
 | 自足稿 | Lean 对应 |
 | --- | --- |
