@@ -1,8 +1,8 @@
 # 6. Positive geometry of general tree m=4 amplituhedra
 
-[Main comparison table](../hep-th-open-problems-significance-2026-09-28.md#problem-6) · [Review record](../records/a-grade-review-2026-09-29.md)
+Main comparison table · Review record
 
-Current significance reviewed 2026-10-08; [full review](../records/full-current-significance-review-2026-10-08.md#problem-6).
+Current significance reviewed 2026-10-08; full review.
 
 Stable problem ID: 6. Reviewed 2026-09-29. **Well-posedness: Pass after clarification. Precision: A. Open status: Supported open.**
 
@@ -14,7 +14,7 @@ Stable problem ID: 6. Reviewed 2026-09-29. **Well-posedness: Pass after clarific
 
 **Existing baseline.** As of **2026-10-08**, tree BCFW tilings and the all-loop extension are available, while the recursive positive-geometry statement remains a distinct conjecture. Galashin's tiling theorem does not prove the canonical-form axioms for every recursive boundary pair. The August 2026 Lagrangian-amplituhedron paper explicitly separates established tilings from conjectural positivity of image tiles and form pushforwards. Positive genus in the natural ambient Grassmannian does not refute the original axioms. [Galashin, Theorem A and §12.4, Theorem 12.10](https://arxiv.org/pdf/2606.03439); [Krovi–Tessler, §§2.2.1 and 2.2.4](https://arxiv.org/html/2608.28561v1); [Koefler–Pavlov–Sinn, §1 and Definition 2.4](https://arxiv.org/html/2601.11142v2).
 
-**Baseline refresh, 2026-11-15.** [Koefler–Pavlov–Sinn, arXiv:2610.27903v2](https://arxiv.org/abs/2610.27903v2), first submitted 20 October 2026 and revised 4 November, proves that the \(m=2\) amplituhedron is a positive geometry, using a Hodge-theoretic criterion that connects the Brown–Dupont framework with the Arkani-Hamed–Bai–Lam definition. The \(m=4\) proposition above is not covered and remains the target; the new criterion is part of the baseline. [Literature status audit](../records/literature-status-audit-2026-11-15.md#baseline-refreshes).
+**Baseline refresh, 2026-11-15.** [Koefler–Pavlov–Sinn, arXiv:2610.27903v2](https://arxiv.org/abs/2610.27903v2), first submitted 20 October 2026 and revised 4 November, proves that the \(m=2\) amplituhedron is a positive geometry, using a Hodge-theoretic criterion that connects the Brown–Dupont framework with the Arkani-Hamed–Bai–Lam definition. The \(m=4\) proposition above is not covered and remains the target; the new criterion is part of the baseline. Literature status audit.
 
 **Pure theoretical physics: Tier 3, upper.** Completes the geometric status of already accessible tree-level scattering data. With tilings already established, the remaining advance concerns the recursive boundary and residue structure; the specified proposition alone neither calculates new amplitudes nor controls loop integration.
 
@@ -38,4 +38,4 @@ The latest directly relevant status statement located is the revised **17 Februa
 
 A fresh search also located Galashin’s **2 June 2026** preprint. Theorem A, with precise Theorem 12.10, gives all-loop BCFW tilings in momentum-twistor space and corresponding momentum-space statements. This updates the baseline beyond tree tilings. It does not state that all image tiles, all recursive boundary pairs, and their pushed-forward forms satisfy the original axioms. Thus it supplies important geometric information without closing the exact gap evaluated here. [Theorem A, §12.4](https://arxiv.org/pdf/2606.03439).
 
-Searches through the audit date for general amplituhedron positive-geometry proofs and all-loop BCFW claims located no resolution of these remaining axioms. The conclusion is supported-open, not a certification that every possible unpublished proof is absent. The current significance assessment is recorded in the [2026-10-08 full review](../records/full-current-significance-review-2026-10-08.md#problem-6). The fixed theorem excludes claims of new tree-level scattering data, loop canonical-form control, or nonplanar generalization.
+Searches through the audit date for general amplituhedron positive-geometry proofs and all-loop BCFW claims located no resolution of these remaining axioms. The conclusion is supported-open, not a certification that every possible unpublished proof is absent. The current significance assessment is recorded in the 2026-10-08 full review. The fixed theorem excludes claims of new tree-level scattering data, loop canonical-form control, or nonplanar generalization.
