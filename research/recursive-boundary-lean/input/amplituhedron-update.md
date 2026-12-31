@@ -2,7 +2,7 @@
 
 2026-12-12。独立复核 [10884f66 的原稿](https://github.com/TheorySwampland/research-atlas-cache/blob/10884f6680dd8b24bdd4993e897f6d06aed409b8/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/ATTEMPT.md)。**在 Atlas 指定的 ABL §2.1 和附录 A 下，否证成立的证据充分。** 对 $(k,n)=(4,10)$，共用标签对 $(1,2)$ 的四道边界给出实际第四层分量 $F$。它的复维数是 $12$，复簇非正规。更直接的障碍来自实点。按 A.1 的相对拓扑取内点，$F$ 的指定实区域同时有局部维数为 $12$ 和 $8$ 的内点，不能是要求的十二维流形。第二项不依赖 A.2 中对正规性的措辞。建议优先审定和形式化实内点证法，将复非正规性保留为独立定理。
 
-这是对此前查重结论的增量复核。这里只判断定稿前的数学论证和工程可行性，尚未做 Lean 核验，也没有外部同行评议的记录。[Comparator](https://github.com/ACACIA0047/research-atlas-comparator/blob/72201c4d1bb22ac9b06ba920b9ca0e5daf6e3c9b/problem/0006-tree-amplituhedron-positive-geometry/statement.md) 的完整正几何题面仍为 `Blocked`。不据此更新研究登记。
+这是对[此前查重结论](https://github.com/ACACIA0047/research-task/blob/main/task/research-swarm/lean/screen/field.md#amplituhedron-6)的增量复核。这里只判断定稿前的数学论证和工程可行性，尚未做 Lean 核验，也没有外部同行评议的记录。[Comparator](https://github.com/ACACIA0047/research-atlas-comparator/blob/72201c4d1bb22ac9b06ba920b9ca0e5daf6e3c9b/problem/0006-tree-amplituhedron-positive-geometry/statement.md) 的完整正几何题面仍为 `Blocked`。不据此更新研究登记。
 
 ## Definition
 
@@ -107,7 +107,7 @@ $WV$ 每次变分按行展平，顺序为四个 $x_i$，接着 $W$ 的第三列�
 
 ## Literature
 
-截至 2026-12-12，复核前次检索和[原稿文献表](https://github.com/TheorySwampland/research-atlas-cache/blob/10884f6680dd8b24bdd4993e897f6d06aed409b8/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/source.md)，补查非正规像、四线横截、投影 positroid 簇、实折叠和奇异除子留数。**未找到相同反例的在先公开证明。** 这一结论限于查到的公开版本，并非优先权认定。
+截至 2026-12-12，复核[前次检索](https://github.com/ACACIA0047/research-task/blob/main/task/research-swarm/lean/screen/field.md#amplituhedron-6)和[原稿文献表](https://github.com/TheorySwampland/research-atlas-cache/blob/10884f6680dd8b24bdd4993e897f6d06aed409b8/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/source.md)，补查非正规像、四线横截、投影 positroid 簇、实折叠和奇异除子留数。**未找到相同反例的在先公开证明。** 这一结论限于查到的公开版本，并非优先权认定。
 
 * 四条一般直线的两条横截线是经典 Schubert 问题，散射振幅文献已有应用，参见 [Yang，2022](https://link.springer.com/article/10.1007/JHEP08%282022%29168) 和 [Lam，ICM](https://epubs.siam.org/doi/full/10.1137/25M1804959)。[Galashin–Lam，Example 13.12](https://arxiv.org/pdf/1805.00600v1#page=49) 已明确四质量盒在 $(k,m,n)=(2,4,8)$ 时的 positroid 投影次数为二，这正是四对成比例列对应的局部子问题。本稿可单独辨认的增量是把它定位在实际的第四层不可约分量上，并证明无实横截线的一侧仍被 A.1 选入。
 * [Lam §7](https://arxiv.org/pdf/2509.25372v1#page=9) 在正规簇上讨论定义和猜想。[An Invitation to Positive Geometries，Remark 3](https://www.samuelfhopkins.com/OPAC/files/proceedings/lam.pdf#page=7) 则单列递归正规性并考虑吹起。这是需要分开报告的两种处理。
@@ -135,7 +135,7 @@ $WV$ 每次变分按行展平，顺序为四个 $x_i$，接着 $W$ 的第三列�
 
 ### Estimate
 
-按[校准口径](https://github.com/TheorySwampland/planar-n4-amplitude--lean/blob/main/research/six-point-monotonicity-lean/work/calibration.md)估最终净新增 Lean 行数。原样复用的依赖不计，改写与接口适配计入。按 Owner 指定的 10,000 行折合 codex4 周额度 1% 换算，未测量实际用量。表中两个末项分别加在横截线定理、实正交象限和四层递归公共部分之上。
+按[校准口径](https://github.com/ACACIA0047/research-task/blob/main/task/research-swarm/lean/review/calibration.md)估最终净新增 Lean 行数。原样复用的依赖不计，改写与接口适配计入。按 Owner 指定的 10,000 行折合 codex4 周额度 1% 换算，未测量实际用量。表中两个末项分别加在横截线定理、实正交象限和四层递归公共部分之上。
 
 | 模块 | 主要待补内容 | 净增千行 | codex4 |
 | --- | --- | ---: | ---: |

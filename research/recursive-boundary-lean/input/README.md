@@ -25,13 +25,13 @@
 | [real-interior.md](attempt/work/real-interior.md) | 第三层边界的可达性、无实补全、八维开像与 A.1。用共同平移矩阵和插值排除实解。 |
 | [divisor.md](attempt/work/divisor.md) | 继续降维到九维母面与八维除子，分析光滑性与留数约定。 |
 | [four-wall.tex](four-wall.tex) | 同一尝试的 `output/four-wall.tex`，2026-12-12 03:13 UTC 取自工作树，已与[缓存提交 6e83ecd](https://github.com/TheorySwampland/research-atlas-cache/blob/6e83ecdb93e0e2034344cb4a3a36c9bb72096a47/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/output/four-wall.tex) 逐字节比对。第 5 节用外积配对的 Gram 行列式判定实补全，和上面的插值稿有别。 |
-| [amplituhedron-update.md](amplituhedron-update.md) | `research-discussion/zoo/lean/review/` 中的独立复核、具体坐标和 Lean 线索，2026-12-12 03:14 UTC 工作树快照。该复核稿所引自足稿哈希为 `ca3059c7…`，本目录自足稿为 `74eac361…`，两者版本有别。 |
+| [amplituhedron-update.md](amplituhedron-update.md) | research-task 的 [task/research-swarm/lean/review/amplituhedron-update.md](https://github.com/ACACIA0047/research-task/blob/main/task/research-swarm/lean/review/amplituhedron-update.md) 中的独立复核、具体坐标和 Lean 线索，2026-12-12 03:14 UTC 工作树快照。该复核稿所引自足稿哈希为 `ca3059c7…`，本目录自足稿为 `74eac361…`，两者版本有别。 |
 
 ## 恢复和使用范围
 
-在本目录执行 `shasum -a 256 -c SHA256SUMS` 可校验八份输入。固定提交可由其 Git 对象恢复，工作树快照以本单元保存的原文件为准。原始输入中的相对链接沿用各自来源仓的结构。独立阅读时可用上面的固定提交访问原题与缓存的相关资料。复核稿引用的 `screen/field.md`、`review/partial-field.md` 和 `review/calibration.md` 位于本机 `research-discussion/zoo/lean/` 下。
+在本目录执行 `shasum -a 256 -c SHA256SUMS` 可校验八份输入。固定提交可由其 Git 对象恢复，工作树快照以本单元保存的原文件为准。输入中的链接已改为现行地址，其余内容与原件相同。独立阅读时可用上面的固定提交访问原题与缓存的相关资料。
 
-上游查重还可读 `research-discussion/zoo/lean/review/upstream.md` 和 `research-discussion/zoo/lean/screen/upstream.md`。本机公开源码索引为 `$TMPDIR/lean-feasibility-upstream.uPddSVc7Em/`。这些临时路径只用于定位线索，正式工程需另行锁定实际依赖。
+上游查重还可读 research-task 的 [review/upstream.md](https://github.com/ACACIA0047/research-task/blob/main/task/research-swarm/lean/review/upstream.md) 和 [screen/upstream.md](https://github.com/ACACIA0047/research-task/blob/main/task/research-swarm/lean/screen/upstream.md)。本机公开源码索引为 `$TMPDIR/lean-feasibility-upstream.uPddSVc7Em/`，该临时路径只用于定位线索，正式工程需另行锁定实际依赖。
 
 在所用 Atlas 版本中未见统一许可文件。原题仅作本次私有研究的输入。内部手稿和复核资料同样仅在授权范围内使用。各来源保留原有权利，工程依赖的许可另行记录。
 
