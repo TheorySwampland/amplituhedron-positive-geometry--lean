@@ -2,7 +2,7 @@
 
 2026-12-12。独立复核 [10884f66 的原稿](https://github.com/TheorySwampland/research-atlas-cache/blob/10884f6680dd8b24bdd4993e897f6d06aed409b8/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/ATTEMPT.md)。**在 Atlas 指定的 ABL §2.1 和附录 A 下，否证成立的证据充分。** 对 $(k,n)=(4,10)$，共用标签对 $(1,2)$ 的四道边界给出实际第四层分量 $F$。它的复维数是 $12$，复簇非正规。更直接的障碍来自实点。按 A.1 的相对拓扑取内点，$F$ 的指定实区域同时有局部维数为 $12$ 和 $8$ 的内点，不能是要求的十二维流形。第二项不依赖 A.2 中对正规性的措辞。建议优先审定和形式化实内点证法，将复非正规性保留为独立定理。
 
-这是对[此前查重结论](https://github.com/ACACIA0047/research-task/blob/main/task/research-swarm/archive/lean/screen/field.md#amplituhedron-6)的增量复核。这里只判断定稿前的数学论证和工程可行性，尚未做 Lean 核验，也没有外部同行评议的记录。[Comparator](https://github.com/ACACIA0047/research-atlas-comparator/blob/72201c4d1bb22ac9b06ba920b9ca0e5daf6e3c9b/problem/0006-tree-amplituhedron-positive-geometry/statement.md) 的完整正几何题面仍为 `Blocked`。不据此更新研究登记。
+这是对[此前查重结论](https://github.com/ACACIA0047/research-swarm/blob/main/archive/lean/screen/field.md#amplituhedron-6)的增量复核。这里只判断定稿前的数学论证和工程可行性，尚未做 Lean 核验，也没有外部同行评议的记录。[Comparator](https://github.com/ACACIA0047/research-atlas-comparator/blob/72201c4d1bb22ac9b06ba920b9ca0e5daf6e3c9b/problem/0006-tree-amplituhedron-positive-geometry/statement.md) 的完整正几何题面仍为 `Blocked`。不据此更新研究登记。
 
 ## Definition
 
@@ -107,7 +107,7 @@ $WV$ 每次变分按行展平，顺序为四个 $x_i$，接着 $W$ 的第三列�
 
 ## Literature
 
-截至 2026-12-12，复核[前次检索](https://github.com/ACACIA0047/research-task/blob/main/task/research-swarm/archive/lean/screen/field.md#amplituhedron-6)和[原稿文献表](https://github.com/TheorySwampland/research-atlas-cache/blob/10884f6680dd8b24bdd4993e897f6d06aed409b8/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/source.md)，补查非正规像、四线横截、投影 positroid 簇、实折叠和奇异除子留数。**未找到相同反例的在先公开证明。** 这一结论限于查到的公开版本，并非优先权认定。
+截至 2026-12-12，复核[前次检索](https://github.com/ACACIA0047/research-swarm/blob/main/archive/lean/screen/field.md#amplituhedron-6)和[原稿文献表](https://github.com/TheorySwampland/research-atlas-cache/blob/10884f6680dd8b24bdd4993e897f6d06aed409b8/problem/0006-tree-amplituhedron-positive-geometry/attempt/20261211-boundary-projection/source.md)，补查非正规像、四线横截、投影 positroid 簇、实折叠和奇异除子留数。**未找到相同反例的在先公开证明。** 这一结论限于查到的公开版本，并非优先权认定。
 
 * 四条一般直线的两条横截线是经典 Schubert 问题，散射振幅文献已有应用，参见 [Yang，2022](https://link.springer.com/article/10.1007/JHEP08%282022%29168) 和 [Lam，ICM](https://epubs.siam.org/doi/full/10.1137/25M1804959)。[Galashin–Lam，Example 13.12](https://arxiv.org/pdf/1805.00600v1#page=49) 已明确四质量盒在 $(k,m,n)=(2,4,8)$ 时的 positroid 投影次数为二，这正是四对成比例列对应的局部子问题。本稿可单独辨认的增量是把它定位在实际的第四层不可约分量上，并证明无实横截线的一侧仍被 A.1 选入。
 * [Lam §7](https://arxiv.org/pdf/2509.25372v1#page=9) 在正规簇上讨论定义和猜想。[An Invitation to Positive Geometries，Remark 3](https://www.samuelfhopkins.com/OPAC/files/proceedings/lam.pdf#page=7) 则单列递归正规性并考虑吹起。这是需要分开报告的两种处理。
@@ -119,7 +119,7 @@ $WV$ 每次变分按行展平，顺序为四个 $x_i$，接着 $W$ 的第三列�
 
 ### Interface
 
-按 [Comparator 版本](https://github.com/ACACIA0047/research-atlas-comparator/blob/72201c4d1bb22ac9b06ba920b9ca0e5daf6e3c9b/lean/lean-toolchain) 和 [Mathlib 锁定](https://github.com/ACACIA0047/research-atlas-comparator/blob/72201c4d1bb22ac9b06ba920b9ca0e5daf6e3c9b/lean/lakefile.toml) 核对源声明。外部依赖沿用[此前版本说明](https://github.com/ACACIA0047/research-task/blob/main/task/research-swarm/archive/lean/review/partial-field.md#dependency)，Google DeepMind（GDM）PaperLib 为 `6fbdced1`，OpenAI 为 `231fff3d`，分别使用 Lean 4.36.0、4.34.1，与 Comparator 4.37.0-rc1 不同。
+按 [Comparator 版本](https://github.com/ACACIA0047/research-atlas-comparator/blob/72201c4d1bb22ac9b06ba920b9ca0e5daf6e3c9b/lean/lean-toolchain) 和 [Mathlib 锁定](https://github.com/ACACIA0047/research-atlas-comparator/blob/72201c4d1bb22ac9b06ba920b9ca0e5daf6e3c9b/lean/lakefile.toml) 核对源声明。外部依赖沿用[此前版本说明](https://github.com/ACACIA0047/research-swarm/blob/main/archive/lean/review/partial-field.md#dependency)，Google DeepMind（GDM）PaperLib 为 `6fbdced1`，OpenAI 为 `231fff3d`，分别使用 Lean 4.36.0、4.34.1，与 Comparator 4.37.0-rc1 不同。
 
 * **线性代数与实图。** Mathlib 有 [Matrix.det_fin_two](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean#L834-L843)、[Submodule.finrank_sup_add_finrank_inf_eq](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/LinearAlgebra/FiniteDimensional/Lemmas.lean#L53-L60) 和 [ContDiffAt.toOpenPartialHomeomorph](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/Analysis/Calculus/InverseFunctionTheorem/ContDiff.lean#L31-L55)。GDM 的 [Matrix.det_mul_eq_sum_powersetCard_fin](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/LinearAlgebra/Determinant/CauchyBinet.lean#L662-L674) 基于 [TauCeti 的 Plücker 恒等式](https://github.com/TauCetiProject/TauCeti/blob/e0c9948c9a026d0ec4127fb1b9869c43aac2c83c/TauCeti/LinearAlgebra/ExteriorPower/Plucker.lean#L240)。仍要做有序支撑符号、矩阵图、列变换与局部逆。整数证书宜核验显式逆矩阵或消元因子，避免把大阶行列式展开为排列和。
 * **实内点和维数。** GDM 的 [IsRealClosed.isSemialgebraic_image_eval](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/FieldTheory/RealClosure/SemialgebraicProjection.lean#L477-L502) 可处理有限坐标多项式像。反证时父区域半代数已由 ABL 给出，可直接对有限个符号条件做局部恒定性。[ChartedSpace.not_injective_of_continuous_subtype_of_lt](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/Topology/BorsukUlam/InvarianceDomain.lean#L657-L668) 可直接排除十二维流形开片连续单射到八维流形。静态追踪该文件的十个 PaperLib 模块未见 `megatheorem`、`sorry`、自设 `axiom`，尚有 TauCeti 传递依赖。OpenAI 的 [open_eqdim](https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/GeometricTopology/InvarianceOfDomain/Embeddings.lean#L95-L108) 提供等维欧氏版本，补零嵌入也可导出所需反证。未验证整体移植或最终公理。
@@ -135,7 +135,7 @@ $WV$ 每次变分按行展平，顺序为四个 $x_i$，接着 $W$ 的第三列�
 
 ### Estimate
 
-按[校准口径](https://github.com/ACACIA0047/research-task/blob/main/task/research-swarm/archive/lean/review/calibration.md)估最终净新增 Lean 行数。原样复用的依赖不计，改写与接口适配计入。按 Owner 指定的 10,000 行折合 codex4 周额度 1% 换算，未测量实际用量。表中两个末项分别加在横截线定理、实正交象限和四层递归公共部分之上。
+按[校准口径](https://github.com/ACACIA0047/research-swarm/blob/main/archive/lean/review/calibration.md)估最终净新增 Lean 行数。原样复用的依赖不计，改写与接口适配计入。按 Owner 指定的 10,000 行折合 codex4 周额度 1% 换算，未测量实际用量。表中两个末项分别加在横截线定理、实正交象限和四层递归公共部分之上。
 
 | 模块 | 主要待补内容 | 净增千行 | codex4 |
 | --- | --- | ---: | ---: |
@@ -146,4 +146,4 @@ $WV$ 每次变分按行展平，顺序为四个 $x_i$，接着 $W$ 的第三列�
 | A.1 额外部分 | 具体开族及无实补全 4–10，第三层两侧与八维开像 4–9，维数矛盾 1–3 | 9–22 | 0.90%–2.20% |
 | A.2 额外部分 | 有理函数与局部环 5–14，曲线、整性与不延拓 7–18 | 12–32 | 1.20%–3.20% |
 
-**可独立核验的几何两项合计 11–28 千行。** 公共部分连同这两项为 33–83 千行。计入必要证书后，A.1 的具体开族反例约 **42–105 千行（4.2%–10.5%）**，A.2 的一般正数据非正规性反例约 **45–115 千行（4.5%–11.5%）**，不重复加独立算术行。两项皆做约 54–137 千行。若把 A.1 也加强到每个正矩阵，另需核坐标与插值、紧性和一般微分，约 7–18 千行。以上估计以坐标法为准，风险主要在实复图的衔接和四次不可约边界识别。尚不含九维留数加强，亦未计入为 Comparator 完整定义任意维数有理形式、留数与定向递归的额外工程。后者仍需参照[原评估](https://github.com/ACACIA0047/research-task/blob/main/task/research-swarm/archive/lean/review/partial-field.md#amplituhedron-6)单列，不能将 P1 必要条件测试写成已经解封的 P2。
+**可独立核验的几何两项合计 11–28 千行。** 公共部分连同这两项为 33–83 千行。计入必要证书后，A.1 的具体开族反例约 **42–105 千行（4.2%–10.5%）**，A.2 的一般正数据非正规性反例约 **45–115 千行（4.5%–11.5%）**，不重复加独立算术行。两项皆做约 54–137 千行。若把 A.1 也加强到每个正矩阵，另需核坐标与插值、紧性和一般微分，约 7–18 千行。以上估计以坐标法为准，风险主要在实复图的衔接和四次不可约边界识别。尚不含九维留数加强，亦未计入为 Comparator 完整定义任意维数有理形式、留数与定向递归的额外工程。后者仍需参照[原评估](https://github.com/ACACIA0047/research-swarm/blob/main/archive/lean/review/partial-field.md#amplituhedron-6)单列，不能将 P1 必要条件测试写成已经解封的 P2。
